@@ -1,12 +1,12 @@
-import { Settings } from '../lib/collections/settings.js';
+import { Meteor } from 'meteor/meteor';
+import { Settings } from '../lib/collections/index.js';
 
-Meteor.startup(function() {
-    // Insert a default settings if not present
-    if (Settings.find().count() === 0) {
-        Settings.insert({
-            GoogleMapsAPIkey: "...",
-            TOS: '...',
-            privacy: '...'
-        });
-    }
+Meteor.startup(async () => {
+  if ((await Settings.find().countAsync()) === 0) {
+    await Settings.insertAsync({
+      GoogleMapsAPIkey: '',
+      TOS: '<p>The Terms of Service have not been written yet. An administrator can edit them in the Admin page.</p>',
+      privacy: '<p>The Privacy Policy has not been written yet. An administrator can edit it in the Admin page.</p>',
+    });
+  }
 });

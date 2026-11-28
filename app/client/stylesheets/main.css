@@ -1,133 +1,79 @@
-@import '../../../node_modules/pretty-checkbox/dist/pretty-checkbox.min.css';
 @import url('https://fonts.googleapis.com/css?family=Dosis:300,700');
 @import url('https://fonts.googleapis.com/css?family=Fira+Sans:300,400,500');
 
-/*****************************************************************************/
-/* main: Style */
-/*****************************************************************************/
-
-
-.main
-{
-    margin-top: 80px;
-    margin-bottom: 120px;
+body {
+  font-family: 'Fira Sans', sans-serif;
+  padding-top: 70px;
 }
 
-.navbar
-{
-    z-index: 10;
-    background-color: #fff;
-    min-height: 70px;
+.main {
+  margin-top: 30px;
+  margin-bottom: 120px;
 }
 
-.navbar-toggle,
-.icon-bar
-{
-    border: 1px solid #000;
+.navbar {
+  z-index: 10;
+  background-color: #fff;
+  min-height: 70px;
+  box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
 }
 
-.navbar-header button:hover
-{
-    -webkit-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
-       -moz-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
-            box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
+.footer-bar {
+  padding: 10px;
+  text-align: center;
+  border-top: 1px solid #d5d5d5;
+  background-color: #f1f1f1;
 }
 
-.navbar-header button
-{
-    -webkit-transition: all .5s ease-in-out;
-       -moz-transition: all .5s ease-in-out;
-        -ms-transition: all .5s ease-in-out;
-         -o-transition: all .5s ease-in-out;
-}
-
-.navbar-fixed-top
-{
-    -webkit-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
-       -moz-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
-            box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
-}
-
-.navbar-fixed-bottom
-{
-    height: 10px;
-    padding: 10px;
-    text-align: center;
-    border-top: 1px solid #d5d5d5;
-    background-color: #f1f1f1;
-}
-
-/* Vertical alignment of the avatar image in the navbar */
-.navbar-nav li
-{
-    display: inline-block;
-    float: none;
-    vertical-align: middle;
-}
-
-.compulsory
-{
-    font-weight: bold;
-    color: red;
-}
-
-body
-{
-    font-family: 'Fira Sans', sans-serif;
-}
-
-.pnotify
-{
-    font-family: 'Fira Sans', sans-serif;
-    margin-top: 36px !important;
-}
-
-.row
-{
-    margin-bottom: 20px;
-}
-
-/* Fix a select2 width issue */
-.select2-dropdown
-{
-    width: 100px !important;
-}
-
-textarea {
-    resize: vertical;
-}
-
-.modal-icon {
-    color: #fff;
-    font-size: 60%;
-}
+.compulsory { font-weight: bold; color: red; }
+textarea { resize: vertical; }
+.orange-button { color: #f57f2a; }
+.btn-default { border: 1px solid #f57f2a; background-color: #e4dad2; }
+.btn-default:hover { background-color: #f1c9aa; }
+.modal-body .nav-link { cursor: pointer; }
 
 /* Open Meta Design logo */
+.logoOMD { font-family: 'Dosis', sans-serif; font-weight: 700; color: #000; }
 
-.logoOMD::after {
-    content: "÷÷÷OpenMetaDesign";
-}
+.project-card, .clickable-row { cursor: pointer; }
+.project-title { font-family: 'Dosis', sans-serif; font-weight: 700; }
+.field-edit { margin-left: 8px; font-size: 70%; }
+pre { border: 0; background-color: transparent; font-family: monospace; white-space: pre-wrap; word-break: normal; }
 
-.logoOMD {
-    font-family: 'Dosis', sans-serif;
-    font-weight: 700;
-    color: #000;
-    background: #fff;
+/* D3 processes visualization */
+svg { font-family: 'Fira Sans', sans-serif; }
+#d3-container {
+  height: 1200px;
+  border: 1px dashed rgb(221, 221, 221);
+  padding: 0;
+  margin-bottom: 50px;
+  overflow: hidden;
+  cursor: grab;
 }
+#d3-container:active { cursor: grabbing; }
+#yAxisG text { font-size: 10px; fill: #545151; font-family: 'Fira Sans', sans-serif; }
+#yAxisG line, #yAxisG path { fill: none; stroke: #545151; shape-rendering: crispEdges; }
+.activity-box { fill: #fff; stroke: #8f8f8f; }
+.activity-icon { fill: #868686; }
+.participation-bar { stroke: #000; }
+.participation-level { fill: #f7b864 !important; writing-mode: vertical-rl; cursor: default; font-size: 10px; }
+.viz-guide { stroke-width: 1; stroke-dasharray: 4 4; }
+.viz-guide-start { stroke: #a7b5d4; }
+.viz-guide-end { stroke: #bb25ba; }
+.viz-empty { fill: #999; font-size: 12px; }
+.svg-button, .button-tooltip { cursor: pointer; transition: all 0.5s ease-in-out; fill: #f57f2a; }
+.svg-button:hover { fill: #ee471a; }
+.svg-button text, .svg-button-text { fill: #fff; font-size: 10px; }
+.fa-glyph { font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+.activity-tooltip { cursor: pointer; }
+.activity-hover { cursor: pointer; transition: all 0.5s ease-in-out; }
+.activity-hover:hover { filter: url(#glow); }
+.svg-label { fill: #545151; font-weight: 500; font-size: 120%; }
+.svg-lines-text { fill: #545151; font-weight: 400; font-size: 80%; writing-mode: vertical-rl; }
+.svg-lines-line { stroke: #999; }
+.blinking { animation: blinker 2s linear 3; }
+@keyframes blinker { 50% { opacity: 0.2; } }
 
-span.logoOMD {
-    font-size: 120%;
-}
-
-.fa-stack i {
-    color: #fff;
-}
-
-.orange-button {
-    color: #f57f2a;
-}
-
-.btn-default {
-    border: 1px solid #f57f2a;
-    background-color: #e4dad2;
-}
+.legend-box { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; vertical-align: middle; margin-right: 4px; }
+.icon-legend-edits { color: #6aedc7; }
+.icon-legend-comments { color: #39c2c9; }

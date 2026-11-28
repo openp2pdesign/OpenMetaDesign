@@ -1,212 +1,79 @@
-import { Projects } from '../lib/collections/projects.js';
-import { Settings } from '../lib/collections/settings.js';
-import { Activities } from '../lib/collections/activities.js';
-import { ActivityElements } from '../lib/collections/activity_elements.js';
-import { Flows } from '../lib/collections/flows.js';
-import { Contradictions } from '../lib/collections/contradictions.js';
-import { Discussions } from '../lib/collections/discussions.js';
-import { ProjectStats } from '../lib/collections/projectstats.js';
-import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
+import { Meteor } from 'meteor/meteor';
+import {
+  Projects,
+  Discussions,
+  Settings,
+  ProjectStats,
+  InvitedUsersToProjects,
+} from '../lib/collections/index.js';
+import { isAdmin } from './lib.js';
 
-
-// Publish projects
-Meteor.publish('projects', function(userId) {
-    return Projects.find();
-});
-Meteor.publish('myprojects', function() {
-    return Projects.find({'createdByID': this.userId });
-});
-
-// Publish users
-Meteor.publish('usersList', function() {
-    return Meteor.users.find({}, {
-        fields: {
-            'emails': 1,
-            'username': 1,
-            'profile.firstName': 1,
-            'profile.lastName': 1,
-            'profile.bio': 1
-        }
-    });
-});
-
-// Publish users, for the tabular
-Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  this.unblock(); // requires meteorhacks:unblock package
-
-  return {
-    find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
-
-      return Meteor.users.find({}, {
-            fields: {
-                'emails': 1,
-                'username': 1,
-                'roles': 1,
-                'profile.firstName': 1,
-                'profile.lastName': 1,
-                'profile.bio': 1
-            }
-        });
+// Light version of the projects, for the list of projects
+Meteor.publish('projectsList', function () {
+  if (!this.userId) return this.ready();
+  return Projects.find({}, {
+    fields: {
+      title: 1,
+      description: 1,
+      license: 1,
+      createdBy: 1,
+      createdByID: 1,
+      createdAt: 1,
+      lastUpdatedAt: 1,
+      lastUpdatedBy: 1,
+      activitiesCount: 1,
+      versionsCount: 1,
+      users: 1,
     },
-  };
+  });
 });
 
-// Publish activities, for the tabular
-Meteor.publishComposite("tabular_activities", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  this.unblock(); // requires meteorhacks:unblock package
-
-  return {
-    find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
-
-      return Activities.find({}, {
-            fields: {
-                'id': 1,
-                'number': 1,
-                'contradictionData.title': 1
-            }
-        });
-    },
-  };
+// One full project, with its discussions, stats and invited users
+Meteor.publish('project', function (projectId) {
+  if (!this.userId || typeof projectId !== 'string') return this.ready();
+  return [
+    Projects.find({ _id: projectId }),
+    Discussions.find({ projectId }),
+    ProjectStats.find({ projectId }),
+    InvitedUsersToProjects.find({ projectId }),
+  ];
 });
 
-// Publish flows, for the tabular
-Meteor.publishComposite("tabular_flows", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  this.unblock(); // requires meteorhacks:unblock package
-
-  return {
-    find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
-
-      return Flows.find({}, {
-            fields: {
-                'id': 1,
-                'flowData.title': 1
-            }
-        });
-    },
-  };
+Meteor.publish('invitedUsersToProjects', function () {
+  if (!this.userId) return this.ready();
+  return InvitedUsersToProjects.find({ 'users.userId': this.userId });
 });
 
-// Publish contradictions, for the tabular
-Meteor.publishComposite("tabular_contradictions", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  this.unblock(); // requires meteorhacks:unblock package
-
-  return {
-    find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
-
-      return Contradictions.find({}, {
-            fields: {
-                'id': 1,
-                'contradictionData.title': 1
-            }
-        });
-    },
-  };
+// Usernames, for the form that invites users to a project
+Meteor.publish('usernames', function () {
+  if (!this.userId) return this.ready();
+  return Meteor.users.find({}, { fields: { username: 1 } });
 });
 
-// Publish discussions, for the tabular
-Meteor.publishComposite("tabular_discussions", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  this.unblock(); // requires meteorhacks:unblock package
-
-  return {
-    find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
-
-      return Discussions.find({}, {
-            fields: {
-                'id': 1,
-                'attachedToDescription': 1,
-                'numberOfComments': 1,
-                'icon': 1
-            }
-        });
-    },
-  };
-});
-
-// Publish settings for the whole app
+// Terms of service and privacy policy are public. The Google Maps key
+// only for logged-in users.
 Meteor.publish('settings', function () {
-  return Settings.find();
+  const fields = this.userId
+    ? { TOS: 1, privacy: 1, GoogleMapsAPIkey: 1 }
+    : { TOS: 1, privacy: 1 };
+  return Settings.find({}, { fields });
 });
 
-// Publish activities for the whole app
-Meteor.publish('activities', function() {
-    return Activities.find();
+Meteor.publish('allUsersAdmin', async function () {
+  if (!this.userId || !(await isAdmin(this.userId))) return this.ready();
+  return Meteor.users.find({}, {
+    fields: { username: 1, emails: 1, profile: 1, createdAt: 1 },
+  });
 });
 
-// Publish activity elements for the whole app
-Meteor.publish('activityelements', function() {
-    return ActivityElements.find();
+// Role assignments of the current user, so the client knows if it is an admin
+Meteor.publish(null, function () {
+  if (!this.userId) return this.ready();
+  return Meteor.roleAssignment.find({ 'user._id': this.userId });
 });
 
-// Publish flows for the whole app
-Meteor.publish('flows', function() {
-    return Flows.find();
-});
-
-// Publish contradictions for the whole app
-Meteor.publish('contradictions', function() {
-    return Contradictions.find();
-});
-
-// Publish discussions for the whole app
-Meteor.publish('discussions', function() {
-    return Discussions.find();
-});
-
-// Publish projectsstats for the whole app
-Meteor.publish('projectstats', function() {
-    return ProjectStats.find();
-});
-
-// Publish projects for autocomplete forms
-Meteor.publish("autocompleteProjects", function(selector, options) {
-  Autocomplete.publishCursor(Projects.find(selector, options), this);
-  this.ready();
-});
-
-// Publish users for autocomplete forms
-Meteor.publish("autocompleteUsers", function(selector, options) {
-  Autocomplete.publishCursor(Meteor.users.find(selector, options), this);
-  this.ready();
-});
-
-// Publish activities for autocomplete forms
-Meteor.publish("autocompleteActivities", function(selector, options) {
-  Autocomplete.publishCursor(Activities.find(selector, options), this);
-  this.ready();
-});
-
-// Publish activity elements for autocomplete forms
-Meteor.publish("autocompleteActivityElements", function(selector, options) {
-  Autocomplete.publishCursor(ActivityElements.find(selector, options), this);
-  this.ready();
-});
-
-// Publish invited users to projects
-Meteor.publish("invitedUsersToProjects", function(selector, options) {
-  return InvitedUsersToProjects.find();
+// Role assignments of everybody, for the admin page
+Meteor.publish('allRoleAssignments', async function () {
+  if (!this.userId || !(await isAdmin(this.userId))) return this.ready();
+  return Meteor.roleAssignment.find({});
 });
