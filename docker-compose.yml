@@ -43,13 +43,14 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - limesurvey-db
+      limesurvey-db:
+        condition: service_healthy
     environment:
       - DB_TYPE=mysql
       - DB_HOST=limesurvey-db
       - DB_PORT=3306
       - DB_NAME=${LIMESURVEY_DB_NAME}
-      - DB_USER=${LIMESURVEY_DB_USER}
+      - DB_USERNAME=${LIMESURVEY_DB_USER}
       - DB_PASSWORD=${LIMESURVEY_DB_PASSWORD}
       - ADMIN_USER=${LIMESURVEY_ADMIN_USER}
       - ADMIN_PASSWORD=${LIMESURVEY_ADMIN_PASSWORD}
@@ -63,6 +64,11 @@ services:
     container_name: "openmetadesign-limesurvey-db"
     image: mariadb:11
     restart: always
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     environment:
       - MARIADB_DATABASE=${LIMESURVEY_DB_NAME}
       - MARIADB_USER=${LIMESURVEY_DB_USER}
