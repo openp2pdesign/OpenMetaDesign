@@ -1,3 +1,3 @@
-FROM mongo:latest
+FROM mongo:8.0
 
-ADD mongo-init.js /docker-entrypoint-initdb.d/
+COPY mongo-init.js /docker-entrypoint-initdb.d/

@@ -1,14 +1,19 @@
-db.auth('MONGOADMINUSERNAME', 'MONGOADMINPASSWORD')
+db = db.getSiblingDB('admin');
+db.auth(
+  process.env.MONGO_INITDB_ROOT_USERNAME,
+  process.env.MONGO_INITDB_ROOT_PASSWORD
+);
 
-db = db.getSiblingDB('meteor')
+const dbName = process.env.MONGO_DB_NAME || 'meteor';
+db = db.getSiblingDB(dbName);
 
 db.createUser({
-  user: 'MONGOUSERNAME',
-  pwd: 'MONGOPASSWORD',
+  user: process.env.MONGO_APP_USERNAME,
+  pwd: process.env.MONGO_APP_PASSWORD,
   roles: [
     {
       role: 'readWrite',
-      db: 'meteor',
+      db: dbName,
     },
   ],
 });

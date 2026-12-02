@@ -1,27 +1,20 @@
-version: '2'
-
 services:
 
-  # METEOR
-
-  # Meteor
+  # METEOR
   meteor:
     container_name: "openmetadesign-meteor"
     build:
       context: ./app/
       dockerfile: Dockerfile
-    volumes:
-      - .:/app/
     ports:
       - "80:3000"
-    links:
+    depends_on:
       - mongo
     environment:
-      - MONGO_URL=mongodb://MONGOUSERNAME:MONGOPASSWORD@mongo:27017/meteor
+      - MONGO_URL=mongodb://${MONGO_APP_USERNAME}:${MONGO_APP_PASSWORD}@mongo:27017/${MONGO_DB_NAME}
+      - ROOT_URL=${METEOR_ROOT_URL}
 
-  # MONGO
-
-  # Mongo DB
+  # MONGO DB (for Meteor)
   mongo:
     container_name: "openmetadesign-mongo-meteor"
     build:
@@ -29,17 +22,56 @@ services:
       dockerfile: Dockerfile
     restart: always
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=MONGOADMINUSERNAME"
-      - "MONGO_INITDB_ROOT_PASSWORD=MONGOADMINPASSWORD"
-      - "MONGO_INITDB_DATABASE=admin"
-
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+      - MONGO_INITDB_DATABASE=admin
+      - MONGO_APP_USERNAME=${MONGO_APP_USERNAME}
+      - MONGO_APP_PASSWORD=${MONGO_APP_PASSWORD}
+      - MONGO_DB_NAME=${MONGO_DB_NAME}
     volumes:
-      - mongo:/data
+      - mongo:/data/db
     ports:
-      - '27017:27017'
+      - "27017:27017"
     command:
       - --storageEngine=wiredTiger
 
+  # LIMESURVEY
+  limesurvey:
+    container_name: "openmetadesign-limesurvey"
+    image: martialblog/limesurvey:latest
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - limesurvey-db
+    environment:
+      - DB_TYPE=mysql
+      - DB_HOST=limesurvey-db
+      - DB_PORT=3306
+      - DB_NAME=${LIMESURVEY_DB_NAME}
+      - DB_USER=${LIMESURVEY_DB_USER}
+      - DB_PASSWORD=${LIMESURVEY_DB_PASSWORD}
+      - ADMIN_USER=${LIMESURVEY_ADMIN_USER}
+      - ADMIN_PASSWORD=${LIMESURVEY_ADMIN_PASSWORD}
+      - ADMIN_NAME=${LIMESURVEY_ADMIN_NAME}
+      - ADMIN_EMAIL=${LIMESURVEY_ADMIN_EMAIL}
+    volumes:
+      - limesurvey_upload:/var/www/html/upload
+
+  # MARIADB (for LimeSurvey)
+  limesurvey-db:
+    container_name: "openmetadesign-limesurvey-db"
+    image: mariadb:11
+    restart: always
+    environment:
+      - MARIADB_DATABASE=${LIMESURVEY_DB_NAME}
+      - MARIADB_USER=${LIMESURVEY_DB_USER}
+      - MARIADB_PASSWORD=${LIMESURVEY_DB_PASSWORD}
+      - MARIADB_ROOT_PASSWORD=${LIMESURVEY_DB_ROOT_PASSWORD}
+    volumes:
+      - limesurvey_db:/var/lib/mysql
 
 volumes:
   mongo:
+  limesurvey_db:
+  limesurvey_upload:
