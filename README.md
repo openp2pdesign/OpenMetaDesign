@@ -89,18 +89,25 @@ The compose file is targeted for production (a server with at least **4 GB RAM /
    * **Portainer:** `portainer.yourdomain.com` → `https` → `portainer` : `9443` *(enable **Websockets Support**)*
 4. Once HTTPS is working, close direct public access to ports `81`, `8080`, and `9443` in your server firewall so all traffic enters through ports `80`/`443`.
 
-### 4. Portainer Initial Setup & API Access Token
+### 4. Portainer Initial Setup Token
 
-1. **Initial admin account:** Immediately after starting the stack, open Portainer (`https://<SERVER_IP>:9443` or `https://portainer.yourdomain.com`) and create your administrator account. Portainer locks its initial setup screen after **5 minutes** for security; if it times out before you register, restart the container and reload the page:
+When starting a fresh Portainer instance, Portainer requires a **Setup Token** (or an initial 5-minute setup window, depending on the release) before you can create the first administrator user:
+
+1. **Retrieve the setup token from the Portainer container logs:**
    ```bash
-   docker restart openmetadesign-portainer
+   docker logs openmetadesign-portainer
    ```
-2. **Generate an API access token:**
-   1. Log in to the Portainer web UI.
-   2. Click your **username** in the top-right corner and select **My account**.
-   3. Scroll down to the **Access tokens** section and click **Add access token**.
-   4. Enter a recognizable **Description** (e.g., `ci-cd-deploy` or `backup-script`), re-enter your password if prompted, and click **Add access token**.
-   5. Copy the generated token (`ptr_...`) immediately and store it securely—Portainer only displays it once. Pass it in the `X-API-Key` HTTP header when calling the Portainer REST API.
+   Look for the log entry containing the setup token (or initial setup message).
+2. **Complete the initial setup in the browser:**
+   * Open Portainer (`https://<SERVER_IP>:9443` or `https://portainer.yourdomain.com`).
+   * Paste the **Setup Token** from the container logs when prompted, then create your administrator username and password.
+3. **If the initial setup window times out:**
+   * Restart the Portainer container to generate a new setup window/token and check the logs again:
+     ```bash
+     docker restart openmetadesign-portainer
+     docker logs openmetadesign-portainer
+     ```
+   * See the official [Portainer Setup Token FAQ](https://docs.portainer.io/faqs/installing/setup-token) for more details.
 
 ---
 
