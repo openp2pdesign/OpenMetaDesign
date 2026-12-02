@@ -19,6 +19,7 @@ services:
     build:
       context: ./app/
       dockerfile: Dockerfile
+    restart: always
     expose:
       - "3000"
     depends_on:
@@ -43,8 +44,6 @@ services:
       - MONGO_DB_NAME=${MONGO_DB_NAME}
     volumes:
       - mongo:/data/db
-    ports:
-      - "27017:27017"
     command:
       - --storageEngine=wiredTiger
 
@@ -53,8 +52,8 @@ services:
     container_name: "openmetadesign-limesurvey"
     image: martialblog/limesurvey:latest
     restart: always
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     depends_on:
       limesurvey-db:
         condition: service_healthy
@@ -72,6 +71,7 @@ services:
       - ADMIN_EMAIL=${LIMESURVEY_ADMIN_EMAIL}
     volumes:
       - limesurvey_upload:/var/www/html/upload
+      - limesurvey_config:/var/www/html/application/config
 
   # MARIADB (for LimeSurvey)
   limesurvey-db:
@@ -96,8 +96,8 @@ services:
     container_name: "openmetadesign-portainer"
     image: portainer/portainer-ce:lts
     restart: always
-    ports:
-      - "9443:9443"
+    expose:
+      - "9443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
@@ -108,4 +108,5 @@ volumes:
   mongo:
   limesurvey_db:
   limesurvey_upload:
+  limesurvey_config:
   portainer_data:

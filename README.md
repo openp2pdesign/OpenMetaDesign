@@ -39,15 +39,15 @@ A platform for the collaborative design and discussion of collaborative design p
 ## Docker Compose
 
 The platform can also be launched in production with Docker Compose. The compose stack includes:
-* **OpenMetaDesign (Meteor 3.6.1)** — main web application
-* **MongoDB 8.0** — database for Meteor
-* **LimeSurvey & MariaDB 11** — survey platform and its relational database
-* **Portainer CE** — Docker container, stack, and volume management UI
-* **Nginx Proxy Manager (NPM)** — reverse proxy and automated Let's Encrypt SSL certificates
+* **OpenMetaDesign (Meteor 3.6.1)** — main web application (internal port `3000`)
+* **MongoDB 8.0** — database for Meteor (internal port `27017`, not exposed publicly)
+* **LimeSurvey & MariaDB 11** — survey platform (internal port `8080`) and its relational database
+* **Portainer CE** — Docker container, stack, and volume management UI (internal port `9443`)
+* **Nginx Proxy Manager (NPM)** — reverse proxy and automated Let's Encrypt SSL certificates (ports `80`, `81`, `443`)
 
 ### 1. Configure `.env`
 
-Create a `.env` file in the root directory (next to `docker-compose.yml`) and replace all placeholder passwords before starting the containers:
+Create a `.env` file in the root directory (next to `docker-compose.yml`) and replace **every** placeholder password with strong random values before starting the containers:
 
 ```env
 # MongoDB & Meteor
@@ -69,7 +69,7 @@ LIMESURVEY_ADMIN_NAME=Administrator
 LIMESURVEY_ADMIN_EMAIL=admin@example.com
 ```
 
-> **Note:** Ensure `.env` is listed in `.gitignore` so credentials are never committed, and stick to alphanumeric characters in passwords to avoid shell or PHP config escaping issues.
+> **Note:** Ensure `.env` is listed in `.gitignore` so credentials are never committed, and use alphanumeric characters in passwords to avoid shell or PHP config escaping issues.
 
 ### 2. Build and Launch
 
@@ -77,7 +77,7 @@ LIMESURVEY_ADMIN_EMAIL=admin@example.com
 docker compose up -d --build
 ```
 
-The compose file is targeted for production (a server with at least **4 GB RAM / 2 vCPUs** is recommended when building the Meteor image on the host); for local development, running Meteor directly is enough.
+The compose file is targeted for production; for local development, running Meteor directly is enough.
 
 ### 3. Configure SSL & Domains (Nginx Proxy Manager)
 
@@ -87,11 +87,10 @@ The compose file is targeted for production (a server with at least **4 GB RAM /
    * **Meteor:** `yourdomain.com` → `http` → `meteor` : `3000` *(enable **Websockets Support**)*
    * **LimeSurvey:** `surveys.yourdomain.com` → `http` → `limesurvey` : `8080`
    * **Portainer:** `portainer.yourdomain.com` → `https` → `portainer` : `9443` *(enable **Websockets Support**)*
-4. Once HTTPS is working, close direct public access to ports `81`, `8080`, and `9443` in your server firewall so all traffic enters through ports `80`/`443`.
 
 ### 4. Portainer Initial Setup Token
 
-When starting a fresh Portainer instance, Portainer requires a **Setup Token** (or an initial 5-minute setup window, depending on the release) before you can create the first administrator user:
+When starting a fresh Portainer instance, Portainer requires a **Setup Token** (within an initial 5-minute setup window) before you can create the first administrator user:
 
 1. **Retrieve the setup token from the Portainer container logs:**
    ```bash
@@ -99,7 +98,7 @@ When starting a fresh Portainer instance, Portainer requires a **Setup Token** (
    ```
    Look for the log entry containing the setup token (or initial setup message).
 2. **Complete the initial setup in the browser:**
-   * Open Portainer (`https://<SERVER_IP>:9443` or `https://portainer.yourdomain.com`).
+   * Open `https://portainer.yourdomain.com` (via your Nginx Proxy Manager proxy host).
    * Paste the **Setup Token** from the container logs when prompted, then create your administrator username and password.
 3. **If the initial setup window times out:**
    * Restart the Portainer container to generate a new setup window/token and check the logs again:
@@ -109,11 +108,42 @@ When starting a fresh Portainer instance, Portainer requires a **Setup Token** (
      ```
    * See the official [Portainer Setup Token FAQ](https://docs.portainer.io/faqs/installing/setup-token) for more details.
 
+### 5. Production Server Hardening (Manual Host Steps)
+
+Perform these steps on the Ubuntu server (e.g., DigitalOcean Droplet) after deploying the containers:
+
+1. **Add Swap Memory (essential on 2 GB RAM servers):**
+   Running six containers plus Docker builds on a 2 GB server can trigger the Linux Out-Of-Memory (OOM) killer. Add a persistent 2 GB swap file:
+   ```bash
+   fallocate -l 2G /swapfile
+   chmod 600 /swapfile
+   mkswap /swapfile
+   swapon /swapfile
+   echo '/swapfile none swap sw 0 0' >> /etc/fstab
+   ```
+   *(For active production traffic, upgrade the server to at least **4 GB RAM / 2 vCPUs**.)*
+
+2. **Configure Firewall Rules:**
+   In your cloud provider's firewall (e.g., DigitalOcean **Networking → Firewalls**) or `ufw`:
+   * Allow inbound TCP **22** (SSH), **80** (HTTP), and **443** (HTTPS) from all sources.
+   * Restrict inbound TCP **81** (Nginx Proxy Manager admin UI) to **your own IP address only** (or close port `81` publicly and access it over an SSH tunnel: `ssh -L 8181:localhost:81 root@<SERVER_IP>`).
+   * Keep ports `3000`, `8080`, `9443`, and `27017` closed externally—they are only accessible inside Docker's internal network.
+
+3. **Enforce SSH Key-Only Authentication:**
+   Once your SSH public key is added to `~/.ssh/authorized_keys`, disable password logins:
+   ```bash
+   sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+   systemctl restart ssh
+   ```
+
+4. **Enable Automated Backups:**
+   Enable your cloud provider's automated server backups (e.g., DigitalOcean Weekly/Daily Backups) and schedule a daily cron job (`crontab -e`) to run the database backup commands below.
+
 ---
 
 ## Backup & Local Restore
 
-All persistent data is stored in named Docker volumes (`mongo`, `limesurvey_db`, `limesurvey_upload`, `portainer_data`, `npm_data`, `npm_letsencrypt`).
+All persistent data is stored in named Docker volumes (`mongo`, `limesurvey_db`, `limesurvey_upload`, `limesurvey_config`, `portainer_data`, `npm_data`, `npm_letsencrypt`).
 
 ### Database Dumps (Cross-Platform)
 
@@ -169,7 +199,7 @@ To archive the raw Docker volumes directly, stop the stack briefly so database f
 mkdir -p volume-backups
 docker compose stop
 
-for vol in mongo limesurvey_db limesurvey_upload portainer_data; do
+for vol in mongo limesurvey_db limesurvey_upload limesurvey_config portainer_data; do
   FULL_VOL=$(docker volume ls -q | grep "_${vol}$")
   docker run --rm \
     -v "${FULL_VOL}:/source:ro" \
