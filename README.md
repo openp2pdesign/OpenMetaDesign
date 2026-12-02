@@ -6,61 +6,178 @@ A platform for the collaborative design and discussion of collaborative design p
 
 ## Installation
 
-Clone the repo:
+### Prerequisites
+* **Meteor 3.6.1** (includes Node.js 26)
+* **MongoDB** (managed automatically by Meteor during local development)
 
-```
-git clone https://github.com/openp2pdesign/OpenMetaDesign.git
-```
+### Local Setup
 
-Enter into the project
+1. Clone the repo:
+   ```bash
+   git clone [https://github.com/openp2pdesign/OpenMetaDesign.git](https://github.com/openp2pdesign/OpenMetaDesign.git)
+   ```
 
-```
-cd OpenMetaDesign
-cd app
-```
+2. Enter into the project:
+   ```bash
+   cd OpenMetaDesign/app
+   ```
 
-Install dependencies:
+3. Install dependencies:
+   ```bash
+   meteor npm install
+   ```
 
-```
-meteor npm install
-```
+4. Launch the project:
+   ```bash
+   meteor run
+   ```
 
-Launch the project:
+5. Open a browser to [http://localhost:3000/](http://localhost:3000/)
 
-```
-meteor run
-```
-
-Open a browser to [http://localhost:3000/](http://localhost:3000/)
-
+---
 
 ## Docker Compose
 
-The platform can be also launched with docker-compose.
-Configure MongoDB by editing the ```docker-compose.yml``` and ```mongo/mongo-init.js``` files where
+The platform can also be launched in production with Docker Compose. The compose stack includes:
+* **OpenMetaDesign (Meteor 3.6.1)** — main web application
+* **MongoDB 8.0** — database for Meteor
+* **LimeSurvey & MariaDB 11** — survey platform and its relational database
+* **Portainer CE** — Docker container, stack, and volume management UI
+* **Nginx Proxy Manager (NPM)** — reverse proxy and automated Let's Encrypt SSL certificates
 
-- *MONGOADMINUSERNAME* is the admin username for MongoDB
-- *MONGOADMINPASSWORD* is the admin password for MongoDB
+### 1. Configure `.env`
 
-and where
+Create a `.env` file in the root directory (next to `docker-compose.yml`) and replace all placeholder passwords before starting the containers:
 
-- *MONGOUSERNAME* is the admin username for connecting Meteor with MongoDB
-- *MONGOPASSWORD* is the admin password for connecting Meteor with MongoDB
+```env
+# MongoDB & Meteor
+MONGO_ROOT_USERNAME=admin
+MONGO_ROOT_PASSWORD=change_me_mongo_root
+MONGO_APP_USERNAME=openmetadesign
+MONGO_APP_PASSWORD=change_me_mongo_app
+MONGO_DB_NAME=meteor
+METEOR_ROOT_URL=[https://yourdomain.com](https://yourdomain.com)
 
-Then launch it with:
-
+# LimeSurvey & MariaDB
+LIMESURVEY_DB_NAME=limesurvey
+LIMESURVEY_DB_USER=limesurvey
+LIMESURVEY_DB_PASSWORD=change_me_ls_db
+LIMESURVEY_DB_ROOT_PASSWORD=change_me_ls_root
+LIMESURVEY_ADMIN_USER=admin
+LIMESURVEY_ADMIN_PASSWORD=change_me_ls_admin
+LIMESURVEY_ADMIN_NAME=Administrator
+LIMESURVEY_ADMIN_EMAIL=admin@example.com
 ```
-docker-compose build
-docker-compose up -d
+
+> **Note:** Ensure `.env` is listed in `.gitignore` so credentials are never committed, and stick to alphanumeric characters in passwords to avoid shell or PHP config escaping issues.
+
+### 2. Build and Launch
+
+```bash
+docker compose up -d --build
 ```
 
-OMD will be then live at your server IP address (port 80).
+The compose file is targeted for production (a server with at least **4 GB RAM / 2 vCPUs** is recommended when building the Meteor image on the host); for local development, running Meteor directly is enough.
 
-The compose file is targeted for production, for local development just Meteor is enough.
+### 3. Configure SSL & Domains (Nginx Proxy Manager)
+
+1. Point DNS `A` records for your domains/subdomains (e.g., `yourdomain.com`, `surveys.yourdomain.com`, `portainer.yourdomain.com`) to your server's IP address.
+2. Open Nginx Proxy Manager at `http://<SERVER_IP>:81` (default credentials: `admin@example.com` / `changeme`, then update your email and password immediately).
+3. Add a **Proxy Host** for each service and request a **Let's Encrypt SSL certificate** (enable **Force SSL**):
+   * **Meteor:** `yourdomain.com` → `http` → `meteor` : `3000` *(enable **Websockets Support**)*
+   * **LimeSurvey:** `surveys.yourdomain.com` → `http` → `limesurvey` : `8080`
+   * **Portainer:** `portainer.yourdomain.com` → `https` → `portainer` : `9443` *(enable **Websockets Support**)*
+4. Once HTTPS is working, close direct public access to ports `81`, `8080`, and `9443` in your server firewall so all traffic enters through ports `80`/`443`.
+
+### 4. Portainer Initial Setup & API Access Token
+
+1. **Initial admin account:** Immediately after starting the stack, open Portainer (`https://<SERVER_IP>:9443` or `https://portainer.yourdomain.com`) and create your administrator account. Portainer locks its initial setup screen after **5 minutes** for security; if it times out before you register, restart the container and reload the page:
+   ```bash
+   docker restart openmetadesign-portainer
+   ```
+2. **Generate an API access token:**
+   1. Log in to the Portainer web UI.
+   2. Click your **username** in the top-right corner and select **My account**.
+   3. Scroll down to the **Access tokens** section and click **Add access token**.
+   4. Enter a recognizable **Description** (e.g., `ci-cd-deploy` or `backup-script`), re-enter your password if prompted, and click **Add access token**.
+   5. Copy the generated token (`ptr_...`) immediately and store it securely—Portainer only displays it once. Pass it in the `X-API-Key` HTTP header when calling the Portainer REST API.
+
+---
+
+## Backup & Local Restore
+
+All persistent data is stored in named Docker volumes (`mongo`, `limesurvey_db`, `limesurvey_upload`, `portainer_data`, `npm_data`, `npm_letsencrypt`).
+
+### Database Dumps (Cross-Platform)
+
+1. **Create compressed database dumps on the server:**
+   ```bash
+   set -a && source .env && set +a
+   mkdir -p backups
+
+   # Meteor (MongoDB)
+   docker exec openmetadesign-mongo-meteor mongodump \
+     --username "$MONGO_ROOT_USERNAME" \
+     --password "$MONGO_ROOT_PASSWORD" \
+     --authenticationDatabase admin \
+     --db "$MONGO_DB_NAME" \
+     --gzip \
+     --archive > backups/meteor_$(date +%Y%m%d).archive.gz
+
+   # LimeSurvey (MariaDB)
+   docker exec openmetadesign-limesurvey-db mariadb-dump \
+     -u root \
+     -p"$LIMESURVEY_DB_ROOT_PASSWORD" \
+     --single-transaction --routines --triggers \
+     "$LIMESURVEY_DB_NAME" | gzip > backups/limesurvey_$(date +%Y%m%d).sql.gz
+   ```
+
+2. **Download the backups to your local computer:**
+   ```bash
+   scp -r root@<SERVER_IP>:/home/OpenMetaDesign/backups ./openmetadesign-backups
+   ```
+
+3. **Restore locally:**
+   ```bash
+   set -a && source .env && set +a
+
+   # Meteor (MongoDB)
+   docker exec -i openmetadesign-mongo-meteor mongorestore \
+     --username "$MONGO_ROOT_USERNAME" \
+     --password "$MONGO_ROOT_PASSWORD" \
+     --authenticationDatabase admin \
+     --drop --gzip --archive < ./openmetadesign-backups/meteor_YYYYMMDD.archive.gz
+
+   # LimeSurvey (MariaDB)
+   gunzip -c ./openmetadesign-backups/limesurvey_YYYYMMDD.sql.gz | \
+     docker exec -i openmetadesign-limesurvey-db mariadb \
+     -u root -p"$LIMESURVEY_DB_ROOT_PASSWORD" "$LIMESURVEY_DB_NAME"
+   ```
+
+### Full Volume Archives (Same CPU Architecture)
+
+To archive the raw Docker volumes directly, stop the stack briefly so database files flush cleanly to disk:
+
+```bash
+mkdir -p volume-backups
+docker compose stop
+
+for vol in mongo limesurvey_db limesurvey_upload portainer_data; do
+  FULL_VOL=$(docker volume ls -q | grep "_${vol}$")
+  docker run --rm \
+    -v "${FULL_VOL}:/source:ro" \
+    -v "$(pwd)/volume-backups:/backup" \
+    alpine tar czf "/backup/${vol}.tar.gz" -C /source .
+done
+
+docker compose start
+```
+
+---
 
 ## Development
 
-The project is structured with the help of [iron-cli](https://github.com/iron-meteor/iron-cli), but you do not need it to run the project, it's just for development.
+The project is built with **Meteor 3.6.1** (using native `async`/`await`), **React 18**, **React Router 6**, **Bootstrap 5**, and **D3 v7**. Earlier versions were structured with the help of [iron-cli](https://github.com/iron-meteor/iron-cli), which is no longer required.
 
 ## Research
 
