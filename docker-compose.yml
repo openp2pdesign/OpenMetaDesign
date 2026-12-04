@@ -1,45 +1,83 @@
-version: '2'
+# OpenMetaDesign production stack.
+#
+#   cp .env.example .env    # then fill in every value
+#   docker compose up -d --build
+#
+# Nothing but the reverse proxy is published on the host: the app is reached
+# through Nginx Proxy Manager (added in a later step). For a local test
+# without a proxy, see docker-compose.local.yml.
+
+name: openmetadesign
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
 
-  # METEOR
-
-  # Meteor
+  # METEOR (OpenMetaDesign)
   meteor:
     container_name: "openmetadesign-meteor"
     build:
-      context: ./app/
-      dockerfile: Dockerfile
-    volumes:
-      - .:/app/
-    ports:
-      - "80:3000"
-    links:
-      - mongo
+      context: ./app
+    image: openmetadesign-meteor:local
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
-      - MONGO_URL=mongodb://MONGOUSERNAME:MONGOPASSWORD@mongo:27017/meteor
+      ROOT_URL: ${METEOR_ROOT_URL:?Set METEOR_ROOT_URL in .env}
+      PORT: "3000"
+      MONGO_URL: mongodb://${MONGO_APP_USERNAME:?}:${MONGO_APP_PASSWORD:?}@mongo:27017/${MONGO_DB_NAME:?}
+      MAIL_URL: ${MAIL_URL:-}
+      # One proxy (Nginx Proxy Manager) in front of the app.
+      HTTP_FORWARDED_COUNT: "1"
+    expose:
+      - "3000"
+    networks:
+      - proxy
+      - backend
+    logging: *logging
 
-  # MONGO
-
-  # Mongo DB
+  # MONGODB (for Meteor)
   mongo:
     container_name: "openmetadesign-mongo-meteor"
     build:
-      context: ./mongo/
-      dockerfile: Dockerfile
-    restart: always
+      context: ./mongo
+    image: openmetadesign-mongo:local
+    restart: unless-stopped
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=MONGOADMINUSERNAME"
-      - "MONGO_INITDB_ROOT_PASSWORD=MONGOADMINPASSWORD"
-      - "MONGO_INITDB_DATABASE=admin"
-
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_INITDB_DATABASE: admin
+      # Read by mongo-init.js on the first start.
+      MONGO_DB_NAME: ${MONGO_DB_NAME:?}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    command: ["--storageEngine=wiredTiger"]
     volumes:
-      - mongo:/data
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+      - mongo:/data/db
+    # Not published. To reach it from the host for debugging, add:
+    # ports:
+    #   - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - backend
+    logging: *logging
 
+networks:
+  # Services reachable from the reverse proxy.
+  proxy:
+  # Databases only: no access to or from outside the stack.
+  backend:
+    internal: true
 
 volumes:
   mongo:
