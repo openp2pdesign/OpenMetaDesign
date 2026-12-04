@@ -72,6 +72,69 @@ services:
       - backend
     logging: *logging
 
+  # LIMESURVEY
+  limesurvey:
+    container_name: "openmetadesign-limesurvey"
+    image: martialblog/limesurvey:6.17.18-261119-apache
+    restart: unless-stopped
+    depends_on:
+      limesurvey-db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: mysql
+      DB_HOST: limesurvey-db
+      DB_PORT: "3306"
+      DB_NAME: ${LIMESURVEY_DB_NAME:?}
+      DB_USERNAME: ${LIMESURVEY_DB_USER:?}
+      DB_PASSWORD: ${LIMESURVEY_DB_PASSWORD:?}
+      # Used only by the first installation; change them later in LimeSurvey.
+      ADMIN_USER: ${LIMESURVEY_ADMIN_USER:?}
+      ADMIN_PASSWORD: ${LIMESURVEY_ADMIN_PASSWORD:?}
+      ADMIN_NAME: ${LIMESURVEY_ADMIN_NAME:?}
+      ADMIN_EMAIL: ${LIMESURVEY_ADMIN_EMAIL:?}
+      PUBLIC_URL: ${LIMESURVEY_PUBLIC_URL:?}
+      # Data-encryption keys: without them LimeSurvey creates new ones inside
+      # the container, and encrypted survey data is lost when it is recreated.
+      ENCRYPT_NONCE: ${LIMESURVEY_ENCRYPT_NONCE:?}
+      ENCRYPT_SECRET_BOX_KEY: ${LIMESURVEY_ENCRYPT_SECRET_BOX_KEY:?}
+    volumes:
+      # Uploads, themes and plugins.
+      - limesurvey_upload:/var/www/html/upload
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - proxy
+      - backend
+    logging: *logging
+
+  # MARIADB (for LimeSurvey)
+  limesurvey-db:
+    container_name: "openmetadesign-limesurvey-db"
+    image: mariadb:11.4.14
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${LIMESURVEY_DB_NAME:?}
+      MARIADB_USER: ${LIMESURVEY_DB_USER:?}
+      MARIADB_PASSWORD: ${LIMESURVEY_DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${LIMESURVEY_DB_ROOT_PASSWORD:?}
+    volumes:
+      - limesurvey_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+    logging: *logging
+
 networks:
   # Services reachable from the reverse proxy.
   proxy:
@@ -81,3 +144,5 @@ networks:
 
 volumes:
   mongo:
+  limesurvey_db:
+  limesurvey_upload:

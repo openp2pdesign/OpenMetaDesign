@@ -1,9 +1,13 @@
 # Local test without the reverse proxy: publishes the services on localhost.
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
-# Set METEOR_ROOT_URL=http://localhost:3000 in .env for this.
+# Set METEOR_ROOT_URL=http://localhost:3000 and
+# LIMESURVEY_PUBLIC_URL=http://localhost:8080 in .env for this.
 services:
   meteor:
     ports:
       - "127.0.0.1:${OMD_LOCAL_PORT:-3000}:3000"
     environment:
       HTTP_FORWARDED_COUNT: "0"
+  limesurvey:
+    ports:
+      - "127.0.0.1:${LIMESURVEY_LOCAL_PORT:-8080}:8080"
