@@ -35,6 +35,8 @@ Open a browser to [http://localhost:3000/](http://localhost:3000/)
 
 Sign up to create the first account: the first user who registers gets the admin role, and can reach the Admin page from the navigation bar. Every user who registers after that gets the default role. Each user's avatar is set from their e-mail address with [Gravatar](https://gravatar.com) (an identicon if the address has no Gravatar).
 
+Then, as admin, set the Google API key: the platform finds the coordinates of each activity's location (for the map) with Google's [Geocoding API](https://developers.google.com/maps/documentation/geocoding/get-api-key). Create an API key in the Google Cloud Console with the Geocoding API enabled, then open the Admin page, paste it into *Google Places Geocoding API Key* under *Settings* and click *Save Changes*. Until a valid key is saved (a new installation starts with the placeholder `...`), saving an activity's location fails.
+
 
 ## Docker Compose
 
