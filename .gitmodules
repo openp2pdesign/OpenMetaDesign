@@ -1,0 +1,3 @@
+[submodule "app/packages/simple-chat"]
+	path = app/packages/simple-chat
+	url = https://github.com/openp2pdesign/simple-chat.git

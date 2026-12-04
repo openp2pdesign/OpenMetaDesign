@@ -6,10 +6,16 @@ A platform for the collaborative design and discussion of collaborative design p
 
 ## Installation
 
-Clone the repo:
+Clone the repo with its submodules (the chat package `cesarve:simple-chat` is a git submodule in `app/packages/simple-chat`):
 
 ```
-git clone https://github.com/openp2pdesign/OpenMetaDesign.git
+git clone --recurse-submodules https://github.com/openp2pdesign/OpenMetaDesign.git
+```
+
+If you already cloned the repo without `--recurse-submodules`, fetch the submodules from inside it:
+
+```
+git submodule update --init
 ```
 
 Enter into the project
