@@ -33,7 +33,6 @@ alanning:roles
 aldeed:template-extension
 tap:i18n
 tap:i18n-ui
-fourseven:scss@5.0.0
 session@1.2.1
 allow-deny@1.1.1
 aldeed:collection2-core@2.0.0
