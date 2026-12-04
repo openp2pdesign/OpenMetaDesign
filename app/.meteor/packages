@@ -16,7 +16,6 @@ standard-minifier-js@2.8.1    # JS minifier run for production mode
 es5-shim@4.8.0                # ECMAScript 5 compatibility for older browsers.
 ecmascript@0.16.8              # Enable ECMAScript2015+ syntax in app code
 shell-server@0.5.0            # Server-side component of the `meteor shell` command
-aldeed:delete-button
 momentjs:moment
 accounts-password@2.4.0
 natestrauser:font-awesome
@@ -27,7 +26,6 @@ aldeed:tabular
 reywood:publish-composite
 dynamic-import@0.7.3
 alanning:roles
-aldeed:template-extension
 tap:i18n
 tap:i18n-ui
 session@1.2.1

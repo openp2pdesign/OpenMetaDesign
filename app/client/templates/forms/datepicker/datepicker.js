@@ -21,6 +21,3 @@ Template.Datepicker.onRendered(function () {
 
 Template.Datepicker.onDestroyed(function () {
 });
-
-// Replace the Autoform datepicker with this one
-Template.Datepicker.replaces("afBootstrapDatepicker");
