@@ -36,11 +36,11 @@ Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
   check(ids, Array);
   check(fields, Match.Optional(Object));
 
-  this.unblock(); // requires meteorhacks:unblock package
+  if (this.unblock) this.unblock();
 
   return {
     find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
+      if (this.unblock) this.unblock();
 
       return Meteor.users.find({}, {
             fields: {
@@ -62,11 +62,11 @@ Meteor.publishComposite("tabular_activities", function (tableName, ids, fields) 
   check(ids, Array);
   check(fields, Match.Optional(Object));
 
-  this.unblock(); // requires meteorhacks:unblock package
+  if (this.unblock) this.unblock();
 
   return {
     find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
+      if (this.unblock) this.unblock();
 
       return Activities.find({}, {
             fields: {
@@ -85,11 +85,11 @@ Meteor.publishComposite("tabular_flows", function (tableName, ids, fields) {
   check(ids, Array);
   check(fields, Match.Optional(Object));
 
-  this.unblock(); // requires meteorhacks:unblock package
+  if (this.unblock) this.unblock();
 
   return {
     find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
+      if (this.unblock) this.unblock();
 
       return Flows.find({}, {
             fields: {
@@ -107,11 +107,11 @@ Meteor.publishComposite("tabular_contradictions", function (tableName, ids, fiel
   check(ids, Array);
   check(fields, Match.Optional(Object));
 
-  this.unblock(); // requires meteorhacks:unblock package
+  if (this.unblock) this.unblock();
 
   return {
     find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
+      if (this.unblock) this.unblock();
 
       return Contradictions.find({}, {
             fields: {
@@ -129,11 +129,11 @@ Meteor.publishComposite("tabular_discussions", function (tableName, ids, fields)
   check(ids, Array);
   check(fields, Match.Optional(Object));
 
-  this.unblock(); // requires meteorhacks:unblock package
+  if (this.unblock) this.unblock();
 
   return {
     find: function () {
-      this.unblock(); // requires meteorhacks:unblock package
+      if (this.unblock) this.unblock();
 
       return Discussions.find({}, {
             fields: {
