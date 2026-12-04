@@ -339,7 +339,7 @@ Template.VizVisualization.onRendered(function() {
         // Layout: Find the activity with the latest end
         activitiesEnds = [];
         // Look in each process
-        for (process in thisUpdatedProject.processes) {
+        for (var process in thisUpdatedProject.processes) {
             // Look in each activity
             for (activity in thisUpdatedProject.processes[process]["activities"]) {
                 activityData = thisUpdatedProject.processes[process]["activities"][activity];
