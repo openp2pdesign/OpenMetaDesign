@@ -38,13 +38,10 @@ ListController = RouteController.extend({
       var loggedInUser = Meteor.userId();
 
       if (!!loggedInUser) {
-          Router.go('projectsList');
-          this.stop();
+          this.next();
       } else {
           Router.go('home');
-          this.stop();
       }
-      this.next();
   },
 
   // The same thing as providing a function as the second parameter. You can

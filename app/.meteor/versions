@@ -36,7 +36,6 @@ ddp-client@2.6.2
 ddp-common@1.4.1
 ddp-rate-limiter@1.2.1
 ddp-server@2.7.1
-deps@1.0.12
 diff-sequence@1.1.2
 dynamic-import@0.7.3
 ecmascript@0.16.8
@@ -54,14 +53,6 @@ htmljs@1.2.1
 http@1.4.1
 id-map@1.1.1
 inter-process-messaging@0.1.1
-iron:controller@1.1.0
-iron:core@1.0.11
-iron:dynamic-template@1.1.0
-iron:layout@1.0.12
-iron:location@1.1.0
-iron:middleware-stack@1.1.0
-iron:router@1.2.0
-iron:url@1.1.0
 jparker:crypto-core@0.1.0
 jparker:crypto-md5@0.1.1
 jparker:gravatar@0.5.1
@@ -131,5 +122,7 @@ underscore@1.6.1
 url@1.3.2
 useraccounts:bootstrap@1.15.3
 useraccounts:core@1.16.2
+vlasky:galvanized-iron-router@2.4.4
 webapp@1.13.8
 webapp-hashing@1.1.1
+zodern:types@1.0.13

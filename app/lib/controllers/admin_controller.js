@@ -39,16 +39,16 @@ AdminController = RouteController.extend({
             if (Roles.userIsInRole(loggedInUser, 'admin')) {
                 if (!isAdminPath) {
                     Router.go('admin');
-                    this.stop();
+                    return;
                 }
             } else {
                 Router.go('home');
-                this.stop();
+                return;
             }
         } else {
             if (isAdminPath) {
                 Router.go('home');
-                this.stop();
+                return;
             }
         }
         this.next();
