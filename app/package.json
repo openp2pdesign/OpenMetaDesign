@@ -5,7 +5,7 @@
         "start": "meteor run"
     },
     "dependencies": {
-        "@babel/runtime": "^7.0.0-beta.49",
+        "@babel/runtime": "^7.29.17",
         "bcrypt": "^5.1.1",
         "britecharts": "^2.8.9",
         "buffer": "^5.1.0",
