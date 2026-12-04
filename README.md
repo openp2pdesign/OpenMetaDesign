@@ -33,6 +33,8 @@ meteor run
 
 Open a browser to [http://localhost:3000/](http://localhost:3000/)
 
+Sign up to create the first account: the first user who registers gets the admin role, and can reach the Admin page from the navigation bar. Every user who registers after that gets the default role. Each user's avatar is set from their e-mail address with [Gravatar](https://gravatar.com) (an identicon if the address has no Gravatar).
+
 
 ## Docker Compose
 
