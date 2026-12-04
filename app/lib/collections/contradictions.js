@@ -1,5 +1,6 @@
 import { Mongo } from 'meteor/mongo';
-import SimpleSchema from 'simpl-schema';
+import 'meteor/aldeed:collection2/static';
+import SimpleSchema from 'meteor/aldeed:simple-schema';
 import { ContradictionSchema } from './projects';
 
 export const Contradictions = new Mongo.Collection('contradictions');

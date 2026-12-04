@@ -26,7 +26,6 @@
         "meteor-node-stubs": "^0.2.11",
         "pnotify": "^3.2.0",
         "pretty-checkbox": "^3.0.3",
-        "request": "^2.87.0",
-        "simpl-schema": "^0.3.2"
+        "request": "^2.87.0"
     }
 }
