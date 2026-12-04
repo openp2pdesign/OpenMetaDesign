@@ -62,14 +62,15 @@ Router.route('help', {
 });
 
 // SignIn
-AccountsTemplates.configureRoute('signIn', {
+Router.route('/login', {
     name: 'Login',
-    path: '/login',
     template: 'Login',
     layoutTemplate: 'MasterLayout',
-    redirect: function() {
-        var user = Meteor.user();
-        if (user)
+    onBeforeAction: function() {
+        if (Meteor.userId()) {
             Router.go('me');
+        } else {
+            this.next();
+        }
     }
 });
