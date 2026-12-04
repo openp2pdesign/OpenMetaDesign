@@ -75,7 +75,7 @@ services:
   # LIMESURVEY
   limesurvey:
     container_name: "openmetadesign-limesurvey"
-    image: martialblog/limesurvey:6.17.18-261119-apache
+    image: martialblog/limesurvey:7.13.0-261130-apache
     restart: unless-stopped
     depends_on:
       limesurvey-db:
