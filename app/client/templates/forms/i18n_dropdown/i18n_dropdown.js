@@ -1,18 +1,31 @@
+import { languages, getLanguage, setLanguage } from '../../../lib/i18n.js';
+
 /*****************************************************************************/
 /* I18nDropdown: Event Handlers */
 /*****************************************************************************/
 Template.I18nDropdown.events({
-    'click a': function (event) {
+    'click a[data-language]': function (event) {
       event.preventDefault();
 
-      TAPi18n.setLanguageAmplify(this.tag);
+      setLanguage(this.tag);
     }
 });
 
 /*****************************************************************************/
 /* I18nDropdown: Helpers */
 /*****************************************************************************/
+// Same helpers tap:i18n-ui provided to this template.
 Template.I18nDropdown.helpers({
+    i18n_enabled: function () {
+      return languages.length > 0;
+    },
+    i18n_currentLanguage: function () {
+      const tag = getLanguage();
+      return languages.find(l => l.tag === tag) || languages[0];
+    },
+    i18n_sortedLanguages: function () {
+      return languages.slice().sort((a, b) => a.name.localeCompare(b.name));
+    }
 });
 
 /*****************************************************************************/

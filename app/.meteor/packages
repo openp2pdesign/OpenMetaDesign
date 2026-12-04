@@ -26,8 +26,6 @@ aldeed:tabular
 reywood:publish-composite
 dynamic-import@0.7.3
 alanning:roles
-tap:i18n
-tap:i18n-ui
 session@1.2.1
 allow-deny@1.1.1
 aldeed:collection2-core@2.0.0
@@ -45,3 +43,4 @@ sakulstra:aggregate
 benmgreene:moment-range
 jquery
 vlasky:galvanized-iron-router@2.4.4
+universe:i18n@2.1.1
