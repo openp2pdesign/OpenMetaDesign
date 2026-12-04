@@ -7,6 +7,7 @@
     "dependencies": {
         "@babel/runtime": "^7.29.17",
         "bcrypt": "^5.1.1",
+        "bootstrap": "^3.4.1",
         "britecharts": "^2.8.9",
         "buffer": "^5.1.0",
         "core-js": "^2.5.7",
