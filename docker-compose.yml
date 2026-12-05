@@ -1,45 +1,148 @@
-version: '2'
+# OpenMetaDesign production stack.
+#
+#   cp .env.example .env    # then fill in every value
+#   docker compose up -d --build
+#
+# Nothing but the reverse proxy is published on the host: the app is reached
+# through Nginx Proxy Manager (added in a later step). For a local test
+# without a proxy, see docker-compose.local.yml.
+
+name: openmetadesign
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
 
-  # METEOR
-
-  # Meteor
+  # METEOR (OpenMetaDesign)
   meteor:
     container_name: "openmetadesign-meteor"
     build:
-      context: ./app/
-      dockerfile: Dockerfile
-    volumes:
-      - .:/app/
-    ports:
-      - "80:3000"
-    links:
-      - mongo
+      context: ./app
+    image: openmetadesign-meteor:local
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
-      - MONGO_URL=mongodb://MONGOUSERNAME:MONGOPASSWORD@mongo:27017/meteor
+      ROOT_URL: ${METEOR_ROOT_URL:?Set METEOR_ROOT_URL in .env}
+      PORT: "3000"
+      MONGO_URL: mongodb://${MONGO_APP_USERNAME:?}:${MONGO_APP_PASSWORD:?}@mongo:27017/${MONGO_DB_NAME:?}
+      MAIL_URL: ${MAIL_URL:-}
+      # One proxy (Nginx Proxy Manager) in front of the app.
+      HTTP_FORWARDED_COUNT: "1"
+    expose:
+      - "3000"
+    networks:
+      - proxy
+      - backend
+    logging: *logging
 
-  # MONGO
-
-  # Mongo DB
+  # MONGODB (for Meteor)
   mongo:
     container_name: "openmetadesign-mongo-meteor"
     build:
-      context: ./mongo/
-      dockerfile: Dockerfile
-    restart: always
+      context: ./mongo
+    image: openmetadesign-mongo:local
+    restart: unless-stopped
     environment:
-      - "MONGO_INITDB_ROOT_USERNAME=MONGOADMINUSERNAME"
-      - "MONGO_INITDB_ROOT_PASSWORD=MONGOADMINPASSWORD"
-      - "MONGO_INITDB_DATABASE=admin"
-
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_INITDB_DATABASE: admin
+      # Read by mongo-init.js on the first start.
+      MONGO_DB_NAME: ${MONGO_DB_NAME:?}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    command: ["--storageEngine=wiredTiger"]
     volumes:
-      - mongo:/data
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+      - mongo:/data/db
+    # Not published. To reach it from the host for debugging, add:
+    # ports:
+    #   - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - backend
+    logging: *logging
 
+  # LIMESURVEY
+  limesurvey:
+    container_name: "openmetadesign-limesurvey"
+    image: martialblog/limesurvey:7.13.0-261130-apache
+    restart: unless-stopped
+    depends_on:
+      limesurvey-db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: mysql
+      DB_HOST: limesurvey-db
+      DB_PORT: "3306"
+      DB_NAME: ${LIMESURVEY_DB_NAME:?}
+      DB_USERNAME: ${LIMESURVEY_DB_USER:?}
+      DB_PASSWORD: ${LIMESURVEY_DB_PASSWORD:?}
+      # Used only by the first installation; change them later in LimeSurvey.
+      ADMIN_USER: ${LIMESURVEY_ADMIN_USER:?}
+      ADMIN_PASSWORD: ${LIMESURVEY_ADMIN_PASSWORD:?}
+      ADMIN_NAME: ${LIMESURVEY_ADMIN_NAME:?}
+      ADMIN_EMAIL: ${LIMESURVEY_ADMIN_EMAIL:?}
+      PUBLIC_URL: ${LIMESURVEY_PUBLIC_URL:?}
+      # Data-encryption keys: without them LimeSurvey creates new ones inside
+      # the container, and encrypted survey data is lost when it is recreated.
+      ENCRYPT_NONCE: ${LIMESURVEY_ENCRYPT_NONCE:?}
+      ENCRYPT_SECRET_BOX_KEY: ${LIMESURVEY_ENCRYPT_SECRET_BOX_KEY:?}
+    volumes:
+      # Uploads, themes and plugins.
+      - limesurvey_upload:/var/www/html/upload
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - proxy
+      - backend
+    logging: *logging
+
+  # MARIADB (for LimeSurvey)
+  limesurvey-db:
+    container_name: "openmetadesign-limesurvey-db"
+    image: mariadb:11.4.14
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${LIMESURVEY_DB_NAME:?}
+      MARIADB_USER: ${LIMESURVEY_DB_USER:?}
+      MARIADB_PASSWORD: ${LIMESURVEY_DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${LIMESURVEY_DB_ROOT_PASSWORD:?}
+    volumes:
+      - limesurvey_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+    logging: *logging
+
+networks:
+  # Services reachable from the reverse proxy.
+  proxy:
+  # Databases only: no access to or from outside the stack.
+  backend:
+    internal: true
 
 volumes:
   mongo:
+  limesurvey_db:
+  limesurvey_upload:
