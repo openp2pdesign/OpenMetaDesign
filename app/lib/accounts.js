@@ -154,16 +154,18 @@ AccountsTemplates.configure({
 Meteor.users.allow({
     // Users can update only their own profile and e-mail, unless they are
     // admin; nobody can change other fields (services, ...) from the client
-    update: function(userId, doc, fieldNames, modifier) {
+    // Async: on the server, alanning:roles 4 reads roles asynchronously
+    // (allow-deny waits for the result).
+    update: async function(userId, doc, fieldNames, modifier) {
         var editableFields = fieldNames.every(function(field) {
             return field === 'profile' || field === 'emails';
         });
         return !!userId && editableFields &&
-            (userId === doc._id || Roles.userIsInRole(userId, ['admin']));
+            (userId === doc._id || await Roles.userIsInRoleAsync(userId, ['admin']));
     },
     // Users can delete only their own account, unless they are admin
-    remove: function(userId, doc) {
+    remove: async function(userId, doc) {
         return !!userId &&
-            (userId === doc._id || Roles.userIsInRole(userId, ['admin']));
+            (userId === doc._id || await Roles.userIsInRoleAsync(userId, ['admin']));
     }
 });

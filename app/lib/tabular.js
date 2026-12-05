@@ -17,10 +17,7 @@ TabularTables.Users = new Tabular.Table({
     name: "Users",
     collection: Meteor.users,
     pub: "tabular_users",
-    // Admin page only (checked on the server by aldeed:tabular)
-    allow: function(userId) {
-        return !!userId && Roles.userIsInRole(userId, 'admin');
-    },
+    // Admin page only: allow is set in server/tabular_allow.js
     columns: [{
         data: "username",
         title: '<i class="fa fa-id-card" aria-hidden="true"></i> Username'

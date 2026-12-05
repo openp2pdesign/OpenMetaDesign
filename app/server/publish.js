@@ -30,7 +30,7 @@ Meteor.publish('usersList', function() {
 });
 
 // Each user gets their own role assignments (alanning:roles 3 doesn't
-// publish them), for Roles.userIsInRole and {{#if isInRole 'admin'}}.
+// publish them), for Roles.userIsInRole (client) and {{#if isInRole 'admin'}}.
 Meteor.publish(null, function () {
     if (this.userId) {
         return Meteor.roleAssignment.find({ 'user._id': this.userId });
@@ -39,7 +39,7 @@ Meteor.publish(null, function () {
 });
 
 // Publish users, for the tabular
-Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
+Meteor.publishComposite("tabular_users", async function (tableName, ids, fields) {
   check(tableName, String);
   check(ids, [String]);
   check(fields, Match.Optional(Object));
@@ -49,7 +49,7 @@ Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
   // The users table is on the admin page: only admins get users (with
   // their emails) and their role assignments, for the Roles column and the
   // Make / Remove Admin button.
-  const isAdmin = !!this.userId && Roles.userIsInRole(this.userId, 'admin');
+  const isAdmin = !!this.userId && await Roles.userIsInRoleAsync(this.userId, 'admin');
 
   return {
     find: function () {
