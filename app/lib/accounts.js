@@ -15,9 +15,13 @@ AccountsTemplates.addFields([{
             });
             return;
         }
-        // Server
+        // Server: useraccounts validates fields synchronously, and from
+        // Meteor 3 on the server can only read the database asynchronously
+        // (Meteor.call returns a Promise here, which would count as an
+        // error). Accounts.createUser rejects a username that already
+        // exists ("Username already exists."), so nothing to check here.
         if (Meteor.isServer) {
-            return Meteor.call("userExists", value);
+            return false;
         }
     }
 }, {
