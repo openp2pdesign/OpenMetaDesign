@@ -4,6 +4,11 @@
 
 A platform for the collaborative design and discussion of collaborative design processes.
 
+## Requirements
+
+- [Meteor](https://docs.meteor.com/about/install.html) 3.6.2 (the version is in `app/.meteor/release`). Meteor brings its own Node.js, 26.13.1 (`meteor node -v` in `app/`); you don't need to install Node separately for development.
+- For production: Docker with Docker Compose (see below).
+
 ## Installation
 
 Clone the repo with its submodules (the chat package `cesarve:simple-chat` is a git submodule in `app/packages/simple-chat`):
@@ -43,30 +48,119 @@ Sign up to create the first account: the first user who registers gets the admin
 
 Then, as admin, set the Google API key: the platform finds the coordinates of each activity's location (for the map) with Google's [Geocoding API](https://developers.google.com/maps/documentation/geocoding/get-api-key). Create an API key in the Google Cloud Console with the Geocoding API enabled, then open the Admin page, paste it into *Google's Geocoding API Key* under *Settings* and click *Save Changes*. Until a valid key is saved (a new installation starts with the placeholder `...`), saving an activity's location fails.
 
+Stop `meteor run` before running `meteor npm install`: a rebuild in the middle of an install can stop the app.
 
-## Docker Compose
 
-The platform can be also launched with docker-compose.
-Configure MongoDB by editing the ```docker-compose.yml``` and ```mongo/mongo-init.js``` files where
+## Production with Docker Compose
 
-- *MONGOADMINUSERNAME* is the admin username for MongoDB
-- *MONGOADMINPASSWORD* is the admin password for MongoDB
+`docker-compose.yml` runs the whole platform:
 
-and where
+| Container | Image | What it is |
+|---|---|---|
+| `openmetadesign-npm` | `jc21/nginx-proxy-manager:2.17.1` | Reverse proxy with Let's Encrypt certificates. The only service published on the host: ports 80 and 443, and its admin UI on port 81 for the host only |
+| `openmetadesign-meteor` | built from `app/Dockerfile` | OpenMetaDesign (Meteor 3.6.2 bundle on `node:26.13.1-trixie-slim`) |
+| `openmetadesign-mongo-meteor` | built from `mongo/` (`mongo:7.0.48`) | MongoDB for OpenMetaDesign |
+| `openmetadesign-limesurvey` | `martialblog/limesurvey:7.13.0-261130-apache` | LimeSurvey |
+| `openmetadesign-limesurvey-db` | `mariadb:11.4.14` | MariaDB for LimeSurvey |
+| `openmetadesign-portainer` | `portainer/portainer-ce:2.45.4` | Web UI for Docker, reached through the proxy |
 
-- *MONGOUSERNAME* is the admin username for connecting Meteor with MongoDB
-- *MONGOPASSWORD* is the admin password for connecting Meteor with MongoDB
+The databases are on an internal network, with no access to or from outside the stack. All images exist for amd64 and arm64.
 
-Then launch it with:
+### 1. Configure
+
+From the repo root (with the submodule checked out, see above):
 
 ```
-docker-compose build
-docker-compose up -d
+cp .env.example .env
 ```
 
-OMD will be then live at your server IP address (port 80).
+Fill in every value in `.env` (it is git-ignored: never commit it). In particular:
 
-The compose file is targeted for production, for local development just Meteor is enough.
+- `METEOR_ROOT_URL` and `LIMESURVEY_PUBLIC_URL`: the public addresses, e.g. `https://openmetadesign.example.org` and `https://survey.example.org`. Point both domains (and one for Portainer, e.g. `docker.example.org`) to the server in DNS.
+- Passwords: letters and digits only, as they go into a MongoDB connection URL. Generate them with `openssl rand -hex 24`.
+- `MAIL_URL` (optional): SMTP for password-reset e-mails. Empty, e-mails are only printed in the log of `openmetadesign-meteor`.
+- `LIMESURVEY_ENCRYPT_NONCE` and `LIMESURVEY_ENCRYPT_SECRET_BOX_KEY`: LimeSurvey's data-encryption keys. Generate them once (`openssl rand -hex 24` and `openssl rand -hex 32`) and never change them afterwards, or encrypted survey data becomes unreadable. Keep a copy of `.env` with your backups.
+
+**Moving an existing LimeSurvey deployment** that kept its keys in a `limesurvey_config` volume: before you update, copy the two keys from the running container into `.env`:
+
+```
+docker exec openmetadesign-limesurvey grep -E "encryptionnonce|encryptionsecretboxkey" application/config/security.php
+```
+
+`encryptionnonce` goes into `LIMESURVEY_ENCRYPT_NONCE`, `encryptionsecretboxkey` into `LIMESURVEY_ENCRYPT_SECRET_BOX_KEY`. After the update, check that existing surveys and responses open correctly; then the `limesurvey_config` volume is no longer used and can be removed (`docker volume ls` shows its full name, e.g. `openmetadesign_limesurvey_config`).
+
+### 2. Start
+
+```
+docker compose up -d --build
+docker compose ps
+```
+
+The first build downloads Meteor and takes a few minutes. Every service except the proxy and Portainer has a health check: wait until they are `healthy`.
+
+### 3. Nginx Proxy Manager
+
+Its admin UI listens on port 81 of the server only. Open it through an SSH tunnel from your computer:
+
+```
+ssh -L 8181:127.0.0.1:81 user@your-server
+```
+
+then go to [http://localhost:8181](http://localhost:8181) and create the admin account (the first visit asks for it). Add one *Proxy Host* per service, each with an SSL certificate from Let's Encrypt (*SSL* tab: *Request a new SSL Certificate*, *Force SSL*):
+
+| Domain | Scheme | Forward hostname | Port | Options |
+|---|---|---|---|---|
+| OpenMetaDesign, e.g. `openmetadesign.example.org` | `http` | `openmetadesign-meteor` | `3000` | **Websockets Support on** (Meteor needs it) |
+| LimeSurvey, e.g. `survey.example.org` | `http` | `openmetadesign-limesurvey` | `8080` | |
+| Portainer, e.g. `docker.example.org` | `https` | `openmetadesign-portainer` | `9443` | Websockets Support on |
+
+The domains must match `METEOR_ROOT_URL` and `LIMESURVEY_PUBLIC_URL` in `.env`.
+
+### 4. First logins
+
+- **OpenMetaDesign**: sign up; the first user becomes admin (see Installation above), then set the Geocoding API key.
+- **LimeSurvey**: log in at `https://survey.example.org/admin` with `LIMESURVEY_ADMIN_USER` and `LIMESURVEY_ADMIN_PASSWORD`, and change the password there (the values in `.env` are only used by the first installation).
+- **Portainer**: open its domain and create the admin user **within 5 minutes** of the container's first start. After that Portainer refuses the setup for security; restart it (`docker restart openmetadesign-portainer`) and try again. Portainer can control every container on the server: use a strong password.
+
+### Backups
+
+Back up the two databases, the volumes with files, and `.env`. From the repo root:
+
+```
+# OpenMetaDesign (MongoDB)
+docker exec openmetadesign-mongo-meteor sh -c 'mongodump --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --db "$MONGO_DB_NAME" --archive --gzip' > omd-mongo-$(date +%F).archive.gz
+
+# LimeSurvey (MariaDB)
+docker exec openmetadesign-limesurvey-db sh -c 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction "$MARIADB_DATABASE"' | gzip > limesurvey-db-$(date +%F).sql.gz
+
+# LimeSurvey uploads, and Nginx Proxy Manager's settings and certificates
+for v in limesurvey_upload npm_data npm_letsencrypt; do
+  docker run --rm -v openmetadesign_$v:/data:ro -v "$PWD":/backup alpine tar czf /backup/$v-$(date +%F).tar.gz -C /data .
+done
+```
+
+(The volume names start with the Compose project name, `openmetadesign`; `docker volume ls` lists them.) Restore:
+
+```
+docker exec -i openmetadesign-mongo-meteor sh -c 'mongorestore --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --archive --gzip --drop' < omd-mongo-YYYY-MM-DD.archive.gz
+gunzip -c limesurvey-db-YYYY-MM-DD.sql.gz | docker exec -i openmetadesign-limesurvey-db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"'
+```
+
+### Updates
+
+- **OpenMetaDesign**: `git pull`, `git submodule update --init`, then `docker compose up -d --build`.
+- **Other images**: change the pinned tag in `docker-compose.yml` (e.g. a newer `martialblog/limesurvey` `7.x-apache` tag), then `docker compose pull` and `docker compose up -d`. Back up first: LimeSurvey and MariaDB update their databases when they start. MongoDB must move one major version at a time (raising `featureCompatibilityVersion` after each), and the version must be supported by Meteor's MongoDB driver.
+- **Meteor**: after `meteor update --release <version>` in `app/`, check `meteor node -v` and set the same Node version in `NODE_VERSION` at the top of `app/Dockerfile`.
+
+### Local test without the proxy
+
+`docker-compose.local.yml` publishes OpenMetaDesign on `127.0.0.1:3000` and LimeSurvey on `127.0.0.1:8080`. Set `METEOR_ROOT_URL=http://localhost:3000` and `LIMESURVEY_PUBLIC_URL=http://localhost:8080` in `.env`, then:
+
+```
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+```
+
+The development setup (`meteor run`) doesn't need Docker.
 
 ## Development
 
