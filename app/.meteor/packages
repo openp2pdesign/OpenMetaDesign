@@ -19,7 +19,6 @@ shell-server@0.5.0            # Server-side component of the `meteor shell` comm
 momentjs:moment
 accounts-password@2.4.0
 natestrauser:font-awesome
-peppelg:bootstrap-3-modal
 useraccounts:bootstrap
 accounts-ui@1.4.2
 aldeed:tabular
