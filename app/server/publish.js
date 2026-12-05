@@ -42,20 +42,25 @@ Meteor.publish(null, function () {
 // Publish users, for the tabular
 Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
   check(tableName, String);
-  check(ids, Array);
+  check(ids, [String]);
   check(fields, Match.Optional(Object));
 
   if (this.unblock) this.unblock();
 
-  // Admins also get the role assignments of the listed users, for the
-  // Roles column and the Make / Remove Admin button.
+  // The users table is on the admin page: only admins get users (with
+  // their emails) and their role assignments, for the Roles column and the
+  // Make / Remove Admin button.
   const isAdmin = !!this.userId && Roles.userIsInRole(this.userId, 'admin');
 
   return {
     find: function () {
       if (this.unblock) this.unblock();
 
-      return Meteor.users.find({}, {
+      if (!isAdmin) {
+        return null;
+      }
+      // Only the users of the table's current page, as aldeed:tabular asks
+      return Meteor.users.find({ _id: { $in: ids } }, {
             fields: {
                 'emails': 1,
                 'username': 1,
@@ -67,9 +72,6 @@ Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
     },
     children: [{
       find: function (user) {
-        if (!isAdmin) {
-          return null;
-        }
         return Meteor.roleAssignment.find({ 'user._id': user._id });
       }
     }],
@@ -208,9 +210,21 @@ Meteor.publish("autocompleteProjects", function(selector, options) {
   this.ready();
 });
 
-// Publish users for autocomplete forms
+// Publish users for autocomplete forms.
+// Only a username search, as mizzao:autocomplete builds it
+// ({ username: { $regex, $options } }), and only public fields: the client
+// must not choose the selector or the fields (emails, services, ...).
 Meteor.publish("autocompleteUsers", function(selector, options) {
-  Autocomplete.publishCursor(Meteor.users.find(selector, options), this);
+  check(selector, { username: { $regex: Match.Where(r => typeof r === 'string' && r.length <= 100), $options: Match.Optional(String) } });
+  check(options, Match.Optional(Match.ObjectIncluding({ limit: Match.Optional(Match.Integer) })));
+  const limit = Math.min(Math.max((options && options.limit) || 8, 1), 20);
+  Autocomplete.publishCursor(Meteor.users.find({
+    username: { $regex: selector.username.$regex, $options: 'i' }
+  }, {
+    fields: { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 },
+    sort: { username: 1 },
+    limit: limit
+  }), this);
   this.ready();
 });
 

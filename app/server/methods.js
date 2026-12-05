@@ -319,16 +319,33 @@ var contradictionLevel = function(firstNode, secondNode) {
     return level;
 }
 
+// Throws unless the user calling the method is an admin.
+var requireAdmin = async function(userId) {
+    if (!userId || !await Roles.userIsInRoleAsync(userId, 'admin')) {
+        throw new Meteor.Error('not-authorized', 'Only admins can do this.');
+    }
+};
+
 Meteor.methods({
     'deleteAdmin': async function(userId) {
+        check(userId, String);
+        await requireAdmin(this.userId);
         await Roles.removeUsersFromRolesAsync(userId, 'admin');
     },
     'addAdmin': async function(userId) {
+        check(userId, String);
+        await requireAdmin(this.userId);
         await Roles.addUsersToRolesAsync(userId, 'admin');
     },
-    'deleteUser': function(userId) {
-        Meteor.users.remove({
+    'deleteUser': async function(userId) {
+        check(userId, String);
+        await requireAdmin(this.userId);
+        await Meteor.users.removeAsync({
             '_id': userId
+        });
+        // Its role assignments too (alanning:roles doesn't remove them)
+        await Meteor.roleAssignment.removeAsync({
+            'user._id': userId
         });
     },
     'updateUserFirstName': function(userId, newFirstName) {
