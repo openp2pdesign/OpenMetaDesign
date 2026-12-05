@@ -21,7 +21,7 @@ boilerplate-generator@1.7.2
 caching-compiler@1.2.2
 caching-html-compiler@1.2.2
 callback-hook@1.5.1
-cesarve:simple-chat@0.4.3
+cesarve:simple-chat@0.5.0
 check@1.4.1
 dburles:collection-helpers@1.1.0
 ddp@1.4.1
