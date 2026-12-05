@@ -1,6 +1,7 @@
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
+import { autoValueUsername } from './auto_values.js';
 import { ContradictionSchema } from './projects';
 
 export const Contradictions = new Mongo.Collection('contradictions');
@@ -49,10 +50,7 @@ ContradictionsSeparateSchema = new SimpleSchema({
     createdBy: {
         type: String,
         autoValue: function() {
-            var createdByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return createdByUser.username;
+            return autoValueUsername(this);
         }
     },
     createdByID: {
@@ -78,10 +76,7 @@ ContradictionsSeparateSchema = new SimpleSchema({
     lastUpdatedBy: {
         type: String,
         autoValue: function() {
-            var updatedByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return updatedByUser.username;
+            return autoValueUsername(this);
         }
     },
     lastUpdatedByID: {

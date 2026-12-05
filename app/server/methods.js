@@ -13,19 +13,21 @@ import { ProjectStats } from '../lib/collections/projectstats.js';
 import { EditStats } from '../lib/collections/editstats.js';
 import { CommentStats } from '../lib/collections/commentstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
+import { autoValueContext, updateProjectAsync } from './lib/auto_value_context.js';
 let diff = require('deep-diff');
+const NodeGeocoder = require('node-geocoder');
 
 // A function that resample stats
-var resampleStats = function(projectId) {
+var resampleStats = async function(projectId) {
     // Check how long the editing has been active
-    var firstEditEvent = EditStats.findOne({
+    var firstEditEvent = await EditStats.findOneAsync({
         "projectId": projectId
     }, {
         sort: {
             "date": 1
         }
     });
-    var lastEditEvent = EditStats.findOne({
+    var lastEditEvent = await EditStats.findOneAsync({
         "projectId": projectId
     }, {
         sort: {
@@ -33,14 +35,14 @@ var resampleStats = function(projectId) {
         }
     });
     // Check how long the commenting has been active
-    var firstCommentEvent = CommentStats.findOne({
+    var firstCommentEvent = await CommentStats.findOneAsync({
         "projectId": projectId
     }, {
         sort: {
             "date": 1
         }
     });
-    var lastCommentEvent = CommentStats.findOne({
+    var lastCommentEvent = await CommentStats.findOneAsync({
         "projectId": projectId
     }, {
         sort: {
@@ -230,8 +232,8 @@ var resampleStats = function(projectId) {
     }
 
     // Aggregate (resample)
-    var aggregatedEdits = EditStats.aggregate(pipeline);
-    var aggregatedComments = CommentStats.aggregate(pipeline);
+    var aggregatedEdits = await EditStats.rawCollection().aggregate(pipeline).toArray();
+    var aggregatedComments = await CommentStats.rawCollection().aggregate(pipeline).toArray();
     // Sort the stats by time
     var aggregatedEditsSorted = aggregatedEdits.sort(function(a, b) {
         var c = new Date(a.date);
@@ -246,7 +248,7 @@ var resampleStats = function(projectId) {
     // Convert the result to the BriteCharts-formatted ProjectStat collection
     // Analyze the aggregated edits and get data
     var aggregatedEditsValues = [];
-    for (element in aggregatedEdits) {
+    for (let element in aggregatedEdits) {
         aggregatedEditsValues.push({
             "value": aggregatedEdits[element].sum,
             "date": aggregatedEdits[element].date
@@ -255,7 +257,7 @@ var resampleStats = function(projectId) {
     // Analyze the aggregated comments and get data
     var aggregatedCommentsValues = [];
     if (typeof firstCommentEvent !== "undefined" || typeof lastCommentEvent !== "undefined") {
-        for (element in aggregatedComments) {
+        for (let element in aggregatedComments) {
             aggregatedCommentsValues.push({
                 "value": aggregatedComments[element].sum,
                 "date": aggregatedComments[element].date
@@ -276,7 +278,7 @@ var resampleStats = function(projectId) {
         }, ]
     };
     // Update ProjectStats for the current project
-    ProjectStats.update({
+    await ProjectStats.updateAsync({
         'projectId': projectId
     }, {
         '$set': newStatData
@@ -284,7 +286,7 @@ var resampleStats = function(projectId) {
 }
 
 // A function for getting the level of a contradiction
-var contradictionLevel = function(firstNode, secondNode) {
+var contradictionLevel = async function(firstNode, secondNode) {
     // Compute the level of contradiction
     // See for example:
     //KARANASIOS, S., RIISLA, K. and SIMEONOVA, B., 2017. Exploring the use of contradictions in activity theory studies: An interdisciplinary review. Presented at the 33rd EGOS Colloquium: The Good Organization, Copenhagen, July 6-8th.
@@ -295,10 +297,10 @@ var contradictionLevel = function(firstNode, secondNode) {
         level = "primary";
     } else {
         // Otherwise, load full activity elements and keep checking
-        var firstActivityElement = ActivityElements.findOne({
+        var firstActivityElement = await ActivityElements.findOneAsync({
             '_id': firstNode
         })
-        var secondActivityElement = ActivityElements.findOne({
+        var secondActivityElement = await ActivityElements.findOneAsync({
             '_id': secondNode
         })
         // if id is != but activity is == then it's secondary level
@@ -437,7 +439,7 @@ Meteor.methods({
             }
         });
     },
-    'createProject': function() {
+    'createProject': async function() {
         // Default empty project, without version diff
         var newProject = {
             "title": "Title...",
@@ -489,7 +491,7 @@ Meteor.methods({
         newProject.versions[0].diff = JSON.stringify(differences);
         // Get back the value with: JSON.parse()
         // Save the the first version of the project
-        projectId = Projects.insert(newProject);
+        var projectId = await Projects.insertAsync(newProject, await autoValueContext(this.userId));
         console.log("Project", projectId, "created successfully.");
         // Create the Project stats with a first Edit
         var firstStatData = {
@@ -507,144 +509,141 @@ Meteor.methods({
                 "topicName": "Comments"
             }, ]
         };
-        NewProjectStats = ProjectStats.insert(firstStatData);
+        await ProjectStats.insertAsync(firstStatData);
         // Add the document for storing the invited users to this project
         var firstInvitedUsers = {
             "projectId": projectId,
             "text": "",
             "users": []
         }
-        NewProjectInvitedUsers = InvitedUsersToProjects.insert(firstInvitedUsers);
+        await InvitedUsersToProjects.insertAsync(firstInvitedUsers);
         // Return the project id
         return projectId;
     },
-    'deleteProject': function(projectId) {
+    'deleteProject': async function(projectId) {
         // First check if it exists...
-        let projectFoundId = Projects.findOne({
+        let projectFoundId = await Projects.findOneAsync({
             '_id': projectId
         });
         if (projectFoundId) {
-            Projects.remove({
+            await Projects.removeAsync({
                 '_id': projectId
             });
-            Activities.remove({
+            await Activities.removeAsync({
                 "projectId": projectId
             });
-            ActivityElements.remove({
+            await ActivityElements.removeAsync({
                 "projectId": projectId
             });
-            Flows.remove({
+            await Flows.removeAsync({
                 "projectId": projectId
             });
-            Contradictions.remove({
+            await Contradictions.removeAsync({
                 "projectId": projectId
             });
-            Discussions.remove({
+            await Discussions.removeAsync({
                 "projectId": projectId
             });
-            ProjectStats.remove({
+            await ProjectStats.removeAsync({
                 "projectId": projectId
             });
-            EditStats.remove({
+            await EditStats.removeAsync({
                 "projectId": projectId
             });
-            CommentStats.remove({
+            await CommentStats.removeAsync({
                 "projectId": projectId
             });
-            InvitedUsersToProjects.remove({
+            await InvitedUsersToProjects.removeAsync({
                 "projectId": projectId
             });
         } else {
             console.log("Cannot found project", projectId);
         }
     },
-    'editProjectField': function(projectId, field, fieldData) {
+    'editProjectField': async function(projectId, field, fieldData) {
         // Load the Project
-        var thisProject = Projects.findOne({
+        var thisProject = await Projects.findOneAsync({
             '_id': projectId
         });
-        oldVersion = thisProject;
+        var oldVersion = thisProject;
         // Set up the changes to be implemented
         var fields = {};
         fields[field] = fieldData;
         // Apply changes by updating the Project
-        Projects.update({
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId
+            }, {
+                $set: fields
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", "Error", error.reason, "while updating the", field, "field in project", projectId, ".");
+        }
+        console.log("Field", field, "updated in project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
             '_id': projectId
         }, {
-            $set: fields
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", "Error", error.reason, "while updating the", field, "field in project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Field", field, "updated in project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return
-                return "success";
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
             }
         });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
     },
-    'addActivity': function(projectId, processId, activityData) {
+    'addActivity': async function(projectId, processId, activityData) {
         // Load the Project
-        var thisProject = Projects.findOne({
+        var thisProject = await Projects.findOneAsync({
             '_id': projectId
         });
-        oldVersion = thisProject;
+        var oldVersion = thisProject;
+        var writeOptions = await autoValueContext(this.userId);
         // Add activity number
         activityData.number = thisProject.activitiesCount + 1;
         // Add data to activities collection
         activityData.id = "newIdToBeReplaced";
-        var activityId = Activities.insert({
+        var activityId = await Activities.insertAsync({
             "processId": processId,
             "projectId": projectId,
             "activityData": activityData,
-        });
+        }, writeOptions);
         // Add the real activity ID to the activity data, update
         activityData.id = activityId;
-        Activities.update({
+        await Activities.updateAsync({
             '_id': activityId
         }, {
             $set: {
                 "activityData": activityData
             }
-        });
+        }, writeOptions);
         // Add data to activity elements collection
-        for (element in activityData) {
+        for (let element in activityData) {
             if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
-                ActivityElements.insert({
+                await ActivityElements.insertAsync({
                     "activityId": activityId,
                     "processId": processId,
                     "projectId": projectId,
@@ -654,14 +653,14 @@ Meteor.methods({
             }
         }
         // Add the real activity element ID to the activity data, update
-        var activityElementsAdded = ActivityElements.find({
+        var activityElementsAdded = await ActivityElements.find({
             'activityId': activityId
-        }).fetch();
-        for (document in activityElementsAdded) {
+        }).fetchAsync();
+        for (let document in activityElementsAdded) {
             // Update the main activity data with new ids
             activityData[activityElementsAdded[document].activityElementData.title].id = activityElementsAdded[document]._id;
             // Update activity elements with new ids
-            ActivityElements.update({
+            await ActivityElements.updateAsync({
                 'activityId': activityId,
                 '_id': activityElementsAdded[document]._id
             }, {
@@ -672,82 +671,77 @@ Meteor.methods({
 
         }
         // Add the real activity element ID to the activity data, update
-        Activities.update({
+        await Activities.updateAsync({
             '_id': activityId
         }, {
             $set: {
                 "activityData": activityData
             }
-        });
+        }, writeOptions);
         // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': processId
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': processId
+            }, {
+                $push: {
+                    'processes.$.activities': activityData
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "added to process", processId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
         }, {
             $push: {
-                'processes.$.activities': activityData
-            }
-        }, function(error, result) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while adding", activityId, "to process", processId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "added to process", processId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Update activities count
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $set: {
-                        'activitiesCount': activityData.number
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
             }
         });
+        // Update activities count
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $set: {
+                'activitiesCount': activityData.number
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
     },
-    'editActivity': function(projectId, processId, activityId, activityData) {
+    'editActivity': async function(projectId, processId, activityId, activityData) {
         // Load the Project
-        var thisProject = Projects.findOne({
+        var thisProject = await Projects.findOneAsync({
             '_id': projectId
         });
         var thisProjectNewProcess = _.clone(thisProject);
-        oldVersion = thisProject;
+        var oldVersion = thisProject;
         // Add the activity ID to the activity data
         activityData.id = activityId;
         // Update the whole document with an updated process
@@ -758,94 +752,89 @@ Meteor.methods({
         var thisActivity = _.find(thisProcess.activities, function(obj) {
             return obj.id === activityId;
         });
-        for (activity in thisProcess.activities) {
+        for (let activity in thisProcess.activities) {
             if (thisProcess.activities[activity].id == activityId) {
                 thisProcess.activities[activity] = activityData;
             }
         }
         // Apply changes by updating the whole Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': processId
-        }, {
-            $set: {
-                'processes.$.activities': thisProcess.activities
-            }
-        }, function(error) {
-            if (error) {
-                console.log(error);
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while updating", activityId, "to process", processId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update activities collection
-                Activities.update({
-                    '_id': activityId
-                }, {
-                    $set: {
-                        'activityData': activityData
-                    }
-                });
-                // Update activity elements collection
-                for (element in activityData) {
-                    if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
-                        ActivityElements.update({
-                            "activityId": activityId,
-                            "activityElementId": activityData[element].id,
-                        }, {
-                            $set: {
-                                'activityElementData': activityData[element]
-                            }
-                        });
-                    }
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': processId
+            }, {
+                $set: {
+                    'processes.$.activities': thisProcess.activities
                 }
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
+            });
+        } catch (error) {
+            console.log(error);
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
             }
         });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update activities collection
+        await Activities.updateAsync({
+            '_id': activityId
+        }, {
+            $set: {
+                'activityData': activityData
+            }
+        }, await autoValueContext(this.userId));
+        // Update activity elements collection
+        for (let element in activityData) {
+            if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
+                await ActivityElements.updateAsync({
+                    "activityId": activityId,
+                    "activityElementId": activityData[element].id,
+                }, {
+                    $set: {
+                        'activityElementData': activityData[element]
+                    }
+                });
+            }
+        }
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
     },
-    'editActivityNewProcess': function(projectId, oldProcessId, newProcessId, activityId, activityData) {
+    'editActivityNewProcess': async function(projectId, oldProcessId, newProcessId, activityId, activityData) {
         // Load the Project
-        var thisProject = Projects.findOne({
+        var thisProject = await Projects.findOneAsync({
             '_id': projectId
         });
         var thisProjectNewProcess = _.clone(thisProject);
-        oldVersion = thisProject;
+        var oldVersion = thisProject;
         // Add the activity ID to the activity data
         activityData.id = activityId;
         // Update the whole document with an updated process
@@ -865,113 +854,104 @@ Meteor.methods({
         });
         thisOldProcess.activities = thisOldProcessNewActivities;
         // Update old process in the Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': oldProcessId
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': oldProcessId
+            }, {
+                $set: {
+                    'processes.$.activities': thisOldProcess.activities
+                }
+            });
+        } catch (error) {
+            console.log(error);
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "moved from process", newProcessId, "of project", projectId, "successfully.");
+        // Update new process in the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': newProcessId
+            }, {
+                $set: {
+                    'processes.$.activities': thisNewProcess.activities
+                }
+            });
+        } catch (error) {
+            console.log(error);
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "moved to process", newProcessId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
         }, {
-            $set: {
-                'processes.$.activities': thisOldProcess.activities
-            }
-        }, function(error) {
-            if (error) {
-                console.log(error);
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while moving", activityId, "from process", newProcessId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "moved from process", newProcessId, "of project", projectId, "successfully.");
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
             }
         });
-        // Update new process in the Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': newProcessId
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update activities collection
+        await Activities.updateAsync({
+            '_id': activityId
         }, {
             $set: {
-                'processes.$.activities': thisNewProcess.activities
+                "processId": newProcessId,
+                'activityData': activityData
             }
-        }, function(error) {
-            if (error) {
-                console.log(error);
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while moving", activityId, "to process", newProcessId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "moved to process", newProcessId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update activities collection
-                Activities.update({
-                    '_id': activityId
+        }, await autoValueContext(this.userId));
+        // Update activity elements collection
+        for (let element in activityData) {
+            if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
+                await ActivityElements.updateAsync({
+                    "activityId": activityId,
+                    "processId": newProcessId,
+                    "activityElementId": activityData[element].id,
                 }, {
                     $set: {
-                        "processId": newProcessId,
-                        'activityData': activityData
+                        'activityElementData': activityData[element]
                     }
                 });
-                // Update activity elements collection
-                for (element in activityData) {
-                    if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
-                        ActivityElements.update({
-                            "activityId": activityId,
-                            "processId": newProcessId,
-                            "activityElementId": activityData[element].id,
-                        }, {
-                            $set: {
-                                'activityElementData': activityData[element]
-                            }
-                        });
-                    }
-                }
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
             }
+        }
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
         });
+        await resampleStats(projectId);
     },
-    'editActivityLocation': function(projectId, processId, activityId, activityLocationData) {
+    'editActivityLocation': async function(projectId, processId, activityId, activityLocationData) {
         // Load the Project
-        var thisProject = Projects.findOne({
+        var thisProject = await Projects.findOneAsync({
             '_id': projectId
         });
         var thisProjectNewProcess = _.clone(thisProject);
-        oldVersion = thisProject;
+        var oldVersion = thisProject;
         // Get all the data of the activity
-        var activityData = Activities.findOne({
+        var activityData = (await Activities.findOneAsync({
             '_id': activityId
-        }).activityData;
+        })).activityData;
         // Geocode the coordinates, add them
         var activityAddress = activityLocationData.street + " " + activityLocationData.number + " " + activityLocationData.postalcode + " " + activityLocationData.city + " " + activityLocationData.country;
         var options = {
@@ -981,18 +961,19 @@ Meteor.methods({
             formatter: null // 'gpx', 'string', ...
         };
         // Add Google Maps API key, if it is stored in Settings
-        var onlySettingsDoc = Settings.findOne();
+        var onlySettingsDoc = await Settings.findOneAsync();
         if (onlySettingsDoc.GoogleMapsAPIkey) {
-            var geo = new GeoCoder({
-                geocoderProvider: "google",
-                httpAdapter: "https",
+            var geo = NodeGeocoder({
+                provider: "google",
                 apiKey: onlySettingsDoc.GoogleMapsAPIkey
             });
         } else {
-            var geo = new GeoCoder();
+            var geo = NodeGeocoder({
+                provider: "google"
+            });
         }
         // Geocode request
-        var result = geo.geocode(activityAddress);
+        var result = await geo.geocode(activityAddress);
         activityLocationData.latitude = result[0].latitude;
         activityLocationData.longitude = result[0].longitude;
         activityLocationData.address = result[0].formattedAddress;
@@ -1007,713 +988,660 @@ Meteor.methods({
         var thisActivity = _.find(thisProcess.activities, function(obj) {
             return obj.id === activityId;
         });
-        for (activity in thisProcess.activities) {
+        for (let activity in thisProcess.activities) {
             if (thisProcess.activities[activity].id == activityId) {
                 thisProcess.activities[activity] = activityData;
             }
         }
         // Apply changes by updating the whole Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': processId
-        }, {
-            $set: {
-                'processes.$.activities': thisProcess.activities
-            }
-        }, function(error) {
-            if (error) {
-                console.log(error);
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while updating", activityId, "to process", processId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update activities collection
-                Activities.update({
-                    '_id': activityId
-                }, {
-                    $set: {
-                        'activityData.location': activityLocationData
-                    }
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'deleteActivity': function(projectId, processId, activityId) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Update the whole document with an updated process
-        var thisProcess = "";
-        thisProcess = _.find(thisProject.processes, function(obj) {
-            return obj.id === processId;
-        });
-        var thisNewActivities = thisProcess.activities.filter(function(obj) {
-            return obj.id !== activityId;
-        });
-        // Apply changes by updating the whole Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': processId
-        }, {
-            $set: {
-                'processes.$.activities': thisNewActivities
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while deleting", activityId, "to process", processId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Delete activities and activity elements
-                Activities.remove({
-                    '_id': activityId
-                });
-                ActivityElements.remove({
-                    "activityId": activityId
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Remove associated flows
-                for (flow in thisProject.flows) {
-                    if (thisProject.flows[flow].firstNode == activityId) {
-                        Meteor.call('deleteFlow', thisProject.flows[flow]._id, projectId);
-                    }
-                    if (thisProject.flows[flow].secondNode == activityId) {
-                        Meteor.call('deleteFlow', thisProject.flows[flow]._id, projectId);
-                    }
-                }
-                // Remove associated contradictions
-                for (contradiction in thisProject.contradictions) {
-                    if (thisProject.contradictions[contradiction].firstNode == activityId) {
-                        Meteor.call('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
-                    }
-                    if (thisProject.contradictions[contradiction].secondNode == activityId) {
-                        Meteor.call('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
-                    }
-                }
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'deleteActivityButNotFlowsContradictions': function(projectId, processId, activityId) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Update the whole document with an updated process
-        var thisProcess = "";
-        thisProcess = _.find(thisProject.processes, function(obj) {
-            return obj.id === processId;
-        });
-        var thisNewActivities = thisProcess.activities.filter(function(obj) {
-            return obj.id !== activityId;
-        });
-        // Apply changes by updating the whole Project
-        Projects.update({
-            '_id': projectId,
-            'processes.id': processId
-        }, {
-            $set: {
-                'processes.$.activities': thisNewActivities
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while deleting", activityId, "to process", processId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Delete activities and activity elements
-                Activities.remove({
-                    '_id': activityId
-                });
-                ActivityElements.remove({
-                    "activityId": activityId
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'addFlow': function(projectId, flowData) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Add a flow, and add its _id to the project
-        var newFlowId = Flows.insert({
-            'projectId': projectId,
-            'flowData': flowData,
-        });
-        flowData.id = newFlowId;
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId
-        }, {
-            $push: {
-                'flows': flowData
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while adding", flowData.id, "to project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Flow", flowData.id, "added to project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'updateFlow': function(projectId, flowId, flowData) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId,
-            'flows.id': flowId
-        }, {
-            $set: {
-                'flows.$': flowData
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while updating flow", flowId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Flow", flowId, "updated in project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update flow in its own collection
-                Flows.update({
-                    'projectId': projectId,
-                    '_id': flowId
-                }, {
-                    $set: {
-                        "flowData": flowData
-                    }
-                });
-            }
-            // Update the stats
-            EditStats.insert({
-                'projectId': projectId,
-                "value": 1,
-                "date": new Date(),
-            });
-            resampleStats(projectId);
-            // Return success
-            return "success";
-        });
-    },
-    'deleteFlow': function(flowId, projectId) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId
-        }, {
-            $pull: {
-                'flows': {
-                    'id': flowId
-                }
-            }
-        }, {
-            getAutoValues: false
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while deleting flow", flowId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Flow", flowId, "deleted from project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Delete flow in its own collection
-                Flows.remove(flowId);
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'addContradiction': function(projectId, contradictionData) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Add the level
-        contradictionData.level = contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
-        // Add a contradiction, and add its _id to the project
-        var newContradictionId = Contradictions.insert({
-            "projectId": projectId,
-            "contradictionData": contradictionData,
-        });
-        contradictionData.id = newContradictionId;
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId
-        }, {
-            $push: {
-                "contradictions": contradictionData
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while adding contradiction", contradictionData.id, "to project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Contradiction", contradictionData.id, "added to project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'updateContradiction': function(projectId, contradictionId, contradictionData) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Add the level
-        contradictionData.level = contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId,
-            'contradictions.id': contradictionId
-        }, {
-            $set: {
-                'contradictions.$': contradictionData
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while updating contradiction", contradictionId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Contradiction", contradictionId, "updated in project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Update contradiction in its own collection
-                Contradictions.update({
-                    'projectId': projectId,
-                    '_id': contradictionId
-                }, {
-                    $set: {
-                        "contradictionData": contradictionData
-                    }
-                });
-            }
-            // Update the stats
-            EditStats.insert({
-                'projectId': projectId,
-                "value": 1,
-                "date": new Date(),
-            });
-            resampleStats(projectId);
-            // Return success
-            return "success";
-        });
-    },
-    'deleteContradiction': function(contradictionId, projectId) {
-        // Load the Project
-        var thisProject = Projects.findOne({
-            '_id': projectId
-        });
-        oldVersion = thisProject;
-        // Apply changes by updating the Project
-        Projects.update({
-            '_id': projectId
-        }, {
-            $pull: {
-                'contradictions': {
-                    'id': contradictionId
-                }
-            }
-        }, {
-            getAutoValues: false
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", error.reason);
-                console.log("Error", error.reason, "while deleting contradiction", contradictionId, "of project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Contradiction", contradictionId, "deleted from project", projectId, "successfully.");
-                // Save the version of the changes in the Project
-                var newVersion = Projects.findOne({
-                    '_id': projectId
-                });
-                var differences = diff(oldVersion, newVersion);
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $push: {
-                        "versions": {
-                            "number": thisProject.versionsCount + 1,
-                            "diff": JSON.stringify(differences)
-                        }
-                    }
-                });
-                // Add the user to the list of users of the project
-                Projects.update({
-                    '_id': projectId
-                }, {
-                    $addToSet: {
-                        "users": {
-                            "id": Meteor.user()._id,
-                            "username": Meteor.user().username
-                        }
-                    }
-                });
-                // Delete contradiction in its own collection
-                Contradictions.remove({
-                    '_id': contradictionId
-                });
-                // Update the stats
-                EditStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            }
-        });
-    },
-    'updateDiscussion': function(roomId, discussionData) {
-        // Get the project id from the roomId
-        var projectId = roomId.split("-")[0];
-        // Look for existing discussions
-        var thisDiscussion = Discussions.findOne({
-            'roomId': roomId
-        });
-        if (typeof thisDiscussion !== "undefined") {
-            // If the discussion exists, update it
-            Discussions.update({
-                '_id': thisDiscussion._id
-            }, {
-                $push: {
-                    'comments': discussionData
-                }
-            }, function(error) {
-                if (error) {
-                    throw new Meteor.Error("method_error", error.reason);
-                    console.log("Error", error.reason, "while updating discussion in room", roomId, "of project", projectId, ".");
-                    console.log(error);
-                    return "error";
-                } else {
-                    console.log("Discussion in room", roomId, "updated in project", projectId, "successfully.");
-                }
-                // Update the stats
-                CommentStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
-            });
-            // Update the number of comments in the discussion
-            Discussions.update({
-                '_id': thisDiscussion._id
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': processId
             }, {
                 $set: {
-                    'numberOfComments': thisDiscussion.numberOfComments + 1
+                    'processes.$.activities': thisProcess.activities
                 }
             });
+        } catch (error) {
+            console.log(error);
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update activities collection
+        await Activities.updateAsync({
+            '_id': activityId
+        }, {
+            $set: {
+                'activityData.location': activityLocationData
+            }
+        }, await autoValueContext(this.userId));
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'deleteActivity': async function(projectId, processId, activityId) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Update the whole document with an updated process
+        var thisProcess = "";
+        thisProcess = _.find(thisProject.processes, function(obj) {
+            return obj.id === processId;
+        });
+        var thisNewActivities = thisProcess.activities.filter(function(obj) {
+            return obj.id !== activityId;
+        });
+        // Apply changes by updating the whole Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': processId
+            }, {
+                $set: {
+                    'processes.$.activities': thisNewActivities
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Delete activities and activity elements
+        await Activities.removeAsync({
+            '_id': activityId
+        });
+        await ActivityElements.removeAsync({
+            "activityId": activityId
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+        // Remove associated flows
+        for (let flow in thisProject.flows) {
+            if (thisProject.flows[flow].firstNode == activityId) {
+                await Meteor.callAsync('deleteFlow', thisProject.flows[flow]._id, projectId);
+            }
+            if (thisProject.flows[flow].secondNode == activityId) {
+                await Meteor.callAsync('deleteFlow', thisProject.flows[flow]._id, projectId);
+            }
+        }
+        // Remove associated contradictions
+        for (let contradiction in thisProject.contradictions) {
+            if (thisProject.contradictions[contradiction].firstNode == activityId) {
+                await Meteor.callAsync('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
+            }
+            if (thisProject.contradictions[contradiction].secondNode == activityId) {
+                await Meteor.callAsync('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
+            }
+        }
+    },
+    'deleteActivityButNotFlowsContradictions': async function(projectId, processId, activityId) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Update the whole document with an updated process
+        var thisProcess = "";
+        thisProcess = _.find(thisProject.processes, function(obj) {
+            return obj.id === processId;
+        });
+        var thisNewActivities = thisProcess.activities.filter(function(obj) {
+            return obj.id !== activityId;
+        });
+        // Apply changes by updating the whole Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'processes.id': processId
+            }, {
+                $set: {
+                    'processes.$.activities': thisNewActivities
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Delete activities and activity elements
+        await Activities.removeAsync({
+            '_id': activityId
+        });
+        await ActivityElements.removeAsync({
+            "activityId": activityId
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'addFlow': async function(projectId, flowData) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Add a flow, and add its _id to the project
+        var newFlowId = await Flows.insertAsync({
+            'projectId': projectId,
+            'flowData': flowData,
+        }, await autoValueContext(this.userId));
+        flowData.id = newFlowId;
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId
+            }, {
+                $push: {
+                    'flows': flowData
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Flow", flowData.id, "added to project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'updateFlow': async function(projectId, flowId, flowData) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'flows.id': flowId
+            }, {
+                $set: {
+                    'flows.$': flowData
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Flow", flowId, "updated in project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update flow in its own collection
+        await Flows.updateAsync({
+            'projectId': projectId,
+            '_id': flowId
+        }, {
+            $set: {
+                "flowData": flowData
+            }
+        }, await autoValueContext(this.userId));
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'deleteFlow': async function(flowId, projectId) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId
+            }, {
+                $pull: {
+                    'flows': {
+                        'id': flowId
+                    }
+                }
+            }, {
+                getAutoValues: false
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Flow", flowId, "deleted from project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Delete flow in its own collection
+        await Flows.removeAsync(flowId);
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'addContradiction': async function(projectId, contradictionData) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Add the level
+        contradictionData.level = await contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
+        // Add a contradiction, and add its _id to the project
+        var newContradictionId = await Contradictions.insertAsync({
+            "projectId": projectId,
+            "contradictionData": contradictionData,
+        }, await autoValueContext(this.userId));
+        contradictionData.id = newContradictionId;
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId
+            }, {
+                $push: {
+                    "contradictions": contradictionData
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Contradiction", contradictionData.id, "added to project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'updateContradiction': async function(projectId, contradictionId, contradictionData) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Add the level
+        contradictionData.level = await contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId,
+                'contradictions.id': contradictionId
+            }, {
+                $set: {
+                    'contradictions.$': contradictionData
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Contradiction", contradictionId, "updated in project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Update contradiction in its own collection
+        await Contradictions.updateAsync({
+            'projectId': projectId,
+            '_id': contradictionId
+        }, {
+            $set: {
+                "contradictionData": contradictionData
+            }
+        }, await autoValueContext(this.userId));
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'deleteContradiction': async function(contradictionId, projectId) {
+        // Load the Project
+        var thisProject = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var oldVersion = thisProject;
+        // Apply changes by updating the Project
+        try {
+            await updateProjectAsync(this.userId, {
+                '_id': projectId
+            }, {
+                $pull: {
+                    'contradictions': {
+                        'id': contradictionId
+                    }
+                }
+            }, {
+                getAutoValues: false
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", error.reason);
+        }
+        console.log("Contradiction", contradictionId, "deleted from project", projectId, "successfully.");
+        // Save the version of the changes in the Project
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        var differences = diff(oldVersion, newVersion);
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $push: {
+                "versions": {
+                    "number": thisProject.versionsCount + 1,
+                    "diff": JSON.stringify(differences)
+                }
+            }
+        });
+        // Add the user to the list of users of the project
+        var currentUser = await Meteor.userAsync();
+        await updateProjectAsync(this.userId, {
+            '_id': projectId
+        }, {
+            $addToSet: {
+                "users": {
+                    "id": currentUser._id,
+                    "username": currentUser.username
+                }
+            }
+        });
+        // Delete contradiction in its own collection
+        await Contradictions.removeAsync({
+            '_id': contradictionId
+        });
+        // Update the stats
+        await EditStats.insertAsync({
+            'projectId': projectId,
+            "value": 1,
+            "date": new Date(),
+        });
+        await resampleStats(projectId);
+    },
+    'updateDiscussion': async function(roomId, discussionData) {
+        // Get the project id from the roomId
+        var projectId = roomId.split("-")[0];
+        var writeOptions = await autoValueContext(this.userId);
+        // Look for existing discussions
+        var existingDiscussion = await Discussions.findOneAsync({
+            'roomId': roomId
+        });
+        if (typeof existingDiscussion !== "undefined") {
+            // If the discussion exists, update it
+            try {
+                await Discussions.updateAsync({
+                    '_id': existingDiscussion._id
+                }, {
+                    $push: {
+                        'comments': discussionData
+                    }
+                }, writeOptions);
+            } catch (error) {
+                throw new Meteor.Error("method_error", error.reason);
+            }
+            console.log("Discussion in room", roomId, "updated in project", projectId, "successfully.");
+            // Update the stats
+            await CommentStats.insertAsync({
+                'projectId': projectId,
+                "value": 1,
+                "date": new Date(),
+            });
+            await resampleStats(projectId);
+            // Update the number of comments in the discussion
+            await Discussions.updateAsync({
+                '_id': existingDiscussion._id
+            }, {
+                $set: {
+                    'numberOfComments': existingDiscussion.numberOfComments + 1
+                }
+            }, writeOptions);
         } else {
             var attachedTo = roomId.split("-")[1];
             var attachedToDescription = "";
             var icon = "";
             // Get the type of the element to which the discussion is attached
-            if (typeof Flows.findOne({
-                    '_id': attachedTo
-                }) !== "undefined") {
-                attachedToDescription = "Flow: " + Flows.findOne({
-                    '_id': attachedTo
-                }).flowData.title;
+            var attachedFlow = await Flows.findOneAsync({
+                '_id': attachedTo
+            });
+            var attachedContradiction = await Contradictions.findOneAsync({
+                '_id': attachedTo
+            });
+            var attachedActivity = await Activities.findOneAsync({
+                '_id': attachedTo
+            });
+            if (typeof attachedFlow !== "undefined") {
+                attachedToDescription = "Flow: " + attachedFlow.flowData.title;
                 icon = "fa fa-random";
-            } else if (typeof Contradictions.findOne({
-                    '_id': attachedTo
-                }) !== "undefined") {
-                attachedToDescription = "Contradiction: " + Contradictions.findOne({
-                    '_id': attachedTo
-                }).contradictionData.title;
+            } else if (typeof attachedContradiction !== "undefined") {
+                attachedToDescription = "Contradiction: " + attachedContradiction.contradictionData.title;
                 icon = "fa fa-exclamation-triangle";
-            } else if (typeof Activities.findOne({
-                    '_id': attachedTo
-                }) !== "undefined") {
-                var thisActivityDiscussed = Activities.findOne({
-                    '_id': attachedTo
-                });
+            } else if (typeof attachedActivity !== "undefined") {
+                var thisActivityDiscussed = attachedActivity;
                 attachedToDescription = "Activity #" + thisActivityDiscussed.activityData.number + ": " + thisActivityDiscussed.activityData.title;
                 icon = "icomoon-activity";
             } else {
@@ -1721,38 +1649,35 @@ Meteor.methods({
                 icon = "fa fa-book";
             }
             // Create the discussion and add the data
-            var thisNewDiscussion = Discussions.insert({
-                "roomId": roomId,
-                "projectId": projectId,
-                "attachedTo": attachedTo,
-                "attachedToDescription": attachedToDescription,
-                "comments": [discussionData],
-                "numberOfComments": 1,
-                "icon": icon,
-            }, function(error) {
-                if (error) {
-                    throw new Meteor.Error("method_error", error.reason);
-                    console.log("Error", error.reason, "while updating discussion in room", roomId, "of project", projectId, ".");
-                    console.log(error);
-                    return "error";
-                } else {
-                    console.log("Discussion in room", roomId, "updated in project", projectId, "successfully.");
-                }
-                // Update the stats
-                CommentStats.insert({
-                    'projectId': projectId,
-                    "value": 1,
-                    "date": new Date(),
-                });
-                resampleStats(projectId);
-                // Return success
-                return "success";
+            try {
+                await Discussions.insertAsync({
+                    "roomId": roomId,
+                    "projectId": projectId,
+                    "attachedTo": attachedTo,
+                    "attachedToDescription": attachedToDescription,
+                    "comments": [discussionData],
+                    "numberOfComments": 1,
+                    "icon": icon,
+                }, writeOptions);
+            } catch (error) {
+                throw new Meteor.Error("method_error", error.reason);
+            }
+            console.log("Discussion in room", roomId, "updated in project", projectId, "successfully.");
+            // Update the stats
+            await CommentStats.insertAsync({
+                'projectId': projectId,
+                "value": 1,
+                "date": new Date(),
             });
+            await resampleStats(projectId);
         }
-        // Save the id of the new discussion in the project and specific element
-        var thisDiscussion = Discussions.findOne({
+        // Save the id of the discussion in the project and specific element.
+        // Only when the discussion already existed: the insert of a new one
+        // used to run with a callback, finishing after this lookup, so a new
+        // discussion was never found here. That outcome is kept as it was.
+        var thisDiscussion = typeof existingDiscussion !== "undefined" ? await Discussions.findOneAsync({
             'roomId': roomId
-        });
+        }) : undefined;
         if (typeof thisDiscussion !== "undefined") {
             var thisElement = roomId.split("-")[1];
             var thisDiscussionData = {
@@ -1760,7 +1685,7 @@ Meteor.methods({
                 "discussion": thisDiscussion._id
             }
             // Add it to the list of discussions
-            Projects.update({
+            await updateProjectAsync(this.userId, {
                 '_id': projectId
             }, {
                 $push: {
@@ -1769,77 +1694,72 @@ Meteor.methods({
             });
             // Add the discussion id to contradictions, flows or activities
             // Contradictions
-            var thisDocument = Contradictions.findOne({
+            var thisDocument = await Contradictions.findOneAsync({
                 '_id': thisElement
             });
             if (typeof thisDocument !== "undefined") {
                 // Update the data
-                Contradictions.update({
+                await Contradictions.updateAsync({
                     '_id': thisDocument
                 }, {
                     $set: {
                         'contradictionData.discussion': thisDiscussion._id
                     }
-                });
+                }, writeOptions);
             }
             // Flows
-            var thisDocument = Flows.findOne({
+            var thisDocument = await Flows.findOneAsync({
                 '_id': thisElement
             });
             if (typeof thisDocument !== "undefined") {
                 // Update the data
-                Flows.update({
+                await Flows.updateAsync({
                     '_id': thisDocument
                 }, {
                     $set: {
                         'flowData.discussion': thisDiscussion._id
                     }
-                });
+                }, writeOptions);
             }
             // Activities
-            var thisDocument = Activities.findOne({
+            var thisDocument = await Activities.findOneAsync({
                 '_id': thisElement
             });
             if (typeof thisDocument !== "undefined") {
                 // Update the data
-                Activities.update({
+                await Activities.updateAsync({
                     '_id': thisDocument
                 }, {
                     $set: {
                         'activityData.discussion': thisDiscussion._id
                     }
-                });
+                }, writeOptions);
             }
         }
     },
-    'updateInvitedUsersToProject': function(projectId, users) {
+    'updateInvitedUsersToProject': async function(projectId, users) {
         var usersObjects = [];
         // Get the user id from the username
-        for (user in users) {
+        for (let user in users) {
             usersObjects.push({
                 "username": users[user],
-                "userId": Meteor.users.findOne({
+                "userId": (await Meteor.users.findOneAsync({
                     "username": users[user]
-                })._id
+                }))._id
             });
         }
         // Apply changes by updating the document
-        InvitedUsersToProjects.update({
-            'projectId': projectId
-        }, {
-            $set: {
-                'users': usersObjects
-            }
-        }, function(error) {
-            if (error) {
-                throw new Meteor.Error("method_error", "Error", error.reason, "while updating invited users in project", projectId, ".");
-                console.log(error);
-                return "error";
-            } else {
-                console.log("Invited users to project", projectId, "updated successfully.");
-                // Return
-                return "success";
-            }
-        });
+        try {
+            await InvitedUsersToProjects.updateAsync({
+                'projectId': projectId
+            }, {
+                $set: {
+                    'users': usersObjects
+                }
+            });
+        } catch (error) {
+            throw new Meteor.Error("method_error", "Error", error.reason, "while updating invited users in project", projectId, ".");
+        }
+        console.log("Invited users to project", projectId, "updated successfully.");
     },
 });

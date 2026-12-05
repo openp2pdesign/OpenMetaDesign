@@ -35,9 +35,7 @@ dburles:collection-helpers
 check@1.4.1
 jparker:gravatar
 cesarve:simple-chat
-aldeed:geocoder
 underscore@1.6.1
-sakulstra:aggregate
 benmgreene:moment-range
 jquery
 vlasky:galvanized-iron-router@2.4.4

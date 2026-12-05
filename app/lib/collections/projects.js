@@ -2,6 +2,7 @@ import { Random } from 'meteor/random';
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
+import { autoValueUsername, autoValueVersionsLength } from './auto_values.js';
 
 SimpleSchema.debug = true;
 
@@ -178,10 +179,7 @@ export const DiscussionSchema = new SimpleSchema({
     createdBy: {
         type: String,
         autoValue: function() {
-            var createdByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return createdByUser.username;
+            return autoValueUsername(this);
         }
     },
     createdByID: {
@@ -207,10 +205,7 @@ export const DiscussionSchema = new SimpleSchema({
     lastUpdatedBy: {
         type: String,
         autoValue: function() {
-            var updatedByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return updatedByUser.username;
+            return autoValueUsername(this);
         }
     },
     lastUpdatedByID: {
@@ -453,10 +448,7 @@ export const VersionSchema = new SimpleSchema({
     updatedAtBy: {
         type: String,
         autoValue: function() {
-            var updatedByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return updatedByUser.username;
+            return autoValueUsername(this);
         }
     },
     updatedAtByID: {
@@ -487,10 +479,7 @@ export const ProjectSchema = new SimpleSchema({
     createdBy: {
         type: String,
         autoValue: function() {
-            var createdByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return createdByUser.username;
+            return autoValueUsername(this);
         }
     },
     createdByID: {
@@ -516,10 +505,7 @@ export const ProjectSchema = new SimpleSchema({
     lastUpdatedBy: {
         type: String,
         autoValue: function() {
-            var updatedByUser = Meteor.users.findOne({
-                _id: this.userId
-            });
-            return updatedByUser.username;
+            return autoValueUsername(this);
         }
     },
     lastUpdatedByID: {
@@ -538,10 +524,7 @@ export const ProjectSchema = new SimpleSchema({
             if (this.isInsert) {
                 return 1;
             } else if (this.isUpdate) {
-                var thisProject = Projects.findOne({
-                    _id: this.docId
-                });
-                return thisProject.versions.length + 1;
+                return autoValueVersionsLength(this) + 1;
             }
         }
     },
