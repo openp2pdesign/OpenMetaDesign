@@ -33,8 +33,9 @@ TabularTables.Users = new Tabular.Table({
         data: "profile.bio",
         title: '<i class="fa fa-user-circle-o" aria-hidden="true"></i> Bio'
     }, {
-        data: "roles",
-        title: '<i class="fa fa-graduation-cap" aria-hidden="true"></i> Roles'
+        // Roles are in the role-assignment collection since alanning:roles 3
+        title: '<i class="fa fa-graduation-cap" aria-hidden="true"></i> Roles',
+        tmpl: Meteor.isClient && Template.UserRoles
     }, {
         title: "Actions",
         tmpl: Meteor.isClient && Template.EditUser

@@ -14,7 +14,7 @@ Template.EditUser.events({
     },
     'click .edit-admin': function() {
         if (Roles.userIsInRole(this, 'admin')) {
-            Meteor.call('removeAdmin', this._id);
+            Meteor.call('deleteAdmin', this._id);
 
             var successNotice = new PNotify({
                 type: 'success',

@@ -320,11 +320,11 @@ var contradictionLevel = function(firstNode, secondNode) {
 }
 
 Meteor.methods({
-    'deleteAdmin': function(userId) {
-        Roles.removeUsersFromRoles(userId, 'admin');
+    'deleteAdmin': async function(userId) {
+        await Roles.removeUsersFromRolesAsync(userId, 'admin');
     },
-    'addAdmin': function(userId) {
-        Roles.addUsersToRoles(userId, 'admin');
+    'addAdmin': async function(userId) {
+        await Roles.addUsersToRolesAsync(userId, 'admin');
     },
     'deleteUser': function(userId) {
         Meteor.users.remove({

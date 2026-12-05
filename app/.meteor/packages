@@ -25,7 +25,7 @@ accounts-ui@1.4.2
 aldeed:tabular
 reywood:publish-composite
 dynamic-import@0.7.3
-alanning:roles
+alanning:roles@3.6.3
 session@1.2.1
 allow-deny@1.1.1
 aldeed:schema-index@4.0.0

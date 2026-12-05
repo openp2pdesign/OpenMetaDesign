@@ -35,6 +35,12 @@ AdminController = RouteController.extend({
         var loggedInUser = Meteor.userId(),
             isAdminPath = Router.current().url.indexOf('admin') >= 0;
 
+        // On a page load the user id is known before the login (and the
+        // user's role assignments) arrive: wait, this function reruns.
+        if (Meteor.loggingIn()) {
+            return;
+        }
+
         if (!!loggedInUser) {
             if (Roles.userIsInRole(loggedInUser, 'admin')) {
                 if (!isAdminPath) {

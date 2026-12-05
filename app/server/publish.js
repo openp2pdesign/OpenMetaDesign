@@ -30,6 +30,15 @@ Meteor.publish('usersList', function() {
     });
 });
 
+// Each user gets their own role assignments (alanning:roles 3 doesn't
+// publish them), for Roles.userIsInRole and {{#if isInRole 'admin'}}.
+Meteor.publish(null, function () {
+    if (this.userId) {
+        return Meteor.roleAssignment.find({ 'user._id': this.userId });
+    }
+    this.ready();
+});
+
 // Publish users, for the tabular
 Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
   check(tableName, String);
@@ -37,6 +46,10 @@ Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
   check(fields, Match.Optional(Object));
 
   if (this.unblock) this.unblock();
+
+  // Admins also get the role assignments of the listed users, for the
+  // Roles column and the Make / Remove Admin button.
+  const isAdmin = !!this.userId && Roles.userIsInRole(this.userId, 'admin');
 
   return {
     find: function () {
@@ -46,13 +59,20 @@ Meteor.publishComposite("tabular_users", function (tableName, ids, fields) {
             fields: {
                 'emails': 1,
                 'username': 1,
-                'roles': 1,
                 'profile.firstName': 1,
                 'profile.lastName': 1,
                 'profile.bio': 1
             }
         });
     },
+    children: [{
+      find: function (user) {
+        if (!isAdmin) {
+          return null;
+        }
+        return Meteor.roleAssignment.find({ 'user._id': user._id });
+      }
+    }],
   };
 });
 
