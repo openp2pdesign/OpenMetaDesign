@@ -1,18 +1,26 @@
 # syntax=docker/dockerfile:1
 #
-# OpenMetaDesign (Meteor 2.16) production image.
+# OpenMetaDesign (Meteor 3) production image.
 # Build from the repo root with the simple-chat submodule checked out:
 #   git submodule update --init
 #   docker compose build meteor
+#
+# Node version: the one Meteor bundles (`meteor node -v` in app/). Update it
+# together with .meteor/release.
+ARG NODE_VERSION=26.13.1
 
 # --- 1. Build the Meteor bundle ----------------------------------------------
-# geoffreybooth/meteor-base is published for amd64 only. The bundle it builds
-# is plain JavaScript, so on arm64 hosts this stage runs emulated and the
-# native npm modules are installed for the target platform in stage 2.
-FROM --platform=linux/amd64 geoffreybooth/meteor-base:2.16 AS build
+# Meteor is installed here at the release named in .meteor/release (there is
+# no geoffreybooth/meteor-base image for every release). It runs natively on
+# amd64 and arm64.
+FROM node:${NODE_VERSION}-trixie AS build
 
-ENV METEOR_ALLOW_SUPERUSER=1
+ENV METEOR_ALLOW_SUPERUSER=1 \
+    PATH=/root/.meteor:$PATH
 WORKDIR /opt/src
+
+COPY .meteor/release .meteor/release
+RUN curl -fsSL "https://install.meteor.com/?release=$(cut -d@ -f2 .meteor/release)" | sh
 
 COPY package.json package-lock.json ./
 RUN meteor npm ci
@@ -23,25 +31,20 @@ RUN test -f packages/simple-chat/package.js || { \
       exit 1; }
 RUN meteor build --directory /opt/bundle --server-only
 
-# --- 2. Install the server's npm dependencies for the target platform --------
-# Native modules (fibers, bcrypt) are built or downloaded here for the target
-# platform: fibers has no prebuilt arm64 binary. The full (non-slim) node image
-# already ships python3, make and g++ (Debian 11's archive no longer serves
-# them through apt), and uses the same Debian release as the runtime image.
-FROM node:14.21.3-bullseye AS deps
-
-COPY --from=build /opt/bundle/bundle /opt/bundle
-WORKDIR /opt/bundle/programs/server
-RUN npm install --production --unsafe-perm \
+# The server's own npm dependencies, installed with the image's Node (the
+# same version as the runtime). The app's npm packages (bcrypt included) are
+# already in programs/server/npm, built on this same platform.
+WORKDIR /opt/bundle/bundle/programs/server
+RUN npm install --omit=dev \
  && npm cache clean --force
 
-# --- 3. Runtime ----------------------------------------------------------------
-FROM node:14.21.3-bullseye-slim
+# --- 2. Runtime ----------------------------------------------------------------
+FROM node:${NODE_VERSION}-trixie-slim
 
 ENV NODE_ENV=production \
     PORT=3000
 
-COPY --from=deps --chown=node:node /opt/bundle /opt/bundle
+COPY --from=build --chown=node:node /opt/bundle/bundle /opt/bundle
 
 USER node
 WORKDIR /opt/bundle
