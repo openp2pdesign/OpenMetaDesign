@@ -3,9 +3,12 @@
 #   cp .env.example .env    # then fill in every value
 #   docker compose up -d --build
 #
-# Nothing but the reverse proxy is published on the host: the app is reached
-# through Nginx Proxy Manager (added in a later step). For a local test
-# without a proxy, see docker-compose.local.yml.
+# Only Nginx Proxy Manager is published on the host: ports 80 and 443 for
+# everyone, its admin UI on port 81 for the host only (reach it through an SSH
+# tunnel: ssh -L 8181:127.0.0.1:81 <server>, then http://localhost:8181).
+# OpenMetaDesign, LimeSurvey and Portainer are reached through proxy hosts
+# defined in Nginx Proxy Manager (see README). For a local test without the
+# proxy, see docker-compose.local.yml.
 
 name: openmetadesign
 
@@ -16,6 +19,23 @@ x-logging: &logging
     max-file: "5"
 
 services:
+
+  # NGINX PROXY MANAGER (reverse proxy and Let's Encrypt certificates)
+  nginx-proxy-manager:
+    container_name: "openmetadesign-npm"
+    image: jc21/nginx-proxy-manager:2.17.1
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      # Admin UI: host only.
+      - "127.0.0.1:81:81"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+    logging: *logging
 
   # METEOR (OpenMetaDesign)
   meteor:
@@ -135,6 +155,23 @@ services:
       - backend
     logging: *logging
 
+  # PORTAINER (Docker web UI)
+  # No published port: add a proxy host in Nginx Proxy Manager with scheme
+  # https, host openmetadesign-portainer, port 9443. Create the admin user
+  # within 5 minutes of the first start (see README).
+  portainer:
+    container_name: "openmetadesign-portainer"
+    image: portainer/portainer-ce:2.45.4
+    restart: unless-stopped
+    expose:
+      - "9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - proxy
+    logging: *logging
+
 networks:
   # Services reachable from the reverse proxy.
   proxy:
@@ -143,6 +180,9 @@ networks:
     internal: true
 
 volumes:
+  npm_data:
+  npm_letsencrypt:
   mongo:
   limesurvey_db:
   limesurvey_upload:
+  portainer_data:
