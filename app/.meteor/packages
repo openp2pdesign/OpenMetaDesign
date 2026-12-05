@@ -21,7 +21,6 @@ accounts-password@3.3.4
 natestrauser:font-awesome
 useraccounts:bootstrap
 accounts-ui@1.5.0
-aldeed:tabular@3.0.0-rc.5
 reywood:publish-composite@1.9.0
 dynamic-import@0.8.2
 alanning:roles@4.0.0

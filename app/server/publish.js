@@ -38,134 +38,26 @@ Meteor.publish(null, function () {
     this.ready();
 });
 
-// Publish users, for the tabular
-Meteor.publishComposite("tabular_users", async function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, [String]);
-  check(fields, Match.Optional(Object));
-
-  if (this.unblock) this.unblock();
-
-  // The users table is on the admin page: only admins get users (with
-  // their emails) and their role assignments, for the Roles column and the
-  // Make / Remove Admin button.
-  const isAdmin = !!this.userId && await Roles.userIsInRoleAsync(this.userId, 'admin');
-
-  return {
-    find: function () {
-      if (this.unblock) this.unblock();
-
-      if (!isAdmin) {
-        return null;
+// Users with their e-mails and all role assignments, for the users table of
+// the admin page (its Roles column and Make / Remove Admin button): admins
+// only.
+Meteor.publish("adminUsers", async function () {
+  if (!this.userId || !await Roles.userIsInRoleAsync(this.userId, 'admin')) {
+    this.ready();
+    return;
+  }
+  return [
+    Meteor.users.find({}, {
+      fields: {
+        'emails': 1,
+        'username': 1,
+        'profile.firstName': 1,
+        'profile.lastName': 1,
+        'profile.bio': 1
       }
-      // Only the users of the table's current page, as aldeed:tabular asks
-      return Meteor.users.find({ _id: { $in: ids } }, {
-            fields: {
-                'emails': 1,
-                'username': 1,
-                'profile.firstName': 1,
-                'profile.lastName': 1,
-                'profile.bio': 1
-            }
-        });
-    },
-    children: [{
-      find: function (user) {
-        return Meteor.roleAssignment.find({ 'user._id': user._id });
-      }
-    }],
-  };
-});
-
-// Publish activities, for the tabular
-Meteor.publishComposite("tabular_activities", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  if (this.unblock) this.unblock();
-
-  return {
-    find: function () {
-      if (this.unblock) this.unblock();
-
-      return Activities.find({}, {
-            fields: {
-                'id': 1,
-                'number': 1,
-                'contradictionData.title': 1
-            }
-        });
-    },
-  };
-});
-
-// Publish flows, for the tabular
-Meteor.publishComposite("tabular_flows", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  if (this.unblock) this.unblock();
-
-  return {
-    find: function () {
-      if (this.unblock) this.unblock();
-
-      return Flows.find({}, {
-            fields: {
-                'id': 1,
-                'flowData.title': 1
-            }
-        });
-    },
-  };
-});
-
-// Publish contradictions, for the tabular
-Meteor.publishComposite("tabular_contradictions", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  if (this.unblock) this.unblock();
-
-  return {
-    find: function () {
-      if (this.unblock) this.unblock();
-
-      return Contradictions.find({}, {
-            fields: {
-                'id': 1,
-                'contradictionData.title': 1
-            }
-        });
-    },
-  };
-});
-
-// Publish discussions, for the tabular
-Meteor.publishComposite("tabular_discussions", function (tableName, ids, fields) {
-  check(tableName, String);
-  check(ids, Array);
-  check(fields, Match.Optional(Object));
-
-  if (this.unblock) this.unblock();
-
-  return {
-    find: function () {
-      if (this.unblock) this.unblock();
-
-      return Discussions.find({}, {
-            fields: {
-                'id': 1,
-                'attachedToDescription': 1,
-                'numberOfComments': 1,
-                'icon': 1
-            }
-        });
-    },
-  };
+    }),
+    Meteor.roleAssignment.find({})
+  ];
 });
 
 // Publish settings for the whole app

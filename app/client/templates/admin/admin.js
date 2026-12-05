@@ -84,8 +84,5 @@ Template.Admin.onRendered(function() {});
 
 Template.Admin.onDestroyed(function() {});
 
-// Setup of tabular for this template
-import { $ } from 'meteor/jquery';
-import dataTablesBootstrap from 'datatables.net-bs';
+// DataTables' Bootstrap CSS (DataTables itself: client/lib/data_table)
 import 'datatables.net-bs/css/dataTables.bootstrap.css';
-dataTablesBootstrap(window, $);

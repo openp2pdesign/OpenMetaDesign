@@ -103,12 +103,9 @@ Template.ProjectsList.onRendered(function() {});
 
 Template.ProjectsList.onDestroyed(function() {});
 
-// Setup of tabular for this template
-import { $ } from 'meteor/jquery';
-import dataTablesBootstrap from 'datatables.net-bs';
+// DataTables' Bootstrap CSS (DataTables itself: client/lib/data_table)
 import 'datatables.net-bs/css/dataTables.bootstrap.css';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
 let x;
-dataTablesBootstrap(window, $);

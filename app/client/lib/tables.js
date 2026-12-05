@@ -1,23 +1,22 @@
-import Tabular from 'meteor/aldeed:tabular';
+// The app's tables, drawn by the dataTable template (client/lib/data_table):
+// {{> dataTable table=Tables.Flows selector=... class="..."}}.
 import { Template } from 'meteor/templating';
-import { moment } from 'meteor/momentjs:moment';
 import { Meteor } from 'meteor/meteor';
-import { Projects } from './collections/projects.js'
-import { Activities } from './collections/activities.js'
-import { Flows } from './collections/flows.js'
-import { Contradictions } from './collections/contradictions.js'
-import { Discussions} from './collections/discussions.js'
+import { moment } from 'meteor/momentjs:moment';
+import { Projects } from '../../lib/collections/projects.js';
+import { Activities } from '../../lib/collections/activities.js';
+import { Flows } from '../../lib/collections/flows.js';
+import { Contradictions } from '../../lib/collections/contradictions.js';
+import { Discussions } from '../../lib/collections/discussions.js';
 
-export const TabularTables = {};
+export const Tables = {};
 
-Meteor.isClient && Template.registerHelper('TabularTables', TabularTables);
+Template.registerHelper('Tables', Tables);
 
 // Table of users
-TabularTables.Users = new Tabular.Table({
-    name: "Users",
+Tables.Users = {
     collection: Meteor.users,
-    pub: "tabular_users",
-    // Admin page only: allow is set in server/tabular_allow.js
+    pub: "adminUsers",
     columns: [{
         data: "username",
         title: '<i class="fa fa-id-card" aria-hidden="true"></i> Username'
@@ -36,18 +35,17 @@ TabularTables.Users = new Tabular.Table({
     }, {
         // Roles are in the role-assignment collection since alanning:roles 3
         title: '<i class="fa fa-graduation-cap" aria-hidden="true"></i> Roles',
-        tmpl: Meteor.isClient && Template.UserRoles
+        tmpl: Template.UserRoles
     }, {
         title: "Actions",
-        tmpl: Meteor.isClient && Template.EditUser
+        tmpl: Template.EditUser
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 // Table of projects
-TabularTables.Projects = new Tabular.Table({
-    name: "MyProjects",
+Tables.Projects = {
     collection: Projects,
     pub: "projects",
     columns: [{
@@ -71,16 +69,15 @@ TabularTables.Projects = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.EditProject
+        tmpl: Template.EditProject
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 
 // Table of invited projects
-TabularTables.InvitedProjects = new Tabular.Table({
-    name: "InvitedProjects",
+Tables.InvitedProjects = {
     collection: Projects,
     pub: "projects",
     columns: [{
@@ -104,18 +101,17 @@ TabularTables.InvitedProjects = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.JoinProject
+        tmpl: Template.JoinProject
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 
 // Table of activities
-TabularTables.Activities = new Tabular.Table({
-    name: "Activities",
+Tables.Activities = {
     collection: Activities,
-    pub: "tabular_activities",
+    pub: "activities",
     columns: [{
         data: "_id",
         title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
@@ -140,18 +136,17 @@ TabularTables.Activities = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.ActivitiesButtons
+        tmpl: Template.ActivitiesButtons
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 
 // Table of flows
-TabularTables.Flows = new Tabular.Table({
-    name: "Flows",
+Tables.Flows = {
     collection: Flows,
-    pub: "tabular_flows",
+    pub: "flows",
     columns: [{
         data: "_id",
         title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
@@ -173,18 +168,17 @@ TabularTables.Flows = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.FlowButtons
+        tmpl: Template.FlowButtons
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 
 // Table of contradictions
-TabularTables.Contradictions = new Tabular.Table({
-    name: "Contradictions",
+Tables.Contradictions = {
     collection: Contradictions,
-    pub: "tabular_contradictions",
+    pub: "contradictions",
     columns: [{
         data: "_id",
         title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
@@ -206,17 +200,16 @@ TabularTables.Contradictions = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.ContradictionButtons
+        tmpl: Template.ContradictionButtons
     }],
     responsive: true,
     autoWidth: false
-});
+};
 
 // Table of discussions
-TabularTables.Discussions = new Tabular.Table({
-    name: "Discussions",
+Tables.Discussions = {
     collection: Discussions,
-    pub: "tabular_discussions",
+    pub: "discussions",
     extraFields: ['icon'],
     columnDefs: [{
         "targets": 2,
@@ -253,8 +246,8 @@ TabularTables.Discussions = new Tabular.Table({
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Meteor.isClient && Template.DiscussionButtons
+        tmpl: Template.DiscussionButtons
     }],
     responsive: true,
     autoWidth: false
-});
+};
