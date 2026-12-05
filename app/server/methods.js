@@ -1612,12 +1612,13 @@ Meteor.methods({
                 "date": new Date(),
             });
             await resampleStats(projectId);
-            // Update the number of comments in the discussion
+            // Update the number of comments in the discussion ($inc: right
+            // also when two comments are saved at the same time)
             await Discussions.updateAsync({
                 '_id': existingDiscussion._id
             }, {
-                $set: {
-                    'numberOfComments': existingDiscussion.numberOfComments + 1
+                $inc: {
+                    'numberOfComments': 1
                 }
             }, writeOptions);
         } else {

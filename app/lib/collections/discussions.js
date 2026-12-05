@@ -65,7 +65,9 @@ SimpleChat.configure ({
             "createdByID": msg.userId,
             "createdAt": msg.date
         }
-        // Save the comment into the discussion
-        Meteor.call('updateDiscussion', msg.roomId, newComment);
+        // Save the comment into the discussion. Returned, so simple-chat
+        // waits for it (on Meteor 3 Meteor.call doesn't wait on the server):
+        // messages are then saved one after the other, as before.
+        return Meteor.callAsync('updateDiscussion', msg.roomId, newComment);
     },
 });
