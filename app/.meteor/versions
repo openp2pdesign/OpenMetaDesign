@@ -100,7 +100,7 @@ templating-tools@2.0.1
 tracker@1.3.5
 typescript@5.11.2
 underscore@1.6.4
-universe:i18n@2.1.1
+universe:i18n@3.0.1
 url@1.3.7
 useraccounts:bootstrap@1.15.3
 useraccounts:core@1.17.2

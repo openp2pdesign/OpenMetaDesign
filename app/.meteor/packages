@@ -36,6 +36,6 @@ underscore@1.6.1
 benmgreene:moment-range
 jquery@3.0.0
 vlasky:galvanized-iron-router@2.4.4
-universe:i18n@2.1.1
+universe:i18n@3.0.1
 aldeed:collection2@4.2.2
 aldeed:simple-schema@2.0.0
