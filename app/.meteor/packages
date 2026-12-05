@@ -29,7 +29,6 @@ alanning:roles@3.6.3
 session@1.2.1
 allow-deny@1.1.1
 aldeed:schema-index@4.0.0
-tsega:bootstrap3-datetimepicker
 dburles:collection-helpers
 check@1.4.1
 jparker:gravatar
