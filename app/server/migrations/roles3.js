@@ -13,8 +13,8 @@ import { Roles } from 'meteor/alanning:roles';
 const APP_ROLES = ['admin', 'default'];
 
 Meteor.startup(async function () {
-    const oldRoles = Meteor.roles.find({ name: { $exists: true } }).count();
-    const oldUsers = Meteor.users.find({ roles: { $ne: null } }).count();
+    const oldRoles = await Meteor.roles.find({ name: { $exists: true } }).countAsync();
+    const oldUsers = await Meteor.users.find({ roles: { $ne: null } }).countAsync();
 
     if (oldRoles > 0 || oldUsers > 0) {
         console.log(`Roles migration: ${oldRoles} roles and ${oldUsers} users in the alanning:roles 1.x/2.x format.`);
@@ -34,9 +34,11 @@ Meteor.startup(async function () {
         // users.roles is removed.
         Roles._forwardMigrate2();
 
-        const counts = APP_ROLES.map(role =>
-            `${role}: ${Meteor.roleAssignment.find({ 'role._id': role }).count()}`);
-        console.log(`Roles migration: done. Assignments: ${counts.join(', ')}; total ${Meteor.roleAssignment.find().count()}.`);
+        const counts = [];
+        for (const role of APP_ROLES) {
+            counts.push(`${role}: ${await Meteor.roleAssignment.find({ 'role._id': role }).countAsync()}`);
+        }
+        console.log(`Roles migration: done. Assignments: ${counts.join(', ')}; total ${await Meteor.roleAssignment.find().countAsync()}.`);
     }
 
     // On an empty database too.

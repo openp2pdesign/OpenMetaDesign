@@ -1,9 +1,9 @@
 import { Settings } from '../lib/collections/settings.js';
 
-Meteor.startup(function() {
+Meteor.startup(async function() {
     // Insert a default settings if not present
-    if (Settings.find().count() === 0) {
-        Settings.insert({
+    if (await Settings.find().countAsync() === 0) {
+        await Settings.insertAsync({
             GoogleMapsAPIkey: "...",
             TOS: '...',
             privacy: '...'
