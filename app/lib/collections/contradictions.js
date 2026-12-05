@@ -40,7 +40,7 @@ if (Meteor.isClient) {
 }
 
 // A schema for contradictions
-ContradictionsSeparateSchema = new SimpleSchema({
+const ContradictionsSeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },

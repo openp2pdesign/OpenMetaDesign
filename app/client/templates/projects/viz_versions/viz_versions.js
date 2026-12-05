@@ -3,6 +3,10 @@ import 'highlight.js/styles/github.css';
 import hljs from 'highlight.js';
 // Import collections
 import { Projects } from '../../../../lib/collections/projects.js';
+
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let version;
 /*****************************************************************************/
 /* VizVersions: Event Handlers */
 /*****************************************************************************/

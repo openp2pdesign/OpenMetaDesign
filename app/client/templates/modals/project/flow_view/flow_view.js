@@ -8,6 +8,10 @@ import { Settings } from '../../../../../lib/collections/settings.js';
 import { Activities } from '../../../../../lib/collections/activities.js';
 import { Flows } from '../../../../../lib/collections/flows.js';
 
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let thisFlow;
+
 /*****************************************************************************/
 /* FlowView: Event Handlers */
 /*****************************************************************************/

@@ -20,7 +20,7 @@ Settings.allow({
     }
 });
 
-SettingsSchema = new SimpleSchema({
+const SettingsSchema = new SimpleSchema({
     GoogleMapsAPIkey: {
         type: String
     },

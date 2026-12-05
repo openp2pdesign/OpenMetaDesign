@@ -43,7 +43,7 @@ if (Meteor.isClient) {
 }
 
 // A schema for an activity element
-ActivityElementSeparateSchema = new SimpleSchema({
+const ActivityElementSeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },

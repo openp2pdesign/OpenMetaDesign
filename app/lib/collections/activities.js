@@ -43,7 +43,7 @@ if (Meteor.isClient) {
 }
 
 // A schema for an activity for the autocomplete
-ActivitySeparateSchema = new SimpleSchema({
+const ActivitySeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },

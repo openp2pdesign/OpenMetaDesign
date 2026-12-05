@@ -16,6 +16,10 @@ import { ActivityElements } from '../../../../lib/collections/activity_elements
 import { Flows } from '../../../../lib/collections/flows.js';
 import { Contradictions } from '../../../../lib/collections/contradictions.js';
 import { Settings } from '../../../../lib/collections/settings.js';
+
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, activitiesStarts, activitiesEnds, processData, firstStart, lastEnd, startDate, endDate, participationLevelValue, participationLevelValueColorString, flow, firstNode, secondNode, processActivities, contradiction;
 /*****************************************************************************/
 /* VizVisualization: Event Handlers */
 /*****************************************************************************/

@@ -9,6 +9,10 @@ import { $ } from 'meteor/jquery';
 // Import collection
 import { InvitedUsersToProjects } from '../../../../lib/collections/invited_users_to_projects.js';
 
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let user;
+
 /*****************************************************************************/
 /* InviteUsersToProject: Event Handlers */
 /*****************************************************************************/

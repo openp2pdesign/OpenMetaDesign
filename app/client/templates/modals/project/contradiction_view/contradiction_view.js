@@ -9,6 +9,10 @@ import { Activities } from '../../../../../lib/collections/activities.js';
 import { ActivityElements } from '../../../../../lib/collections/activity_elements.js';
 import { Contradictions } from '../../../../../lib/collections/contradictions.js';
 
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let thisContradiction;
+
 /*****************************************************************************/
 /* ContradictionView: Event Handlers */
 /*****************************************************************************/

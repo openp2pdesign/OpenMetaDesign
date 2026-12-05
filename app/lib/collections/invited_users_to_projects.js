@@ -40,7 +40,7 @@ if (Meteor.isServer) {
 }
 
 // A schema for invited users to projects
-InvitedUsersSchema = new SimpleSchema({
+const InvitedUsersSchema = new SimpleSchema({
     projectId: {
         type: String,
     },

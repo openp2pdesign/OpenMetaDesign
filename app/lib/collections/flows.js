@@ -40,7 +40,7 @@ if (Meteor.isClient) {
 }
 
 // A schema for flows
-FlowsSeparateSchema = new SimpleSchema({
+const FlowsSeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },

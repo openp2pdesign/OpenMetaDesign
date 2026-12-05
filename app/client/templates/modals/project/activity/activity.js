@@ -11,6 +11,10 @@ import { Random } from 'meteor/random';
 import { Projects } from '../../../../../lib/collections/projects.js';
 import { Settings } from '../../../../../lib/collections/settings.js';
 
+// Shared by this file's functions (they were implicit globals, which
+// Meteor 3's strict-mode modules don't allow).
+let thisProcessID, thisActivityID;
+
 /*****************************************************************************/
 /* Activity: Event Handlers */
 /*****************************************************************************/
