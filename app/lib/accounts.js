@@ -131,13 +131,20 @@ AccountsTemplates.configure({
 });
 
 // Enable user editing
+// (userId is the user making the change, doc the user being changed)
 Meteor.users.allow({
-    // Users can update only their profile, unless they are admin
+    // Users can update only their own profile and e-mail, unless they are
+    // admin; nobody can change other fields (services, ...) from the client
     update: function(userId, doc, fieldNames, modifier) {
-        return userId === Meteor.user()._id || Roles.userIsInRole(Meteor.user(), ['admin']);
+        var editableFields = fieldNames.every(function(field) {
+            return field === 'profile' || field === 'emails';
+        });
+        return !!userId && editableFields &&
+            (userId === doc._id || Roles.userIsInRole(userId, ['admin']));
     },
-    // Users can delete only their profile, unless they are admin
+    // Users can delete only their own account, unless they are admin
     remove: function(userId, doc) {
-        return userId === Meteor.user()._id || Roles.userIsInRole(Meteor.user(), ['admin']);
+        return !!userId &&
+            (userId === doc._id || Roles.userIsInRole(userId, ['admin']));
     }
 });

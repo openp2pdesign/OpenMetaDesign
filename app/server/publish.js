@@ -17,11 +17,10 @@ Meteor.publish('myprojects', function() {
     return Projects.find({'createdByID': this.userId });
 });
 
-// Publish users
+// Publish users (public fields only: no e-mails)
 Meteor.publish('usersList', function() {
     return Meteor.users.find({}, {
         fields: {
-            'emails': 1,
             'username': 1,
             'profile.firstName': 1,
             'profile.lastName': 1,
@@ -204,39 +203,52 @@ Meteor.publish('projectstats', function() {
     return ProjectStats.find();
 });
 
+// Autocomplete searches, as mizzao:autocomplete builds them:
+// selector { <field>: { $regex, $options } } and options { limit, sort }.
+// Only a search on the given field is accepted, the limit is capped and only
+// the given fields are published: the client must not choose the selector or
+// the fields (e.g. users' emails or services).
+var autocompleteCursor = function(collection, selector, options, field, fields) {
+  var search = {};
+  search[field] = {
+    $regex: Match.Where(r => typeof r === 'string' && r.length <= 100),
+    $options: Match.Optional(String)
+  };
+  check(selector, search);
+  check(options, Match.Optional(Match.ObjectIncluding({ limit: Match.Optional(Match.Integer) })));
+  var limit = Math.min(Math.max((options && options.limit) || 8, 1), 20);
+  var query = {};
+  query[field] = { $regex: selector[field].$regex, $options: 'i' };
+  var sort = {};
+  sort[field] = 1;
+  return collection.find(query, { fields: fields, sort: sort, limit: limit });
+};
+
 // Publish projects for autocomplete forms
 Meteor.publish("autocompleteProjects", function(selector, options) {
-  Autocomplete.publishCursor(Projects.find(selector, options), this);
+  Autocomplete.publishCursor(autocompleteCursor(Projects, selector, options,
+    'title', { 'title': 1 }), this);
   this.ready();
 });
 
-// Publish users for autocomplete forms.
-// Only a username search, as mizzao:autocomplete builds it
-// ({ username: { $regex, $options } }), and only public fields: the client
-// must not choose the selector or the fields (emails, services, ...).
+// Publish users for autocomplete forms
 Meteor.publish("autocompleteUsers", function(selector, options) {
-  check(selector, { username: { $regex: Match.Where(r => typeof r === 'string' && r.length <= 100), $options: Match.Optional(String) } });
-  check(options, Match.Optional(Match.ObjectIncluding({ limit: Match.Optional(Match.Integer) })));
-  const limit = Math.min(Math.max((options && options.limit) || 8, 1), 20);
-  Autocomplete.publishCursor(Meteor.users.find({
-    username: { $regex: selector.username.$regex, $options: 'i' }
-  }, {
-    fields: { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 },
-    sort: { username: 1 },
-    limit: limit
-  }), this);
+  Autocomplete.publishCursor(autocompleteCursor(Meteor.users, selector, options,
+    'username', { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 }), this);
   this.ready();
 });
 
 // Publish activities for autocomplete forms
 Meteor.publish("autocompleteActivities", function(selector, options) {
-  Autocomplete.publishCursor(Activities.find(selector, options), this);
+  Autocomplete.publishCursor(autocompleteCursor(Activities, selector, options,
+    'activityData.title', { 'projectId': 1, 'activityData.title': 1 }), this);
   this.ready();
 });
 
 // Publish activity elements for autocomplete forms
 Meteor.publish("autocompleteActivityElements", function(selector, options) {
-  Autocomplete.publishCursor(ActivityElements.find(selector, options), this);
+  Autocomplete.publishCursor(autocompleteCursor(ActivityElements, selector, options,
+    'activityElementData.title', { 'projectId': 1, 'activityElementData.title': 1 }), this);
   this.ready();
 });
 

@@ -326,6 +326,13 @@ var requireAdmin = async function(userId) {
     }
 };
 
+// Throws unless the user calling the method is the user to change, or an admin.
+var requireSelfOrAdmin = async function(userId, targetUserId) {
+    if (!userId || (userId !== targetUserId && !await Roles.userIsInRoleAsync(userId, 'admin'))) {
+        throw new Meteor.Error('not-authorized', 'You can only change your own profile.');
+    }
+};
+
 Meteor.methods({
     'deleteAdmin': async function(userId) {
         check(userId, String);
@@ -348,8 +355,11 @@ Meteor.methods({
             'user._id': userId
         });
     },
-    'updateUserFirstName': function(userId, newFirstName) {
-        Meteor.users.update({
+    'updateUserFirstName': async function(userId, newFirstName) {
+        check(userId, String);
+        check(newFirstName, String);
+        await requireSelfOrAdmin(this.userId, userId);
+        await Meteor.users.updateAsync({
             '_id': userId
         }, {
             $set: {
@@ -357,8 +367,11 @@ Meteor.methods({
             }
         });
     },
-    'updateUserLastName': function(userId, newLasttName) {
-        Meteor.users.update({
+    'updateUserLastName': async function(userId, newLasttName) {
+        check(userId, String);
+        check(newLasttName, String);
+        await requireSelfOrAdmin(this.userId, userId);
+        await Meteor.users.updateAsync({
             '_id': userId
         }, {
             $set: {
@@ -366,8 +379,11 @@ Meteor.methods({
             }
         });
     },
-    'updateUserBio': function(userId, newBio) {
-        Meteor.users.update({
+    'updateUserBio': async function(userId, newBio) {
+        check(userId, String);
+        check(newBio, String);
+        await requireSelfOrAdmin(this.userId, userId);
+        await Meteor.users.updateAsync({
             '_id': userId
         }, {
             $set: {
@@ -375,8 +391,11 @@ Meteor.methods({
             }
         });
     },
-    'updateUserEmail': function(userId, newEmail) {
-        Meteor.users.update({
+    'updateUserEmail': async function(userId, newEmail) {
+        check(userId, String);
+        check(newEmail, String);
+        await requireSelfOrAdmin(this.userId, userId);
+        await Meteor.users.updateAsync({
             '_id': userId
         }, {
             $set: {
@@ -384,10 +403,14 @@ Meteor.methods({
             }
         });
     },
-    'updateSettings': function(newGoogleMapsAPIKey, newTOS, newPrivacy) {
+    'updateSettings': async function(newGoogleMapsAPIKey, newTOS, newPrivacy) {
+        check(newGoogleMapsAPIKey, String);
+        check(newTOS, String);
+        check(newPrivacy, String);
+        await requireAdmin(this.userId);
         // There is only one doc for settings...
-        var onlySettingsDoc = Settings.findOne();
-        Settings.update({
+        var onlySettingsDoc = await Settings.findOneAsync();
+        await Settings.updateAsync({
             '_id': onlySettingsDoc._id
         }, {
             $set: {
