@@ -1,8 +1,12 @@
+import { normalizeUsername } from './normalize_username.js';
+
 AccountsTemplates.addFields([{
     _id: 'username',
     type: 'text',
     displayName: "Username",
     required: true,
+    // Lowercase, no spaces (see lib/normalize_username.js).
+    transform: normalizeUsername,
     func: function(value) {
         if (Meteor.isClient) {
             var self = this;
@@ -24,6 +28,15 @@ AccountsTemplates.addFields([{
             return false;
         }
     }
+}, {
+    // useraccounts' default sign-in field, plus the same transform, so
+    // "Tester 1" signs in as tester1 as before.
+    _id: 'username_and_email',
+    type: 'text',
+    displayName: 'usernameOrEmail',
+    placeholder: 'usernameOrEmail',
+    required: true,
+    transform: normalizeUsername
 }, {
     _id: 'firstName',
     type: 'text',
@@ -88,7 +101,9 @@ AccountsTemplates.configure({
     forbidClientAccountCreation: false,
     overrideLoginErrors: true,
     sendVerificationEmail: false,
-    lowercaseUsername: true,
+    // Off: on useraccounts:core 1.17 it crashes the sign-in and sign-up
+    // forms. The app normalizes usernames itself (lib/normalize_username.js).
+    lowercaseUsername: false,
     focusFirstInput: true,
 
     // Appearance
