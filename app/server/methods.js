@@ -334,6 +334,23 @@ var requireSelfOrAdmin = async function(userId, targetUserId) {
 };
 
 Meteor.methods({
+    // Usernames starting with the given text, for the chat @-mention menu.
+    // Only usernames go to the client.
+    'autocompleteUsernames': async function(prefix) {
+        check(prefix, Match.Where(p => typeof p === 'string' && p.length <= 100));
+        if (!this.userId) {
+            throw new Meteor.Error('not-authorized', 'You must be logged in.');
+        }
+        var escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var users = await Meteor.users.find({
+            'username': { $regex: '^' + escaped, $options: 'i' }
+        }, {
+            fields: { 'username': 1 },
+            sort: { 'username': 1 },
+            limit: 8
+        }).fetchAsync();
+        return users.map(u => ({ username: u.username }));
+    },
     'deleteAdmin': async function(userId) {
         check(userId, String);
         await requireAdmin(this.userId);

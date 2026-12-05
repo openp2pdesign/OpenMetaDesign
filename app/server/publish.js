@@ -203,7 +203,8 @@ Meteor.publish('projectstats', function() {
     return ProjectStats.find();
 });
 
-// Autocomplete searches, as mizzao:autocomplete builds them:
+// Autocomplete searches, as mizzao:autocomplete built them (the package is gone,
+// the chat @-mention uses the autocompleteUsernames method; these stay, unused):
 // selector { <field>: { $regex, $options } } and options { limit, sort }.
 // Only a search on the given field is accepted, the limit is capped and only
 // the given fields are published: the client must not choose the selector or
@@ -226,30 +227,26 @@ var autocompleteCursor = function(collection, selector, options, field, fields) 
 
 // Publish projects for autocomplete forms
 Meteor.publish("autocompleteProjects", function(selector, options) {
-  Autocomplete.publishCursor(autocompleteCursor(Projects, selector, options,
-    'title', { 'title': 1 }), this);
-  this.ready();
+  return autocompleteCursor(Projects, selector, options,
+    'title', { 'title': 1 });
 });
 
 // Publish users for autocomplete forms
 Meteor.publish("autocompleteUsers", function(selector, options) {
-  Autocomplete.publishCursor(autocompleteCursor(Meteor.users, selector, options,
-    'username', { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 }), this);
-  this.ready();
+  return autocompleteCursor(Meteor.users, selector, options,
+    'username', { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 });
 });
 
 // Publish activities for autocomplete forms
 Meteor.publish("autocompleteActivities", function(selector, options) {
-  Autocomplete.publishCursor(autocompleteCursor(Activities, selector, options,
-    'activityData.title', { 'projectId': 1, 'activityData.title': 1 }), this);
-  this.ready();
+  return autocompleteCursor(Activities, selector, options,
+    'activityData.title', { 'projectId': 1, 'activityData.title': 1 });
 });
 
 // Publish activity elements for autocomplete forms
 Meteor.publish("autocompleteActivityElements", function(selector, options) {
-  Autocomplete.publishCursor(autocompleteCursor(ActivityElements, selector, options,
-    'activityElementData.title', { 'projectId': 1, 'activityElementData.title': 1 }), this);
-  this.ready();
+  return autocompleteCursor(ActivityElements, selector, options,
+    'activityElementData.title', { 'projectId': 1, 'activityElementData.title': 1 });
 });
 
 // Publish invited users to projects

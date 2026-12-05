@@ -32,7 +32,6 @@ aldeed:schema-index@4.0.0
 tsega:bootstrap3-datetimepicker
 natestrauser:select2
 dburles:collection-helpers
-mizzao:autocomplete
 check@1.4.1
 jparker:gravatar
 cesarve:simple-chat
