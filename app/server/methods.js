@@ -762,6 +762,7 @@ Meteor.methods({
         });
     },
     'addFlow': async function(projectId, flowData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -794,6 +795,7 @@ Meteor.methods({
         });
     },
     'updateFlow': async function(projectId, flowId, flowData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -832,6 +834,7 @@ Meteor.methods({
         });
     },
     'deleteFlow': async function(flowId, projectId) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
