@@ -1,0 +1,58 @@
+# OpenMetaDesign: instructions for Claude Code
+
+OpenMetaDesign is a platform for collaboratively designing collaborative design processes. Author and owner: Massimo Menichinelli (openp2pdesign). Licence: AGPL-3.0 (see `LICENSE`). It is the app behind his doctoral research, so its name, repo and DOI stay as they are.
+
+## Stack
+
+Read from the repo in December 2026. Check against `app/.meteor/release` and `app/package.json` if in doubt.
+
+- Meteor 3.6.2, with **Blaze** templates (not React). Bootstrap 5.3.9 from npm. Routing with `vlasky:galvanized-iron-router`. Accounts with `useraccounts:bootstrap` and `alanning:roles` 4.
+- Chat: `cesarve:simple-chat`, a **git submodule** in `app/packages/simple-chat` (fork `openp2pdesign/simple-chat`). It is a separate repo: do not edit it without asking.
+- The project visualization is a D3 v5 timeline (`app/client/templates/projects/viz_visualization/`). Maps use Leaflet and `node-geocoder`.
+- Production: `docker-compose.yml` at the repo root (nginx proxy manager, the Meteor bundle, MongoDB, LimeSurvey with MariaDB, Portainer). `app/Dockerfile` installs with `meteor npm ci`, so `package-lock.json` must always match `package.json`.
+
+## Running it
+
+```
+cd app
+meteor npm install
+meteor run          # http://localhost:3000
+```
+
+- Always use `meteor npm`, never a separate `npm`. Stop `meteor run` before installing packages.
+- The first user who registers becomes admin. Geocoding needs a Google API key, set on the Admin page.
+- If `app/packages/simple-chat` is empty: `git submodule update --init`.
+
+## Rules
+
+- **Blaze stays.** Do not rewrite the UI, replace templates or change what users see unless asked. An earlier React port lost the chat, layout and icons and was rejected.
+- **Meteor 3 means async on the server.** Use `findOneAsync`, `insertAsync`, `updateAsync`, `removeAsync`, `countAsync`, `fetchAsync`, `Meteor.callAsync`, `Roles.*Async`. No synchronous collection calls on the server.
+- **Security.** All writes go through Meteor methods that check the user and their role (client-side writes are denied). Never trust client input. Never commit `.env` or any secret. Do not run `npm audit fix --force`.
+- **Dependencies.** Ask before adding or upgrading one, and say why. Keep `package-lock.json` in sync.
+- **Git.** Work on a branch, make small commits, and never push or merge without asking. Do not create tags or GitHub releases without asking: every release is archived on Zenodo and gets a DOI.
+- **Say what you verified.** Report separately what you ran (and how) and what you only read in the code.
+
+## Testing
+
+The repo has no automated tests. Regression scripts live **outside** the repo, in `../test-scripts` (Playwright and raw DDP; see its `README.md`). Run the app first, with the dev user described there.
+
+- `checklist.js`: the regression checklist of the UI.
+- `methods-trace.js <out.json>`: calls every project method on a fresh project and dumps the resulting documents. Run it before and after any change to `server/methods.js` and diff the two dumps.
+- `chat-trace.js`, `security.js`, `security2.js`: the chat, and methods and publications as anonymous, normal and admin users.
+
+## Platform plan (in progress)
+
+OpenMetaDesign is being split into a shared platform and products, so that other apps can reuse accounts, roles, projects list, discussions, versions, layout and chat, and differ only in branding and in what a project is and how it is edited.
+
+- **OpenMetaDesign** stays the name of this app. **OpenMetaPlatform** will be a new repo for the shared code, extracted from this one. Other apps (such as OpenActivitySystems) become further products. The website, openmetadesign.org, documents the platform and all the apps.
+- Each product is a small package with a fixed contract: project schema, methods, project page and tabs, brand (logo, theme tokens, title), texts and i18n.
+- The map of which file is platform, product or needs splitting is in `docs/platform/BOUNDARY-MAP.md`. Read it before moving or splitting code.
+- First step, not done yet: add one platform function for "a project changed" (version diff, add the user to `users`, edit stats, resample) and make the ~15 domain methods in `server/methods.js` use it, with no behaviour change. Check with `methods-trace.js`.
+- Then: move the product files into a local package (`app/packages/product`), class by class, and check the app is unchanged.
+
+## Known leftovers
+
+- `client/head.html` title is `÷÷÷Open Meta Design`; it will come from the product's brand config.
+- `Meteor.publish('projects')` sends all projects to every subscriber. Do not change that during the split: it needs a decision first.
+- The edit-statistics chart uses `britecharts` (it pins D3 v5); it is being replaced by ECharts. D3 stays for each product's main visualization.
+- `client/lib/bootstrap/bootstrap.css` (and the select2 and tempus-dominus copies) are vendored copies of npm files; being replaced by a `postinstall` copy.
