@@ -152,13 +152,14 @@ AccountsTemplates.configure({
 // Enable user editing
 // (userId is the user making the change, doc the user being changed)
 Meteor.users.allow({
-    // Users can update only their own profile and e-mail, unless they are
-    // admin; nobody can change other fields (services, ...) from the client
+    // Users can update only their own profile, unless they are admin; nobody
+    // can change other fields from the client (services, ...; e-mails go
+    // through the updateUserEmail method, which checks them)
     // Async: on the server, alanning:roles 4 reads roles asynchronously
     // (allow-deny waits for the result).
     update: async function(userId, doc, fieldNames, modifier) {
         var editableFields = fieldNames.every(function(field) {
-            return field === 'profile' || field === 'emails';
+            return field === 'profile';
         });
         return !!userId && editableFields &&
             (userId === doc._id || await Roles.userIsInRoleAsync(userId, ['admin']));

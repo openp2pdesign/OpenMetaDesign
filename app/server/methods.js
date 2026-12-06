@@ -2,6 +2,7 @@
 /*  Server Methods */
 /*****************************************************************************/
 
+import { Accounts } from 'meteor/accounts-base';
 import { Projects } from '../lib/collections/projects.js';
 import { Activities } from '../lib/collections/activities.js';
 import { ActivityElements } from '../lib/collections/activity_elements.js';
@@ -414,6 +415,14 @@ Meteor.methods({
         check(userId, String);
         check(newEmail, String);
         await requireSelfOrAdmin(this.userId, userId);
+        if (!validateEmail(newEmail)) {
+            throw new Meteor.Error('invalid-email', 'This is not a valid e-mail address.');
+        }
+        // Accounts looks e-mails up ignoring case, as at login
+        const owner = await Accounts.findUserByEmail(newEmail);
+        if (owner && owner._id !== userId) {
+            throw new Meteor.Error('email-exists', 'This e-mail is already used by another account.');
+        }
         await Meteor.users.updateAsync({
             '_id': userId
         }, {
