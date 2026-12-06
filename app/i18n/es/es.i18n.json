@@ -53,5 +53,8 @@
   "platform_help_discussions": "Cada parte de un proyecto se puede discutir: ábrela y elige Discutir. La pestaña Discusiones las muestra todas.",
   "platform_help_versions": "Cada cambio se guarda como una nueva versión del proyecto: la pestaña Versiones muestra qué cambió, cuándo y quién lo hizo.",
   "settings_tos": "Condiciones de servicio:",
-  "settings_privacy": "Política de privacidad:"
+  "settings_privacy": "Política de privacidad:",
+  "tab_discussions": "Ver todas las discusiones de este proyecto",
+  "tab_json": "Ver el JSON de este proyecto",
+  "tab_versions": "Ver todas las versiones de este proyecto"
 }

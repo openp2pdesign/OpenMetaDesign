@@ -1,23 +1,23 @@
 /*****************************************************************************/
 /* FlowHelp: Event Handlers */
 /*****************************************************************************/
-Template.FlowHelp.events({
+Template.OmdFlowHelp.events({
 });
 
 /*****************************************************************************/
 /* FlowHelp: Helpers */
 /*****************************************************************************/
-Template.FlowHelp.helpers({
+Template.OmdFlowHelp.helpers({
 });
 
 /*****************************************************************************/
 /* FlowHelp: Lifecycle Hooks */
 /*****************************************************************************/
-Template.FlowHelp.onCreated(function () {
+Template.OmdFlowHelp.onCreated(function () {
 });
 
-Template.FlowHelp.onRendered(function () {
+Template.OmdFlowHelp.onRendered(function () {
 });
 
-Template.FlowHelp.onDestroyed(function () {
+Template.OmdFlowHelp.onDestroyed(function () {
 });

@@ -1,4 +1,4 @@
-<template name="Flow">
+<template name="OmdFlow">
     <div class="flow">
         <div class="modal fade" id="flow-modal">
             <div class="modal-dialog">
@@ -74,14 +74,14 @@
                             {{#if isEditMode}}
                             <div class="tab-pane fade show active" id="flow-view-tab">
                                 <div class="row">
-                                    {{> FlowView}}
+                                    {{> OmdFlowView}}
                                 </div>
                                 <div class="row">
                                     <div class="col-lg-12" id="showFlowDivSVG"></div>
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="flow-edit-tab">
-                                {{> FlowEdit}}
+                                {{> OmdFlowEdit}}
                             </div>
                             <div class="tab-pane fade" id="flow-discuss-tab">
                                 <div class="row">
@@ -120,11 +120,11 @@
                             </div>
                             {{else}}
                             <div class="tab-pane fade show active" id="flow-add-tab">
-                                {{> FlowEdit}}
+                                {{> OmdFlowEdit}}
                             </div>
                             {{/if}}
                             <div class="tab-pane fade" id="flow-help-tab">
-                                {{> FlowHelp}}
+                                {{> OmdFlowHelp}}
                             </div>
                         </div>
                     </div>

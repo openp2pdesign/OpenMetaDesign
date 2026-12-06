@@ -1,3 +1,4 @@
+import { currentProjectId } from '../../../lib/current_project.js';
 // Import Highlight.js
 import 'highlight.js/styles/github.css';
 import hljs from 'highlight.js';
@@ -15,7 +16,7 @@ Template.VizJson.events({
 Template.VizJson.helpers({
     jsoncode: function() {
         var data = Projects.findOne({
-            '_id': thisProject._id
+            '_id': currentProjectId()
         });
         return JSON.stringify(data, null, '\t');
     },
@@ -27,7 +28,6 @@ Template.VizJson.helpers({
 Template.VizJson.onCreated(function () {
     // Access this specific project
     self.subscription = Meteor.subscribe('projects');
-    thisProject = this.data;
 });
 
 Template.VizJson.onRendered(function () {

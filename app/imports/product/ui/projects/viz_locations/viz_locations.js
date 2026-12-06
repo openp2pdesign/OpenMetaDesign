@@ -7,11 +7,11 @@ import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
-import { Settings } from '/imports/platform/api.js';
+import { Settings, currentProjectId } from '/imports/platform/api.js';
 /*****************************************************************************/
 /* VizLocations: Event Handlers */
 /*****************************************************************************/
-Template.VizLocations.events({
+Template.OmdVizLocations.events({
     'click .activity-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
@@ -21,9 +21,9 @@ Template.VizLocations.events({
         dataActivityId = $(item).attr("data-activity-id");
         if (dataActivityMode == "edit") {
             // Edit button
-            Modal.show('Activity', function() {
+            Modal.show('OmdActivity', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "process": dataProcessId,
                     "activity": dataActivityId,
                     "mode": "edit"
@@ -31,9 +31,9 @@ Template.VizLocations.events({
             });
         } else if (dataActivityMode == "add") {
             // Add button
-            Modal.show('Activity', function() {
+            Modal.show('OmdActivity', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "process": dataProcessId,
                     "activity": dataActivityId,
                     "mode": "add"
@@ -47,9 +47,9 @@ Template.VizLocations.events({
         var thisActivityData = Activities.findOne({
             '_id': thisActivityId
         });
-        Modal.show('Activity', function(event) {
+        Modal.show('OmdActivity', function(event) {
             return {
-                "project": thisProject._id,
+                "project": currentProjectId(),
                 "process": thisActivityData.processId,
                 "activity": thisActivityData.activityData.id,
                 "mode": "edit"
@@ -61,16 +61,16 @@ Template.VizLocations.events({
 /*****************************************************************************/
 /* VizLocations: Helpers */
 /*****************************************************************************/
-Template.VizLocations.helpers({
+Template.OmdVizLocations.helpers({
     data: function() {
         return Projects.findOne({
-            '_id': thisProject._id
+            '_id': currentProjectId()
         });
     },
     activitiesWithoutLocation: function() {
         var activitiesWithoutLocation = [];
         var activitiesToMap = Activities.find({
-            'projectId': thisProject._id
+            'projectId': currentProjectId()
         }).fetch();
         for (activity in activitiesToMap) {
             // If the activity hasn't a location
@@ -85,13 +85,13 @@ Template.VizLocations.helpers({
 /*****************************************************************************/
 /* VizLocations: Lifecycle Hooks */
 /*****************************************************************************/
-Template.VizLocations.onCreated(function() {
+Template.OmdVizLocations.onCreated(function() {
     // Access this specific project
     self.subscription = Meteor.subscribe('projects');
     thisProject = this.data;
 });
 
-Template.VizLocations.onRendered(function() {
+Template.OmdVizLocations.onRendered(function() {
     // Tooltips for the activites in the map tab
     $('.activities-without-location').tooltip({
         trigger: 'hover',
@@ -134,7 +134,7 @@ Template.VizLocations.onRendered(function() {
         // REACTIVE VIZ
         // Reactive var for the autorun
         var activitiesToMap = Activities.find({
-            'projectId': thisProject._id
+            'projectId': currentProjectId()
         }).fetch();
         // Cycle through the activities to get the location data
         // Add the markers
@@ -185,9 +185,9 @@ Template.VizLocations.onRendered(function() {
                 markersArray[i].on('click', function() {
                     var thisActivityId = this.activityData.id;
                     var thisProcessId = this.processId;
-                    Modal.show('Activity', function() {
+                    Modal.show('OmdActivity', function() {
                         return {
-                            "project": thisProject._id,
+                            "project": currentProjectId(),
                             "process": thisProcessId,
                             "activity": thisActivityId,
                             "mode": "edit"
@@ -199,4 +199,4 @@ Template.VizLocations.onRendered(function() {
     });
 });
 
-Template.VizLocations.onDestroyed(function() {});
+Template.OmdVizLocations.onDestroyed(function() {});

@@ -74,5 +74,9 @@
   "time-start": "",
   "tools": "",
   "omd_settings_google_key": "Clave de la API de geocodificación de Google:",
-  "omd_get_api_key": "Obtener la clave de la API"
+  "omd_get_api_key": "Obtener la clave de la API",
+  "omd_tab_activities": "Ver todas las actividades de este proyecto",
+  "omd_tab_locations": "Ver la ubicación de las actividades",
+  "omd_tab_flows": "Ver todos los flujos de este proyecto",
+  "omd_tab_contradictions": "Ver todas las contradicciones de este proyecto"
 }

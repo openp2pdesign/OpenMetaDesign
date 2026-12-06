@@ -17,6 +17,11 @@ if (String(productInfo.platform) !== platformVersion) {
     throw new Error('The product ' + productInfo.name + ' is written for platform ' + productInfo.platform + ', this is platform ' + platformVersion + '.');
 }
 
+// Its templates' prefix (checked on the client, client/product.js)
+if (typeof productInfo.prefix !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(productInfo.prefix)) {
+    throw new Error('The product ' + productInfo.name + ' needs a "prefix" in product.json, a capitalised word (e.g. Tpl): its templates\' names start with it.');
+}
+
 const definition = productDefinition(both, 'both');
 
 // The product's brand, for server/brand.js and client/brand.js

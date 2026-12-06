@@ -3,13 +3,13 @@ import { Flows } from '/imports/product/both.js';
 /*****************************************************************************/
 /* FlowButtons: Event Handlers */
 /*****************************************************************************/
-Template.FlowButtons.events({
+Template.OmdFlowButtons.events({
     // Show the div that enable the edit of flows
     'click .edit-flow': function(event, template) {
         event.preventDefault();
         var thisFlow = Flows.findOne({ '_id': template.data._id });
         // Launch modal
-        Modal.show('Flow', function() {
+        Modal.show('OmdFlow', function() {
             return {
                 "projectId": thisFlow.projectId,
                 "flowId": template.data._id,
@@ -22,13 +22,13 @@ Template.FlowButtons.events({
 /*****************************************************************************/
 /* FlowButtons: Helpers */
 /*****************************************************************************/
-Template.FlowButtons.helpers({});
+Template.OmdFlowButtons.helpers({});
 
 /*****************************************************************************/
 /* FlowButtons: Lifecycle Hooks */
 /*****************************************************************************/
-Template.FlowButtons.onCreated(function() {});
+Template.OmdFlowButtons.onCreated(function() {});
 
-Template.FlowButtons.onRendered(function() {});
+Template.OmdFlowButtons.onRendered(function() {});
 
-Template.FlowButtons.onDestroyed(function() {});
+Template.OmdFlowButtons.onDestroyed(function() {});

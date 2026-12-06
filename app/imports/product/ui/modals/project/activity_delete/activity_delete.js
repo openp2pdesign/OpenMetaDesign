@@ -6,7 +6,7 @@ PNotify.prototype.options.styling = "fontawesome";
 /*****************************************************************************/
 /* ActivityDelete: Event Handlers */
 /*****************************************************************************/
-Template.ActivityDelete.events({
+Template.OmdActivityDelete.events({
     'click #delete-activity-button': function(event) {
         event.preventDefault();
         Meteor.call('deleteActivity', this.project._id, this.process.id, this.activity.id, function(error, result) {
@@ -33,7 +33,7 @@ Template.ActivityDelete.events({
                 });
             } else {
                 // Close the modal, since there is no activity any longer
-                Modal.hide('Activity');
+                Modal.hide('OmdActivity');
                 // Add notification
                 var successNotice = new PNotify({
                     type: 'success',
@@ -67,7 +67,7 @@ Template.ActivityDelete.events({
 /*****************************************************************************/
 /* ActivityDelete: Helpers */
 /*****************************************************************************/
-Template.ActivityDelete.helpers({
+Template.OmdActivityDelete.helpers({
     data: function() {
         // Return helper values for the template
         return {
@@ -81,8 +81,8 @@ Template.ActivityDelete.helpers({
 /*****************************************************************************/
 /* ActivityDelete: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityDelete.onCreated(function() {});
+Template.OmdActivityDelete.onCreated(function() {});
 
-Template.ActivityDelete.onRendered(function() {});
+Template.OmdActivityDelete.onRendered(function() {});
 
-Template.ActivityDelete.onDestroyed(function() {});
+Template.OmdActivityDelete.onDestroyed(function() {});

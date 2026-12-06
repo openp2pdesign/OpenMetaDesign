@@ -15,13 +15,13 @@ let thisFlow;
 /*****************************************************************************/
 /* FlowView: Event Handlers */
 /*****************************************************************************/
-Template.FlowView.events({
+Template.OmdFlowView.events({
 });
 
 /*****************************************************************************/
 /* FlowView: Helpers */
 /*****************************************************************************/
-Template.FlowView.helpers({
+Template.OmdFlowView.helpers({
     data: function() {
         // Get the flow data
         var thisData = Flows.findOne({
@@ -45,7 +45,7 @@ Template.FlowView.helpers({
 /*****************************************************************************/
 /* FlowView: Lifecycle Hooks */
 /*****************************************************************************/
-Template.FlowView.onCreated(function () {
+Template.OmdFlowView.onCreated(function () {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('flows');
@@ -54,7 +54,7 @@ Template.FlowView.onCreated(function () {
     thisFlowID = this.data.flowId;
 });
 
-Template.FlowView.onRendered(function () {
+Template.OmdFlowView.onRendered(function () {
 
     // Visualize the Flow with D3
 
@@ -197,5 +197,5 @@ Template.FlowView.onRendered(function () {
 
 });
 
-Template.FlowView.onDestroyed(function () {
+Template.OmdFlowView.onDestroyed(function () {
 });

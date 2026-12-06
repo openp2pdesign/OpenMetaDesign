@@ -4,5 +4,6 @@
   "description": "Collaborative design of collaborative design processes: activities, flows and contradictions.",
   "version": "0.1.0",
   "platform": "0.2",
+  "prefix": "Omd",
   "license": "AGPL-3.0"
 }

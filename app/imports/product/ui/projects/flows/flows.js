@@ -14,12 +14,12 @@ import { Flows } from '/imports/product/both.js';
 /*****************************************************************************/
 /* Flows: Event Handlers */
 /*****************************************************************************/
-Template.Flows.events({
+Template.OmdFlows.events({
     // Show the div that enable the creation of flows
     'click #create-flow-button': function(event, template) {
         event.preventDefault();
         // Launch the modal
-        Modal.show('Flow', function() {
+        Modal.show('OmdFlow', function() {
             return {
                 "projectId": thisProjectID,
                 "flowId": 'new flow',
@@ -32,7 +32,7 @@ Template.Flows.events({
 /*****************************************************************************/
 /* Flows: Helpers */
 /*****************************************************************************/
-Template.Flows.helpers({
+Template.OmdFlows.helpers({
     tabularSelector: function() {
         return {'projectId': this._id};
     }
@@ -41,7 +41,7 @@ Template.Flows.helpers({
 /*****************************************************************************/
 /* Flows: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Flows.onCreated(function() {
+Template.OmdFlows.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('flows');
@@ -49,9 +49,9 @@ Template.Flows.onCreated(function() {
     thisProjectID = this.data._id;
 });
 
-Template.Flows.onRendered(function() {
+Template.OmdFlows.onRendered(function() {
     // Make the table responsive
     $("table.reactive-table").wrap("<div class='table table-responsive'></div>");
 });
 
-Template.Flows.onDestroyed(function() {});
+Template.OmdFlows.onDestroyed(function() {});

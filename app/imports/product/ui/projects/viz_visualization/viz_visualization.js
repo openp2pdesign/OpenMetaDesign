@@ -15,7 +15,7 @@ import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
-import { Settings } from '/imports/platform/api.js';
+import { Settings, currentProjectId } from '/imports/platform/api.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -23,7 +23,7 @@ let htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, acti
 /*****************************************************************************/
 /* VizVisualization: Event Handlers */
 /*****************************************************************************/
-Template.VizVisualization.events({
+Template.OmdVizVisualization.events({
     'click .activity-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
@@ -33,9 +33,9 @@ Template.VizVisualization.events({
         dataActivityId = $(item).attr("data-activity-id");
         if (dataActivityMode == "edit") {
             // Edit button
-            Modal.show('Activity', function() {
+            Modal.show('OmdActivity', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "process": dataProcessId,
                     "activity": dataActivityId,
                     "mode": "edit"
@@ -43,9 +43,9 @@ Template.VizVisualization.events({
             });
         } else if (dataActivityMode == "add") {
             // Add button
-            Modal.show('Activity', function() {
+            Modal.show('OmdActivity', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "process": dataProcessId,
                     "activity": dataActivityId,
                     "mode": "add"
@@ -55,7 +55,7 @@ Template.VizVisualization.events({
     },
     'click .discuss-button': function(event) {
         event.preventDefault();
-        Modal.show('ActivityDiscuss');
+        Modal.show('OmdActivityDiscuss');
     },
     'click .flows-button': function(event) {
         event.preventDefault();
@@ -72,9 +72,9 @@ Template.VizVisualization.events({
         dataActivityId = $(item).attr("data-activity-id");
         // If there's an activity id, delete it
         if (dataActivityId) {
-            Modal.show('ActivityDelete', function(event) {
+            Modal.show('OmdActivityDelete', function(event) {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "activity": dataActivityId
                 }
             });
@@ -87,7 +87,7 @@ Template.VizVisualization.events({
             'projectId': template.data._id
         });
         // Launch modal
-        Modal.show('Flow', function() {
+        Modal.show('OmdFlow', function() {
             return {
                 "projectId": template.data._id,
                 "flowId": thisFlow._id,
@@ -102,7 +102,7 @@ Template.VizVisualization.events({
             'projectId': template.data._id
         });
         // Launch modal
-        Modal.show('Contradiction', function() {
+        Modal.show('OmdContradiction', function() {
             return {
                 "projectId": template.data._id,
                 "contradictionId": thisContradiction._id,
@@ -114,7 +114,7 @@ Template.VizVisualization.events({
     'click #create-activity-button': function(event, template) {
         event.preventDefault();
         // Launch the modal
-        Modal.show('Activity', function() {
+        Modal.show('OmdActivity', function() {
             return {
                 "project": thisProjectID,
                 "process": "none",
@@ -127,7 +127,7 @@ Template.VizVisualization.events({
     'click #create-flow-button': function(event, template) {
         event.preventDefault();
         // Launch the modal
-        Modal.show('Flow', function() {
+        Modal.show('OmdFlow', function() {
             return {
                 "projectId": thisProjectID,
                 "flowId": 'new flow',
@@ -139,7 +139,7 @@ Template.VizVisualization.events({
     'click #create-contradiction-button': function(event, template) {
         event.preventDefault();
         // Launch the modal
-        Modal.show('Contradiction', function() {
+        Modal.show('OmdContradiction', function() {
             return {
                 "projectId": thisProjectID,
                 "contradictionId": 'new contradiction',
@@ -152,7 +152,7 @@ Template.VizVisualization.events({
 /*****************************************************************************/
 /* VizVisualization: Helpers */
 /*****************************************************************************/
-Template.VizVisualization.helpers({
+Template.OmdVizVisualization.helpers({
     data: function() {
         return Projects.findOne({
             '_id': thisProjectID
@@ -172,7 +172,7 @@ Template.VizVisualization.helpers({
 /*****************************************************************************/
 /* VizVisualization: Lifecycle Hooks */
 /*****************************************************************************/
-Template.VizVisualization.onCreated(function() {
+Template.OmdVizVisualization.onCreated(function() {
     // Access this specific project
     self.subscription = Meteor.subscribe('projects');
     Meteor.subscribe('flows');
@@ -186,7 +186,7 @@ Template.VizVisualization.onCreated(function() {
     Meteor.subscribe('activityelements');
 });
 
-Template.VizVisualization.onRendered(function() {
+Template.OmdVizVisualization.onRendered(function() {
     // Enable select2
     $('.select2-dropdown').select2({
         dropdownAutoWidth: true,
@@ -308,7 +308,7 @@ Template.VizVisualization.onRendered(function() {
         // REACTIVE VIZ
         // Reactive var for the autorun
         var thisUpdatedProject = Projects.findOne({
-            '_id': thisProject._id
+            '_id': currentProjectId()
         });
         // Reset Layout
         d3.selectAll("#sectionsSVG").remove();
@@ -1248,4 +1248,4 @@ Template.VizVisualization.onRendered(function() {
 
 });
 
-Template.VizVisualization.onDestroyed(function() {});
+Template.OmdVizVisualization.onDestroyed(function() {});

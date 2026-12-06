@@ -1,13 +1,13 @@
 /*****************************************************************************/
 /* ActivityWhere: Event Handlers */
 /*****************************************************************************/
-Template.ActivityWhere.events({
+Template.OmdActivityWhere.events({
 });
 
 /*****************************************************************************/
 /* ActivityWhere: Helpers */
 /*****************************************************************************/
-Template.ActivityWhere.helpers({
+Template.OmdActivityWhere.helpers({
     data: function() {
         // Return helper values for the template
         return {
@@ -21,11 +21,11 @@ Template.ActivityWhere.helpers({
 /*****************************************************************************/
 /* ActivityWhere: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityWhere.onCreated(function () {
+Template.OmdActivityWhere.onCreated(function () {
 });
 
-Template.ActivityWhere.onRendered(function () {
+Template.OmdActivityWhere.onRendered(function () {
 });
 
-Template.ActivityWhere.onDestroyed(function () {
+Template.OmdActivityWhere.onDestroyed(function () {
 });

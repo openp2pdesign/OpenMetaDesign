@@ -1,13 +1,13 @@
 /*****************************************************************************/
 /* ActivityView: Event Handlers */
 /*****************************************************************************/
-Template.ActivityView.events({
+Template.OmdActivityView.events({
 });
 
 /*****************************************************************************/
 /* ActivityView: Helpers */
 /*****************************************************************************/
-Template.ActivityView.helpers({
+Template.OmdActivityView.helpers({
     data: function() {
         // Return helper values for the template
         var dataValue = {};
@@ -53,11 +53,11 @@ Template.ActivityView.helpers({
 /*****************************************************************************/
 /* ActivityView: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityView.onCreated(function () {
+Template.OmdActivityView.onCreated(function () {
 });
 
-Template.ActivityView.onRendered(function () {
+Template.OmdActivityView.onRendered(function () {
 });
 
-Template.ActivityView.onDestroyed(function () {
+Template.OmdActivityView.onDestroyed(function () {
 });

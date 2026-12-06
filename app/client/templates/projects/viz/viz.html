@@ -70,7 +70,7 @@
                     <ul class="nav nav-tabs">
                         {{#each tab in projectTabs}}
                         <li class="nav-item">
-                            <a class="nav-link{{#if tab.active}} active{{/if}}" href="#{{tab.id}}" data-bs-toggle="tab" title="{{tab.title}}">
+                            <a class="nav-link{{#if tab.active}} active{{/if}}" href="#{{tab.id}}" data-bs-toggle="tab" title="{{_ tab.title}}">
                                 <span class="fa-stack fa-1x">
                                     <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                     <i class="{{tab.icon}} fa-stack-1x" aria-hidden="true"></i>

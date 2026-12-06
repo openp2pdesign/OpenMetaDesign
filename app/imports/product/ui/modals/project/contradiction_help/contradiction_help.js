@@ -1,23 +1,23 @@
 /*****************************************************************************/
 /* ContradictionHelp: Event Handlers */
 /*****************************************************************************/
-Template.ContradictionHelp.events({
+Template.OmdContradictionHelp.events({
 });
 
 /*****************************************************************************/
 /* ContradictionHelp: Helpers */
 /*****************************************************************************/
-Template.ContradictionHelp.helpers({
+Template.OmdContradictionHelp.helpers({
 });
 
 /*****************************************************************************/
 /* ContradictionHelp: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ContradictionHelp.onCreated(function () {
+Template.OmdContradictionHelp.onCreated(function () {
 });
 
-Template.ContradictionHelp.onRendered(function () {
+Template.OmdContradictionHelp.onRendered(function () {
 });
 
-Template.ContradictionHelp.onDestroyed(function () {
+Template.OmdContradictionHelp.onDestroyed(function () {
 });

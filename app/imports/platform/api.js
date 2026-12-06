@@ -2,6 +2,8 @@
 // code (imports/product/) imports. It re-exports the pieces products can rely
 // on; anything else in the app may change without notice.
 import { Meteor } from 'meteor/meteor';
+// Translations: i18n.__(key), and {{_ "key"}} in templates
+export { i18n } from 'meteor/universe:i18n';
 
 // The version of this API (major.minor). A product says which one it was
 // written for in its product.json ("platform"); lib/product.js checks it.
@@ -35,3 +37,6 @@ export const inlineDateTimePicker = client.inlineDateTimePicker;
 export const pickedDate = client.pickedDate;
 export const Tables = client.Tables;
 export const Modal = client.Modal;
+// The project of the current project page, reactive (undefined elsewhere)
+export const currentProject = client.currentProject;
+export const currentProjectId = client.currentProjectId;

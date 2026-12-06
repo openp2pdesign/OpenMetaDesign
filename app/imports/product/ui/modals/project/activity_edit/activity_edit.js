@@ -16,7 +16,7 @@ import { Settings } from '/imports/platform/api.js';
 /*****************************************************************************/
 /* ActivityEdit: Event Handlers */
 /*****************************************************************************/
-Template.ActivityEdit.events({
+Template.OmdActivityEdit.events({
     'click #save-activity-button': function(event) {
         event.preventDefault();
         // Load data from the form
@@ -122,7 +122,7 @@ Template.ActivityEdit.events({
                     });
                 } else {
                     // Close the modal, since there is no activity any longer
-                    Modal.hide('Flow');
+                    Modal.hide('OmdFlow');
                     // Notification
                     var successNotice = new PNotify({
                         type: 'success',
@@ -174,7 +174,7 @@ Template.ActivityEdit.events({
                         });
                     } else {
                         // Close the modal, since there is no activity any longer
-                        Modal.hide('Flow');
+                        Modal.hide('OmdFlow');
                         // Notification
                         var successNotice = new PNotify({
                             type: 'success',
@@ -223,7 +223,7 @@ Template.ActivityEdit.events({
                         });
                     } else {
                         // Close the modal, since there is no activity any longer
-                        Modal.hide('Flow');
+                        Modal.hide('OmdFlow');
                         // Notification
                         var successNotice = new PNotify({
                             type: 'success',
@@ -256,7 +256,7 @@ Template.ActivityEdit.events({
 /*****************************************************************************/
 /* ActivityEdit: Helpers */
 /*****************************************************************************/
-Template.ActivityEdit.helpers({
+Template.OmdActivityEdit.helpers({
     data: function() {
         // Return helper values for the template
         return {
@@ -324,7 +324,7 @@ Template.ActivityEdit.helpers({
 /*****************************************************************************/
 /* ActivityEdit: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityEdit.onCreated(function() {
+Template.OmdActivityEdit.onCreated(function() {
     // Access projects
     self.subscription = Meteor.subscribe('projects');
     // Load contents (already loaded in activity.js)
@@ -333,7 +333,7 @@ Template.ActivityEdit.onCreated(function() {
     thisActivity = this.data.activity;
 });
 
-Template.ActivityEdit.onRendered(function() {
+Template.OmdActivityEdit.onRendered(function() {
     // Date and time pickers for start and end
     this.startPicker = inlineDateTimePicker(this.find('#new-time-start'), thisActivity.time.start);
     this.endPicker = inlineDateTimePicker(this.find('#new-time-end'), thisActivity.time.end);
@@ -362,4 +362,4 @@ Template.ActivityEdit.onRendered(function() {
     });
 });
 
-Template.ActivityEdit.onDestroyed(function() {});
+Template.OmdActivityEdit.onDestroyed(function() {});

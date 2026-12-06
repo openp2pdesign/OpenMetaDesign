@@ -1,3 +1,4 @@
+import { currentProject } from '../../../lib/current_project.js';
 // Import Highlight.js
 import 'highlight.js/styles/github.css';
 import hljs from 'highlight.js';
@@ -20,6 +21,8 @@ Template.VizVersions.events({
 Template.VizVersions.helpers({
     versions: function() {
         var prettifiedData = [];
+        // The project as the page opened it (not reactive, as before)
+        var thisProject = Tracker.nonreactive(currentProject);
         for (version in thisProject.versions) {
             if (typeof thisProject.versions[version].diff !== 'undefined') {
                 var thisData = {

@@ -1,3 +1,4 @@
+import { currentProjectId } from '../../../../lib/current_project.js';
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
@@ -77,7 +78,7 @@ Template.EditHtml.events({
 Template.EditHtml.helpers({
     data: function() {
         // Return helper values for the template
-        thisProject = Projects.findOne({'_id': thisProject._id });
+        var thisProject = Projects.findOne({'_id': currentProjectId() });
         return {
             "project": thisProject,
             "id": this.field,
@@ -91,7 +92,7 @@ Template.EditHtml.helpers({
 /*****************************************************************************/
 Template.EditHtml.onCreated(function() {
     // Set the discuss to show to the element
-    Session.set('discussionToShow', thisProject._id + "-" + this.data.field);
+    Session.set('discussionToShow', currentProjectId() + "-" + this.data.field);
 });
 
 Template.EditHtml.onRendered(function() {});

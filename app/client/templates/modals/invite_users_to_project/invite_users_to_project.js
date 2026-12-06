@@ -78,7 +78,7 @@ Template.InviteUsersToProject.events({
 Template.InviteUsersToProject.helpers({
     data: function() {
         if ( Meteor.subscribe("invitedUsersToProjects").ready()) {
-            var thisDoc = InvitedUsersToProjects.findOne({ 'projectId' : thisProjectID });
+            var thisDoc = InvitedUsersToProjects.findOne({ 'projectId' : Template.instance().data._id });
             return thisDoc;
         }
     },
@@ -92,7 +92,6 @@ Template.InviteUsersToProject.helpers({
 /*****************************************************************************/
 Template.InviteUsersToProject.onCreated(function () {
     Meteor.subscribe("usersList");
-    thisProjectID = this.data._id;
 });
 
 Template.InviteUsersToProject.onRendered(function () {

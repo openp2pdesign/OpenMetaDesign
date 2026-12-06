@@ -34,7 +34,7 @@ Tables.Activities = {
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.ActivitiesButtons
+        tmpl: Template.OmdActivitiesButtons
     }],
     responsive: true,
     autoWidth: false
@@ -66,7 +66,7 @@ Tables.Flows = {
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.FlowButtons
+        tmpl: Template.OmdFlowButtons
     }],
     responsive: true,
     autoWidth: false
@@ -98,7 +98,7 @@ Tables.Contradictions = {
         }
     }, {
         title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.ContradictionButtons
+        tmpl: Template.OmdContradictionButtons
     }],
     responsive: true,
     autoWidth: false

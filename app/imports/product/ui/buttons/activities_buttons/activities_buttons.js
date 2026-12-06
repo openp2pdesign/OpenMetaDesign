@@ -3,7 +3,7 @@ import { Activities } from '/imports/product/both.js';
 /*****************************************************************************/
 /* ActivitiesButtons: Event Handlers */
 /*****************************************************************************/
-Template.ActivitiesButtons.events({
+Template.OmdActivitiesButtons.events({
     // Launch the modal for the activity
     'click .edit-activity': function(event, template) {
         event.preventDefault();
@@ -13,7 +13,7 @@ Template.ActivitiesButtons.events({
         var thisProjectID = thisActivity.projectId;
         var thisProcessID = thisActivity.processId;
         // Launch the modal
-        Modal.show('Activity', function() {
+        Modal.show('OmdActivity', function() {
             return {
                 "project": thisProjectID,
                 "process": thisProcessID,
@@ -27,17 +27,17 @@ Template.ActivitiesButtons.events({
 /*****************************************************************************/
 /* ActivitiesButtons: Helpers */
 /*****************************************************************************/
-Template.ActivitiesButtons.helpers({
+Template.OmdActivitiesButtons.helpers({
 });
 
 /*****************************************************************************/
 /* ActivitiesButtons: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivitiesButtons.onCreated(function () {
+Template.OmdActivitiesButtons.onCreated(function () {
 });
 
-Template.ActivitiesButtons.onRendered(function () {
+Template.OmdActivitiesButtons.onRendered(function () {
 });
 
-Template.ActivitiesButtons.onDestroyed(function () {
+Template.OmdActivitiesButtons.onDestroyed(function () {
 });

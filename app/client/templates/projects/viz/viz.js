@@ -8,6 +8,7 @@ import { Projects } from '../../../../lib/collections/projects.js';
 import { Settings } from '../../../../lib/collections/settings.js';
 // What the product draws on the project page
 import { projectPage } from '../../../product.js';
+import { currentProjectId, setCurrentProject } from '../../../lib/current_project.js';
 /*****************************************************************************/
 /* ProjectsViz: Event Handlers */
 /*****************************************************************************/
@@ -23,18 +24,18 @@ Template.ProjectsViz.events({
             // Edit button
             Modal.show('EditHtml', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "field": dataFieldID,
                     "mode": "edit"
                 }
             });
         } else if (dataFieldMode == "discuss") {
             // Set the session variable for the discussion
-            Session.set('discussionToShow', thisProject._id + "-" + dataFieldID);
+            Session.set('discussionToShow', currentProjectId() + "-" + dataFieldID);
             // Discuss button
             Modal.show('DiscussHtml', function() {
                 return {
-                    "project": thisProject._id,
+                    "project": currentProjectId(),
                     "field": dataFieldID,
                     "mode": "discuss"
                 }
@@ -47,22 +48,23 @@ Template.ProjectsViz.events({
 Template.ProjectsViz.events(projectPage.events);
 
 // The platform's own tabs; the product's come from projectPage.tabs. All of
-// them are shown in the order of their `order`, the first one open.
+// them are shown in the order of their `order`, the first one open. title:
+// an i18n key (the tab's tooltip).
 const platformTabs = [{
     id: 'view-discussions',
-    title: 'View all the discussions in this project',
+    title: 'tab_discussions',
     icon: 'fa fa-comments',
     template: 'Discussions',
     order: 30
 }, {
     id: 'view-jsoncode',
-    title: 'View the JSON of this project',
+    title: 'tab_json',
     icon: 'fa fa-database',
     template: 'VizJson',
     order: 60
 }, {
     id: 'view-versions',
-    title: 'View all the Versions of this project',
+    title: 'tab_versions',
     icon: 'fa fa-history',
     template: 'VizVersions',
     order: 70
@@ -81,7 +83,7 @@ const projectTabs = platformTabs.concat(projectPage.tabs).sort(function(a, b) {
 Template.ProjectsViz.helpers({
     data: function() {
         return Projects.findOne({
-            '_id': thisProject._id
+            '_id': currentProjectId()
         });
     },
     users: function() {
@@ -102,7 +104,12 @@ Template.ProjectsViz.onCreated(function() {
     Meteor.subscribe('settings');
     // Access this specific project
     self.subscription = Meteor.subscribe('projects');
-    thisProject = this.data;
+    // The page's project, for currentProject() (also when the route changes
+    // the data to another project)
+    this.autorun(function() {
+        const data = Template.currentData();
+        setCurrentProject(data && data._id);
+    });
     // The product's subscriptions for its parts of the page
     projectPage.subscriptions.forEach(function(name) {
         Meteor.subscribe(name);
@@ -166,4 +173,6 @@ Template.ProjectsViz.onRendered(function() {
     });
 });
 
-Template.ProjectsViz.onDestroyed(function() {});
+Template.ProjectsViz.onDestroyed(function() {
+    setCurrentProject(undefined);
+});

@@ -94,5 +94,9 @@
     "flow_show": "Show this flow",
     "flow_title_form": "Title of the flow",
     "omd_settings_google_key": "Google's Geocoding API Key:",
-    "omd_get_api_key": "Get the API key"
+    "omd_get_api_key": "Get the API key",
+    "omd_tab_activities": "View all the activities in this project",
+    "omd_tab_locations": "View locations of the activities",
+    "omd_tab_flows": "View all the Flows in this project",
+    "omd_tab_contradictions": "View all the Contradictions in this project"
 }

@@ -1,23 +1,23 @@
 /*****************************************************************************/
 /* ActivityDiscuss: Event Handlers */
 /*****************************************************************************/
-Template.ActivityDiscuss.events({
+Template.OmdActivityDiscuss.events({
 });
 
 /*****************************************************************************/
 /* ActivityDiscuss: Helpers */
 /*****************************************************************************/
-Template.ActivityDiscuss.helpers({
+Template.OmdActivityDiscuss.helpers({
 });
 
 /*****************************************************************************/
 /* ActivityDiscuss: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityDiscuss.onCreated(function () {
+Template.OmdActivityDiscuss.onCreated(function () {
 });
 
-Template.ActivityDiscuss.onRendered(function () {
+Template.OmdActivityDiscuss.onRendered(function () {
 });
 
-Template.ActivityDiscuss.onDestroyed(function () {
+Template.OmdActivityDiscuss.onDestroyed(function () {
 });

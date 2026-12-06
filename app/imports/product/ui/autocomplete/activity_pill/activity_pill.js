@@ -1,23 +1,23 @@
 /*****************************************************************************/
 /* ActivityPill: Event Handlers */
 /*****************************************************************************/
-Template.ActivityPill.events({
+Template.OmdActivityPill.events({
 });
 
 /*****************************************************************************/
 /* ActivityPill: Helpers */
 /*****************************************************************************/
-Template.ActivityPill.helpers({
+Template.OmdActivityPill.helpers({
 });
 
 /*****************************************************************************/
 /* ActivityPill: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityPill.onCreated(function () {
+Template.OmdActivityPill.onCreated(function () {
 });
 
-Template.ActivityPill.onRendered(function () {
+Template.OmdActivityPill.onRendered(function () {
 });
 
-Template.ActivityPill.onDestroyed(function () {
+Template.OmdActivityPill.onDestroyed(function () {
 });

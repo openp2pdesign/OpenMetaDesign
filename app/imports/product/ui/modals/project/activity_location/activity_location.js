@@ -16,7 +16,7 @@ let locationData;
 /*****************************************************************************/
 /* ActivityLocation: Event Handlers */
 /*****************************************************************************/
-Template.ActivityLocation.events({
+Template.OmdActivityLocation.events({
     'click #save-location-button': function(event) {
         event.preventDefault();
         // Load data from the form
@@ -89,7 +89,7 @@ Template.ActivityLocation.events({
 /*****************************************************************************/
 /* ActivityLocation: Helpers */
 /*****************************************************************************/
-Template.ActivityLocation.helpers({
+Template.OmdActivityLocation.helpers({
     data: function() {
         // Return helper values for the template
         return {
@@ -103,7 +103,7 @@ Template.ActivityLocation.helpers({
 /*****************************************************************************/
 /* ActivityLocation: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ActivityLocation.onCreated(function() {
+Template.OmdActivityLocation.onCreated(function() {
     // Access projects
     self.subscription = Meteor.subscribe('projects');
     // Load contents (already loaded in activity.js)
@@ -112,6 +112,6 @@ Template.ActivityLocation.onCreated(function() {
     thisActivity = this.data.activity;
 });
 
-Template.ActivityLocation.onRendered(function() {});
+Template.OmdActivityLocation.onRendered(function() {});
 
-Template.ActivityLocation.onDestroyed(function() {});
+Template.OmdActivityLocation.onDestroyed(function() {});

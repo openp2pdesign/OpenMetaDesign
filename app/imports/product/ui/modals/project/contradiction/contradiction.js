@@ -15,7 +15,7 @@ import { Contradictions } from '/imports/product/both.js';
 /*****************************************************************************/
 /* Contradiction: Event Handlers */
 /*****************************************************************************/
-Template.Contradiction.events({
+Template.OmdContradiction.events({
     // Delete the contradiction
     'click #delete-contradiction-button': function(event, template) {
         event.preventDefault();
@@ -43,7 +43,7 @@ Template.Contradiction.events({
                 });
             } else {
                 // Close the modal, since there is no activity any longer
-                Modal.hide('Contradiction');
+                Modal.hide('OmdContradiction');
                 // Add notification
                 var successNotice = new PNotify({
                     type: 'success',
@@ -72,7 +72,7 @@ Template.Contradiction.events({
 /*****************************************************************************/
 /* Contradiction: Helpers */
 /*****************************************************************************/
-Template.Contradiction.helpers({
+Template.OmdContradiction.helpers({
     activities: function() {
         // Return only the activities in the current project
         return Activities.find({
@@ -113,7 +113,7 @@ Template.Contradiction.helpers({
 /*****************************************************************************/
 /* Contradiction: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Contradiction.onCreated(function() {
+Template.OmdContradiction.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('contradictions');
@@ -125,7 +125,7 @@ Template.Contradiction.onCreated(function() {
     }
 });
 
-Template.Contradiction.onRendered(function() {
+Template.OmdContradiction.onRendered(function() {
     // Add tooltip to the tabs
     tabTooltips(this, {
         trigger: 'hover',
@@ -133,4 +133,4 @@ Template.Contradiction.onRendered(function() {
     });
 });
 
-Template.Contradiction.onDestroyed(function() {});
+Template.OmdContradiction.onDestroyed(function() {});

@@ -163,8 +163,6 @@ Template.ProjectActivityViz.helpers({});
 Template.ProjectActivityViz.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('projectstats');
-    // Get project ID
-    thisProjectID = this.data._id;
 });
 
 Template.ProjectActivityViz.onRendered(function() {

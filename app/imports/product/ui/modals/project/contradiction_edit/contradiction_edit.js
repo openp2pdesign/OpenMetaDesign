@@ -19,7 +19,7 @@ let contradictionData;
 /*****************************************************************************/
 /* ContradictionEdit: Event Handlers */
 /*****************************************************************************/
-Template.ContradictionEdit.events({
+Template.OmdContradictionEdit.events({
     // Show the contradiction lvel in realtime
     'change select': function(event, template) {
         // Get the data from the form
@@ -90,7 +90,7 @@ Template.ContradictionEdit.events({
                     });
                 } else {
                     // Close the modal, since there is no activity any longer
-                    Modal.hide('Contradiction');
+                    Modal.hide('OmdContradiction');
                     // Add notification
                     var successNotice = new PNotify({
                         type: 'success',
@@ -173,7 +173,7 @@ Template.ContradictionEdit.events({
 /*****************************************************************************/
 /* ContradictionEdit: Helpers */
 /*****************************************************************************/
-Template.ContradictionEdit.helpers({
+Template.OmdContradictionEdit.helpers({
     data: function() {
         // Return helper values for the template
         var thisContradiction = {}
@@ -235,7 +235,7 @@ Template.ContradictionEdit.helpers({
 /*****************************************************************************/
 /* ContradictionEdit: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ContradictionEdit.onCreated(function () {
+Template.OmdContradictionEdit.onCreated(function () {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('activityelements');
@@ -246,7 +246,7 @@ Template.ContradictionEdit.onCreated(function () {
     thisMode = this.data.mode;
 });
 
-Template.ContradictionEdit.onRendered(function () {
+Template.OmdContradictionEdit.onRendered(function () {
     // Hide contradiction type explanation div
     $('#contradiction-type-explanation').hide();
     // Icons for select2 options
@@ -269,5 +269,5 @@ Template.ContradictionEdit.onRendered(function () {
     //$("#new-contradiction-second-node").select2("data-option", '76KFiBacbPdyLAchr');
 });
 
-Template.ContradictionEdit.onDestroyed(function () {
+Template.OmdContradictionEdit.onDestroyed(function () {
 });

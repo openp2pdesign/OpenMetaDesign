@@ -1,4 +1,4 @@
-<template name="Activity">
+<template name="OmdActivity">
     <div class="activity">
         <div class="modal fade" id="activity-modal">
             <div class="modal-dialog">
@@ -83,27 +83,27 @@
                             <div class="tab-content">
                                 {{#if isEditMode}}
                                     <div class="tab-pane fade show active" id="activity-view-tab">
-                                        {{> ActivityView}}
+                                        {{> OmdActivityView}}
                                     </div>
                                     <div class="tab-pane fade" id="activity-edit-tab">
-                                        {{> ActivityEdit}}
+                                        {{> OmdActivityEdit}}
                                     </div>
                                     <div class="tab-pane fade" id="activity-where-tab">
-                                        {{> ActivityLocation}}
+                                        {{> OmdActivityLocation}}
                                     </div>
                                     <div class="tab-pane fade" id="activity-discuss-tab">
-                                        {{> ActivityDiscuss}}
+                                        {{> OmdActivityDiscuss}}
                                     </div>
                                     <div class="tab-pane fade" id="activity-delete-tab">
-                                        {{> ActivityDelete}}
+                                        {{> OmdActivityDelete}}
                                     </div>
                                 {{else}}
                                     <div class="tab-pane fade show active" id="activity-edit-tab">
-                                        {{> ActivityEdit}}
+                                        {{> OmdActivityEdit}}
                                     </div>
                                 {{/if}}
                                 <div class="tab-pane fade" id="activity-help-tab">
-                                    {{> ActivityHelp}}
+                                    {{> OmdActivityHelp}}
                                 </div>
                             </div>
                         </div>

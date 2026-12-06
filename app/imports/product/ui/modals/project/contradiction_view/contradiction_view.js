@@ -16,13 +16,13 @@ let thisContradiction;
 /*****************************************************************************/
 /* ContradictionView: Event Handlers */
 /*****************************************************************************/
-Template.ContradictionView.events({
+Template.OmdContradictionView.events({
 });
 
 /*****************************************************************************/
 /* ContradictionView: Helpers */
 /*****************************************************************************/
-Template.ContradictionView.helpers({
+Template.OmdContradictionView.helpers({
     data: function() {
         // Get the contradiction data
         var thisData = Contradictions.findOne({
@@ -46,7 +46,7 @@ Template.ContradictionView.helpers({
 /*****************************************************************************/
 /* ContradictionView: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ContradictionView.onCreated(function () {
+Template.OmdContradictionView.onCreated(function () {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('contradictions');
@@ -55,7 +55,7 @@ Template.ContradictionView.onCreated(function () {
     thisContradictionID = this.data.contradictionId;
 });
 
-Template.ContradictionView.onRendered(function () {
+Template.OmdContradictionView.onRendered(function () {
 
     // Visualize the Contradiction with D3
 
@@ -307,5 +307,5 @@ Template.ContradictionView.onRendered(function () {
 
 });
 
-Template.ContradictionView.onDestroyed(function () {
+Template.OmdContradictionView.onDestroyed(function () {
 });

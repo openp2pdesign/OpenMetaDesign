@@ -3,13 +3,13 @@ import { Contradictions } from '/imports/product/both.js';
 /*****************************************************************************/
 /* ContradictionButtons: Event Handlers */
 /*****************************************************************************/
-Template.ContradictionButtons.events({
+Template.OmdContradictionButtons.events({
     // Show the div that enable the edit of contradictions
     'click .edit-contradiction': function(event, template) {
         event.preventDefault();
         var thisContradiction = Contradictions.findOne({ '_id': template.data._id });
         // Launch modal
-        Modal.show('Contradiction', function() {
+        Modal.show('OmdContradiction', function() {
             return {
                 "projectId": thisContradiction.projectId,
                 "contradictionId": template.data._id,
@@ -22,13 +22,13 @@ Template.ContradictionButtons.events({
 /*****************************************************************************/
 /* ContradictionButtons: Helpers */
 /*****************************************************************************/
-Template.ContradictionButtons.helpers({});
+Template.OmdContradictionButtons.helpers({});
 
 /*****************************************************************************/
 /* ContradictionButtons: Lifecycle Hooks */
 /*****************************************************************************/
-Template.ContradictionButtons.onCreated(function() {});
+Template.OmdContradictionButtons.onCreated(function() {});
 
-Template.ContradictionButtons.onRendered(function() {});
+Template.OmdContradictionButtons.onRendered(function() {});
 
-Template.ContradictionButtons.onDestroyed(function() {});
+Template.OmdContradictionButtons.onDestroyed(function() {});

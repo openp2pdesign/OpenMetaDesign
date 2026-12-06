@@ -14,12 +14,12 @@ import { Contradictions } from '/imports/product/both.js';
 /*****************************************************************************/
 /* Contradictions: Event Handlers */
 /*****************************************************************************/
-Template.Contradictions.events({
+Template.OmdContradictions.events({
     // Show the div that enable the creation of contradictions
     'click #create-contradiction-button': function(event, template) {
         event.preventDefault();
         // Launch the modal
-        Modal.show('Contradiction', function() {
+        Modal.show('OmdContradiction', function() {
             return {
                 "projectId": thisProjectID,
                 "contradictionId": 'new contradiction',
@@ -32,7 +32,7 @@ Template.Contradictions.events({
 /*****************************************************************************/
 /* Contradictions: Helpers */
 /*****************************************************************************/
-Template.Contradictions.helpers({
+Template.OmdContradictions.helpers({
     tabularSelector: function() {
         return {'projectId': this._id};
     }
@@ -41,7 +41,7 @@ Template.Contradictions.helpers({
 /*****************************************************************************/
 /* Contradictions: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Contradictions.onCreated(function() {
+Template.OmdContradictions.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('contradictions');
@@ -49,9 +49,9 @@ Template.Contradictions.onCreated(function() {
     thisProjectID = this.data._id;
 });
 
-Template.Contradictions.onRendered(function() {
+Template.OmdContradictions.onRendered(function() {
     // Make the table responsive
     $("table.reactive-table").wrap("<div class='table table-responsive'></div>");
 });
 
-Template.Contradictions.onDestroyed(function() {});
+Template.OmdContradictions.onDestroyed(function() {});

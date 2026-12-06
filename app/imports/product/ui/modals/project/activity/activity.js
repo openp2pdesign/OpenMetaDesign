@@ -19,7 +19,7 @@ let thisProcessID, thisActivityID;
 /*****************************************************************************/
 /* Activity: Event Handlers */
 /*****************************************************************************/
-Template.Activity.events({
+Template.OmdActivity.events({
     'click #discuss-tab-li': function(event, template) {
         event.preventDefault();
         // Set the discussion session
@@ -30,7 +30,7 @@ Template.Activity.events({
 /*****************************************************************************/
 /* Activity: Helpers */
 /*****************************************************************************/
-Template.Activity.helpers({
+Template.OmdActivity.helpers({
     data: function() {
         // Return helper values for the template
         return {
@@ -56,13 +56,15 @@ Template.Activity.helpers({
 /*****************************************************************************/
 /* Activity: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Activity.onCreated(function() {
+Template.OmdActivity.onCreated(function() {
     // Access projects
     self.subscription = Meteor.subscribe('projects');
     // Load variables
     thisProjectID = this.data.project;
     if (this.data.process === "none") {
-        thisProcessID = _.find(thisProject.processes, function(item) {
+        thisProcessID = _.find(Projects.findOne({
+            '_id': thisProjectID
+        }).processes, function(item) {
             return item.title == "Customer activities";
         });
         thisProcessID = thisProcessID.id;
@@ -111,7 +113,7 @@ Template.Activity.onCreated(function() {
 
 });
 
-Template.Activity.onRendered(function() {
+Template.OmdActivity.onRendered(function() {
     // Enable tooltips in the tabs
     tabTooltips(this, {
         trigger: 'hover',
@@ -122,4 +124,4 @@ Template.Activity.onRendered(function() {
     });
 });
 
-Template.Activity.onDestroyed(function() {});
+Template.OmdActivity.onDestroyed(function() {});

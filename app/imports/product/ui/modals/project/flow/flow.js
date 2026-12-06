@@ -15,7 +15,7 @@ import { Flows } from '/imports/product/both.js';
 /*****************************************************************************/
 /* Flow: Event Handlers */
 /*****************************************************************************/
-Template.Flow.events({
+Template.OmdFlow.events({
     // Delete the flow
     'click #delete-flow-button': function(event, template) {
         event.preventDefault();
@@ -43,7 +43,7 @@ Template.Flow.events({
                 });
             } else {
                 // Close the modal, since there is no activity any longer
-                Modal.hide('Flow');
+                Modal.hide('OmdFlow');
                 // Add notification
                 var successNotice = new PNotify({
                     type: 'success',
@@ -72,7 +72,7 @@ Template.Flow.events({
 /*****************************************************************************/
 /* Flow: Helpers */
 /*****************************************************************************/
-Template.Flow.helpers({
+Template.OmdFlow.helpers({
     activities: function() {
         // Return only the activities in the current project
         return Activities.find({
@@ -113,7 +113,7 @@ Template.Flow.helpers({
 /*****************************************************************************/
 /* Flow: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Flow.onCreated(function() {
+Template.OmdFlow.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('flows');
@@ -125,7 +125,7 @@ Template.Flow.onCreated(function() {
     }
 });
 
-Template.Flow.onRendered(function() {
+Template.OmdFlow.onRendered(function() {
     // Add tooltip to the tabs
     tabTooltips(this, {
         trigger: 'hover',
@@ -133,4 +133,4 @@ Template.Flow.onRendered(function() {
     });
 });
 
-Template.Flow.onDestroyed(function() {});
+Template.OmdFlow.onDestroyed(function() {});

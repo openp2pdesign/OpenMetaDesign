@@ -1,12 +1,12 @@
 /*****************************************************************************/
 /* Activities: Event Handlers */
 /*****************************************************************************/
-Template.Activities.events({
+Template.OmdActivities.events({
     'click #create-activity-button': function(event, template) {
         event.preventDefault();
         var thisProjectID = this._id;
         // Launch the modal
-        Modal.show('Activity', function() {
+        Modal.show('OmdActivity', function() {
             return {
                 "project": thisProjectID,
                 "process": "none",
@@ -20,7 +20,7 @@ Template.Activities.events({
 /*****************************************************************************/
 /* Activities: Helpers */
 /*****************************************************************************/
-Template.Activities.helpers({
+Template.OmdActivities.helpers({
     tabularSelector: function() {
         return {'projectId': this._id};
     },
@@ -32,10 +32,10 @@ Template.Activities.helpers({
 /*****************************************************************************/
 /* Activities: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Activities.onCreated(function () {
+Template.OmdActivities.onCreated(function () {
 });
 
-Template.Activities.onRendered(function () {
+Template.OmdActivities.onRendered(function () {
     // Enable select2
     $('.select2-dropdown').select2({
         dropdownAutoWidth: true,
@@ -43,5 +43,5 @@ Template.Activities.onRendered(function () {
     });
 });
 
-Template.Activities.onDestroyed(function () {
+Template.OmdActivities.onDestroyed(function () {
 });

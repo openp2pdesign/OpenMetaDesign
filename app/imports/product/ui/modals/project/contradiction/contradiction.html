@@ -1,4 +1,4 @@
-<template name="Contradiction">
+<template name="OmdContradiction">
     <div class="contradiction">
         <div class="modal fade" id="contradiction-modal">
             <div class="modal-dialog">
@@ -74,14 +74,14 @@
                             {{#if isEditMode}}
                             <div class="tab-pane fade show active" id="contradiction-view-tab">
                                 <div class="row">
-                                    {{> ContradictionView}}
+                                    {{> OmdContradictionView}}
                                 </div>
                                 <div class="row">
                                     <div class="col-lg-12" id="showContradictionDivSVG"></div>
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="contradiction-edit-tab">
-                                {{> ContradictionEdit}}
+                                {{> OmdContradictionEdit}}
                             </div>
                             <div class="tab-pane fade" id="contradiction-discuss-tab">
                                 <div class="row">
@@ -120,11 +120,11 @@
                             </div>
                             {{else}}
                             <div class="tab-pane fade show active" id="contradiction-add-tab">
-                                {{> ContradictionEdit}}
+                                {{> OmdContradictionEdit}}
                             </div>
                             {{/if}}
                             <div class="tab-pane fade" id="contradiction-help-tab">
-                                {{> ContradictionHelp}}
+                                {{> OmdContradictionHelp}}
                             </div>
                         </div>
                     </div>

@@ -59,5 +59,8 @@
   "platform_help_discussions": "Every part of a project can be discussed: open it and choose Discuss. The Discussions tab lists them all.",
   "platform_help_versions": "Every change is saved as a new version of the project: the Versions tab shows what changed, when and by whom.",
   "settings_tos": "Terms of Service:",
-  "settings_privacy": "Privacy Policy:"
+  "settings_privacy": "Privacy Policy:",
+  "tab_discussions": "View all the discussions in this project",
+  "tab_json": "View the JSON of this project",
+  "tab_versions": "View all the Versions of this project"
 }

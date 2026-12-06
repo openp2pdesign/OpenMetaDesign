@@ -18,7 +18,7 @@ let flowData;
 /*****************************************************************************/
 /* FlowEdit: Event Handlers */
 /*****************************************************************************/
-Template.FlowEdit.events({
+Template.OmdFlowEdit.events({
     // Edit the flow
     'click #edit-save-flow-button': function(event, template) {
         event.preventDefault();
@@ -68,7 +68,7 @@ Template.FlowEdit.events({
                     });
                 } else {
                     // Close the modal, since there is no activity any longer
-                    Modal.hide('Flow');
+                    Modal.hide('OmdFlow');
                     // Add notification
                     var successNotice = new PNotify({
                         type: 'success',
@@ -149,7 +149,7 @@ Template.FlowEdit.events({
 /*****************************************************************************/
 /* FlowEdit: Helpers */
 /*****************************************************************************/
-Template.FlowEdit.helpers({
+Template.OmdFlowEdit.helpers({
     data: function() {
         // Return helper values for the template
         var thisFlow = {}
@@ -192,7 +192,7 @@ Template.FlowEdit.helpers({
 /*****************************************************************************/
 /* FlowEdit: Lifecycle Hooks */
 /*****************************************************************************/
-Template.FlowEdit.onCreated(function () {
+Template.OmdFlowEdit.onCreated(function () {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
     Meteor.subscribe('flows');
@@ -202,7 +202,7 @@ Template.FlowEdit.onCreated(function () {
     thisMode = this.data.mode;
 });
 
-Template.FlowEdit.onRendered(function () {
+Template.OmdFlowEdit.onRendered(function () {
     // Icons for select2 options
     function optionFormatIcon(icon) {
         var originalOption = icon.element;
@@ -221,5 +221,5 @@ Template.FlowEdit.onRendered(function () {
     });
 });
 
-Template.FlowEdit.onDestroyed(function () {
+Template.OmdFlowEdit.onDestroyed(function () {
 });
