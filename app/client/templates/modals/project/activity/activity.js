@@ -1,3 +1,4 @@
+import { tabTooltips } from '../../../../lib/tab_tooltips.js';
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
@@ -112,7 +113,7 @@ Template.Activity.onCreated(function() {
 
 Template.Activity.onRendered(function() {
     // Enable tooltips in the tabs
-    $('[data-toggle="tab"]').tooltip({
+    tabTooltips(this, {
         trigger: 'hover',
         placement: 'top',
         animate: true,

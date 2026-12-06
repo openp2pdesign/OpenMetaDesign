@@ -7,6 +7,8 @@ PNotify.prototype.options.styling = "fontawesome";
 import { $ } from 'meteor/jquery';
 // Random id
 import {  Random } from 'meteor/random';
+// Date and time pickers
+import { inlineDateTimePicker, pickedDate } from '../../../../lib/datetimepicker.js';
 // Load Projects and Settings
 import { Projects } from '../../../../../lib/collections/projects.js';
 import { Settings } from '../../../../../lib/collections/settings.js';
@@ -42,8 +44,8 @@ Template.ActivityEdit.events({
         var newCommunity = $('#new-community').val();
         var newCommunityId = $('#new-community').data('id');
         var newParticipation = $('#new-participation').val();
-        var newTimeStart = $("#new-time-start").data("DateTimePicker").date().toDate();
-        var newTimeEnd = $("#new-time-end").data("DateTimePicker").date().toDate();
+        var newTimeStart = pickedDate(Template.instance().startPicker);
+        var newTimeEnd = pickedDate(Template.instance().endPicker);
         // Format data from the form as an object
         activityData = {
             "processId": thisProcessId,
@@ -332,20 +334,9 @@ Template.ActivityEdit.onCreated(function() {
 });
 
 Template.ActivityEdit.onRendered(function() {
-    // Datetimepicker for start
-    this.$('#new-time-start').datetimepicker({
-        inline: true,
-        sideBySide: false,
-        format: 'LLL',
-        defaultDate: thisActivity.time.start
-    });
-    // Datetimepicker for end
-    this.$('#new-time-end').datetimepicker({
-        inline: true,
-        sideBySide: false,
-        format: 'LLL',
-        defaultDate: thisActivity.time.end
-    });
+    // Date and time pickers for start and end
+    this.startPicker = inlineDateTimePicker(this.find('#new-time-start'), thisActivity.time.start);
+    this.endPicker = inlineDateTimePicker(this.find('#new-time-end'), thisActivity.time.end);
     // Enable all select2 selects
     $(".select2").select2();
     // Select2 for participation level

@@ -229,7 +229,7 @@ Tables.Discussions = {
         data: "numberOfComments",
         title: '<i class="fa fa-comments" aria-hidden="true"></i>',
         render: function(val, type, doc) {
-            return '<span class="badge">'+val+'</span>';
+            return '<span class="badge rounded-pill bg-secondary">'+val+'</span>';
         }
     }, {
         data: "createdBy",

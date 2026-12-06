@@ -4,7 +4,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <button type="button" class="close" data-dismiss="modal">
+                        <button type="button" class="close" data-bs-dismiss="modal">
                             <i class="fa fa-times" aria-hidden="true"></i>
                         </button>
                         <h2 class="modal-title">
@@ -19,32 +19,32 @@
                         <!-- Tabs -->
                         <ul class="nav nav-tabs">
                             {{#if isEditMode}}
-                            <li class="active">
-                                <a href="#flow-view-tab" data-toggle="tab" title="View this flow">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#flow-view-tab" data-bs-toggle="tab" title="View this flow">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-random fa-stack-1x" aria-hidden="true"></i>
                                     </span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="#flow-edit-tab" data-toggle="tab" title="Edit this flow">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#flow-edit-tab" data-bs-toggle="tab" title="Edit this flow">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-pencil-square-o fa-stack-1x" aria-hidden="true"></i>
                                     </span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="#flow-discuss-tab" data-toggle="tab" title="Discuss this flow">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#flow-discuss-tab" data-bs-toggle="tab" title="Discuss this flow">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-comments fa-stack-1x" aria-hidden="true"></i>
                                     </span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="#flow-delete-tab" data-toggle="tab" title="Delete this flow">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#flow-delete-tab" data-bs-toggle="tab" title="Delete this flow">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-trash fa-stack-1x" aria-hidden="true"></i>
@@ -52,8 +52,8 @@
                                 </a>
                             </li>
                             {{else}}
-                            <li class="active">
-                                <a href="#flow-add-tab" data-toggle="tab" title="Edit this flow">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#flow-add-tab" data-bs-toggle="tab" title="Edit this flow">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-pencil-square-o fa-stack-1x" aria-hidden="true"></i>
@@ -61,8 +61,8 @@
                                 </a>
                             </li>
                             {{/if}}
-                            <li>
-                                <a href="#flow-help-tab" data-toggle="tab" title="Help">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#flow-help-tab" data-bs-toggle="tab" title="Help">
                                     <span class="fa-stack fa-1x">
                                         <i class="fa fa-circle fa-stack-2x icon-background"></i>
                                         <i class="fa fa-question fa-stack-1x" aria-hidden="true"></i>
@@ -72,41 +72,41 @@
                         </ul>
                         <div class="tab-content">
                             {{#if isEditMode}}
-                            <div class="tab-pane fade in active" id="flow-view-tab">
+                            <div class="tab-pane fade show active" id="flow-view-tab">
                                 <div class="row">
                                     {{> FlowView}}
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-12" id="showFlowDivSVG"></div>
+                                    <div class="col-lg-12" id="showFlowDivSVG"></div>
                                 </div>
                             </div>
-                            <div class="tab-pane fade in" id="flow-edit-tab">
+                            <div class="tab-pane fade" id="flow-edit-tab">
                                 {{> FlowEdit}}
                             </div>
-                            <div class="tab-pane fade in" id="flow-discuss-tab">
+                            <div class="tab-pane fade" id="flow-discuss-tab">
                                 <div class="row">
-                                    <div class="col-md-12">
+                                    <div class="col-lg-12">
                                         <h3>{{_ "flow_discuss"}}</h3>
                                     </div>
-                                    <div class="col-md-12">
+                                    <div class="col-lg-12">
                                         <div id="flowDiscussDiv">
                                             {{>Discuss}}
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="tab-pane fade in" id="flow-delete-tab">
+                            <div class="tab-pane fade" id="flow-delete-tab">
                                 <div class="row">
-                                    <div class="col-md-12">
+                                    <div class="col-lg-12">
                                         <h3>{{_ "flow_delete"}}</h3>
                                     </div>
-                                    <div class="col-md-12">
+                                    <div class="col-lg-12">
                                         <p>
                                             {{_ "flow_delete_question"}}
                                             <em>{{data._id}}</em>?
                                         </p>
                                     </div>
-                                    <div class="col-md-12">
+                                    <div class="col-lg-12">
                                         <button class="btn btn-warning" id="cancel-delete-flow-button">
                                             <i class="fa fa-close"></i>
                                             {{_ "flow_cancel_save_button"}}
@@ -119,11 +119,11 @@
                                 </div>
                             </div>
                             {{else}}
-                            <div class="tab-pane fade in active" id="flow-add-tab">
+                            <div class="tab-pane fade show active" id="flow-add-tab">
                                 {{> FlowEdit}}
                             </div>
                             {{/if}}
-                            <div class="tab-pane fade in" id="flow-help-tab">
+                            <div class="tab-pane fade" id="flow-help-tab">
                                 {{> FlowHelp}}
                             </div>
                         </div>

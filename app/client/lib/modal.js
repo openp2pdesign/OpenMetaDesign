@@ -1,4 +1,4 @@
-// Modal: shows a Blaze template as a Bootstrap 3 modal, removed when hidden.
+// Modal: shows a Blaze template as a Bootstrap modal, removed when hidden.
 //   Modal.show(templateName, data, options)  options go to Bootstrap's $.fn.modal
 //   Modal.hide(templateInstance?)            hides that modal, or the open one
 //   Modal.allowMultiple = false              only one modal at a time
@@ -6,8 +6,9 @@
 // This is the code of the Atmosphere package peppelg:bootstrap-3-modal 1.0.4
 // (https://github.com/PeppeL-G/bootstrap-3-modal), kept in the app because
 // that package requires Meteor's jquery package 1.x, which conflicts with
-// Meteor 3's packages. Only change: Modal is set on the global object
-// explicitly. Bootstrap's modal plugin comes from npm bootstrap (see
+// Meteor 3's packages. Changes: Modal is set on the global object
+// explicitly, and it calls .modal('show') (Bootstrap 5). Bootstrap's
+// modal plugin comes from npm bootstrap (see
 // bootstrap.js).
 //
 // Licence of the original code:
@@ -54,7 +55,10 @@ global.Modal = {
                 $soloModal = null;
             });
             $soloModal = $modal;
+            // Bootstrap 5's $.fn.modal(options) only creates the modal
+            // (Bootstrap 3 also showed it)
             $modal.modal(options ? options : {});
+            $modal.modal('show');
         }
     },
 

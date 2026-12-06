@@ -122,7 +122,7 @@ Template.VizLocations.onRendered(function() {
     };
     // Fix the Locations map size when the tab is shown
     // Add the markers
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function(event) {
+    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function(event) {
         var target = $(event.target).attr("href") // activated tab
         if (target === '#view-locations') {
             locationsMap.invalidateSize();

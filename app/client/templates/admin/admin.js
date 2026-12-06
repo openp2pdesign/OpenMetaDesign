@@ -85,4 +85,4 @@ Template.Admin.onRendered(function() {});
 Template.Admin.onDestroyed(function() {});
 
 // DataTables' Bootstrap CSS (DataTables itself: client/lib/data_table)
-import 'datatables.net-bs/css/dataTables.bootstrap.css';
+import 'datatables.net-bs5/css/dataTables.bootstrap5.css';

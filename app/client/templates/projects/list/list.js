@@ -104,7 +104,7 @@ Template.ProjectsList.onRendered(function() {});
 Template.ProjectsList.onDestroyed(function() {});
 
 // DataTables' Bootstrap CSS (DataTables itself: client/lib/data_table)
-import 'datatables.net-bs/css/dataTables.bootstrap.css';
+import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).

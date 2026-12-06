@@ -1,5 +1,5 @@
 // {{> dataTable table=Tables.X selector=... class="..."}}: a DataTables
-// table (datatables.net-bs) of the
+// table (datatables.net-bs5) of the
 // documents of a collection already on the client. It replaces
 // aldeed:tabular, whose server-side paging this app doesn't need (tables
 // of a project's items, of users, of projects); the markup and the
@@ -16,9 +16,9 @@ import { Template } from 'meteor/templating';
 import { Blaze } from 'meteor/blaze';
 import { Tracker } from 'meteor/tracker';
 import { $ } from 'meteor/jquery';
-import dataTablesBootstrap from 'datatables.net-bs';
+import dataTablesBootstrap from 'datatables.net-bs5';
 
-// DataTables with its Bootstrap 3 integration, on the app's jQuery. Its CSS
+// DataTables with its Bootstrap 5 integration, on the app's jQuery. Its CSS
 // stays imported in the list and admin templates, where it always was, so
 // the CSS order is unchanged.
 dataTablesBootstrap(window, $);

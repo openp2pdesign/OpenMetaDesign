@@ -1,3 +1,4 @@
+import { tabTooltips } from '../../../lib/tab_tooltips.js';
 // Import Moment
 import { moment } from 'meteor/momentjs:moment';
 // Diff
@@ -128,7 +129,7 @@ Template.ProjectsViz.onCreated(function() {
 
 Template.ProjectsViz.onRendered(function() {
     // Add tooltip to the tabs
-    $('[data-toggle="tab"]').tooltip({
+    tabTooltips(this, {
         trigger: 'hover',
         placement: 'top'
     });

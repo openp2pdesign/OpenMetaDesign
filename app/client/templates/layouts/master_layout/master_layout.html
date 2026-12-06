@@ -1,39 +1,33 @@
 <template name="MasterLayout">
-    <nav class="navbar navbar-fixed-top" role="navigation">
+    <nav class="navbar navbar-expand-md fixed-top" role="navigation">
         <div class="container">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navigationbar">
-                    <span class="sr-only">{{_ "toggle_navigation"}}</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                {{#linkTo route="home"}}
-                    <span class="navbar-brand visible-xs"><img class="img-responsive" src="/logo/OMD_logo_small.svg"></span>
-                    <span class="navbar-brand visible-sm"><img class="img-responsive" src="/logo/OMD_logo_small.svg"></span>
-                    <span class="navbar-brand visible-md"><img class="img-responsive" src="/logo/OMD_logo_large.svg"></span>
-                    <span class="navbar-brand visible-lg"><img class="img-responsive" src="/logo/OMD_logo_large.svg"></span>
-                {{/linkTo}}
-            </div>
+            {{#linkTo route="home" class="navbar-brand"}}
+                <img class="img-fluid d-lg-none" src="/logo/OMD_logo_small.svg">
+                <img class="img-fluid d-none d-lg-inline" src="/logo/OMD_logo_large.svg">
+            {{/linkTo}}
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navigationbar" aria-controls="navigationbar" aria-expanded="false">
+                <span class="visually-hidden">{{_ "toggle_navigation"}}</span>
+                <span class="navbar-toggler-icon"></span>
+            </button>
             <div class="collapse navbar-collapse" id="navigationbar">
-                <ul class="nav navbar-nav navbar-right">
+                <ul class="navbar-nav ms-auto">
                     {{#if currentUser}}
-                        <li>
-                            {{#linkTo route="Login"}}
+                        <li class="nav-item">
+                            {{#linkTo route="Login" class="nav-link"}}
                                 {{#with currentUserData}}
-                                    <img src={{profile.avatar}} class="img-circle" /> {{_ "me"}}
+                                    <img src={{profile.avatar}} class="rounded-circle" /> {{_ "me"}}
                                 {{/with}}
                             {{/linkTo}}
                         </li>
-                        <li>
-                            {{#linkTo route="projectsList"}}
+                        <li class="nav-item">
+                            {{#linkTo route="projectsList" class="nav-link"}}
                                 <i class="fa fa-cubes"></i>
                                 {{_ "my_projects"}}
                             {{/linkTo}}
                         </li>
                         <!--
-                        <li class="create-project">
-                            {{#linkTo route="projectsViz"}}
+                        <li class="nav-item create-project">
+                            {{#linkTo route="projectsViz" class="nav-link"}}
                                 <i class="fa fa-plus"></i>
                                 <i class="fa fa-cube"></i>
                                 {{_ "new_project"}}
@@ -41,8 +35,8 @@
                         </li>
                         -->
                         {{#if isInRole 'admin'}}
-                            <li>
-                                {{#linkTo route="admin"}}
+                            <li class="nav-item">
+                                {{#linkTo route="admin" class="nav-link"}}
                                     <i class="fa fa-cogs"></i>
                                     {{_ "admin"}}
                                 {{/linkTo}}
@@ -50,25 +44,25 @@
                         {{/if}}
                         <!-- Translation -->
                         <!--
-                        <li>
+                        <li class="nav-item">
                             {{> I18nDropdown}}
                         </li>
                         -->
-                        <li>
-                            {{#linkTo route="AppHelp"}}
+                        <li class="nav-item">
+                            {{#linkTo route="AppHelp" class="nav-link"}}
                                 <i class="fa fa-question-circle"></i>
                                 {{_ "help"}}
                             {{/linkTo}}
                         </li>
-                        <li id="signout">
-                            <a href="#">
+                        <li class="nav-item" id="signout">
+                            <a class="nav-link" href="#">
                                 <i class="fa fa-sign-out"></i>
                                 {{_ "sign_out"}}
                             </a>
                         </li>
                     {{else}}
-                        <li>
-                            {{#linkTo route="Login"}}
+                        <li class="nav-item">
+                            {{#linkTo route="Login" class="nav-link"}}
                                 <i class="fa fa-sign-in"></i>
                                 {{_ "sign_in"}}
                             {{/linkTo}}

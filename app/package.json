@@ -6,16 +6,17 @@
     },
     "dependencies": {
         "@babel/runtime": "^7.29.17",
+        "@eonasdan/tempus-dominus": "^6.10.4",
+        "@popperjs/core": "^2.11.8",
         "bcrypt": "^6.0.0",
-        "bootstrap": "^3.4.1",
+        "bootstrap": "^5.3.9",
         "britecharts": "^2.8.9",
         "buffer": "^5.1.0",
         "d3": "^5.4.0",
         "d3-fetch": "^1.1.0",
         "d3-selection": "^1.3.0",
-        "datatables.net-bs": "^1.13.11",
+        "datatables.net-bs5": "^1.13.11",
         "deep-diff": "^0.3.8",
-        "eonasdan-bootstrap-datetimepicker": "4.17.49",
         "highlight.js": "^10.7.3",
         "jquery": "^3.8.0",
         "leaflet": "^1.3.1",
@@ -30,7 +31,6 @@
         "bcrypt@6.0.0": true
     },
     "overrides": {
-        "moment-timezone": "^0.5.35",
         "d3-color": "^3.1.0"
     }
 }

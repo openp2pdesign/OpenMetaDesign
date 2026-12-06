@@ -321,12 +321,12 @@ Template.VizVisualization.onRendered(function() {
 
         // Edit this field button
         var editThisButton = addButton(10, 10, 10, thisGroup, '\uf044');
-        editThisButton.attr("data-toggle", "modal")
+        editThisButton.attr("data-bs-toggle", "modal")
             .attr("title", "Edit this")
             .attr("data-mode", "edit")
             .attr("data-id", projectField)
             .classed("button-tooltip", true)
-            .attr("data-toggle", "tooltip");
+            .attr("data-bs-toggle", "tooltip");
     }
 
     Tracker.autorun(function() {
@@ -513,7 +513,7 @@ Template.VizVisualization.onRendered(function() {
                 .attr("class", function(d) {
                     return "participation-tooltip activity-hover activityNumber" + d.number.toString();
                 })
-                .attr("data-toggle", "tooltip")
+                .attr("data-bs-toggle", "tooltip")
                 // Add hover effect
                 .on("mouseover", function() {
                     d3.select(this)
@@ -767,7 +767,7 @@ Template.VizVisualization.onRendered(function() {
                     var fullButtonWidth = buttonWidth + radius * 2;
                     return "translate(" + (20 + (activityIconContainerWidth - fullButtonWidth)) + "," + (activityIconContainerHeight - radius * 1.5) + ")";
                 })
-                .attr("data-toggle", "modal")
+                .attr("data-bs-toggle", "modal")
                 .classed("activity-button", true)
                 .attr("title", "Edit this activity")
                 .attr("data-activity-mode", "edit")
@@ -778,7 +778,7 @@ Template.VizVisualization.onRendered(function() {
                     return d.processId;
                 })
                 .classed("button-tooltip", true)
-                .attr("data-toggle", "tooltip")
+                .attr("data-bs-toggle", "tooltip")
                 .classed("svg-button", true)
                 .on("mouseover", function() {
                     d3.select(this)
@@ -926,7 +926,7 @@ Template.VizVisualization.onRendered(function() {
                         return d[element].title;
                     })
                     .classed("activity-tooltip", true)
-                    .attr("data-toggle", "tooltip");
+                    .attr("data-bs-toggle", "tooltip");
             });
 
             // A 'manual' callback for the end of the forEach
@@ -1037,7 +1037,7 @@ Template.VizVisualization.onRendered(function() {
                     // Add tooltip
                     flowVizMidPoint.classed("flow-tooltip", true)
                         .attr("title", thisUpdatedProject.flows[flow].title)
-                        .attr("data-toggle", "tooltip");
+                        .attr("data-bs-toggle", "tooltip");
                     // Add the icon
                     thisFlow.append('text')
                         .attr("fill", "#fff")
@@ -1190,7 +1190,7 @@ Template.VizVisualization.onRendered(function() {
                         // Add tooltip
                         contradictionVizMidPoint.classed("contradiction-tooltip", true)
                             .attr("title", thisUpdatedProject.contradictions[contradiction].title)
-                            .attr("data-toggle", "tooltip");
+                            .attr("data-bs-toggle", "tooltip");
                         // Add the icon
                         thisContradiction.append('text')
                             .attr("fill", "#fff")

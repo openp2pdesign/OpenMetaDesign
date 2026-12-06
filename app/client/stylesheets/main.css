@@ -20,20 +20,19 @@
     min-height: 70px;
 }
 
-.navbar-toggle,
-.icon-bar
+.navbar-toggler
 {
     border: 1px solid #000;
 }
 
-.navbar-header button:hover
+.navbar-toggler:hover
 {
     -webkit-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
        -moz-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
             box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
 }
 
-.navbar-header button
+.navbar-toggler
 {
     -webkit-transition: all .5s ease-in-out;
        -moz-transition: all .5s ease-in-out;
@@ -41,7 +40,7 @@
          -o-transition: all .5s ease-in-out;
 }
 
-.navbar-fixed-top
+.navbar.fixed-top
 {
     -webkit-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
        -moz-box-shadow: 0 0 15px 0 rgba(0, 0, 0, .3);
@@ -58,11 +57,94 @@
 }
 
 /* Vertical alignment of the avatar image in the navbar */
-.navbar-nav li
+.navbar-nav
 {
-    display: inline-block;
-    float: none;
-    vertical-align: middle;
+    align-items: center;
+}
+@media (max-width: 767.98px)
+{
+    .navbar-nav
+    {
+        align-items: flex-start;
+    }
+}
+
+/* Body text at 14px, as with Bootstrap 3 (Bootstrap 5: 16px): the timeline's
+   SVG text inherits it and its axis labels are sized for it */
+:root
+{
+    --bs-body-font-size: 14px;
+}
+
+/* britecharts.min.css sizes the axis labels of every chart (the timeline's
+   too) in rem, for Bootstrap 3's 10px root: Bootstrap 5's root is 16px.
+   (britecharts' CSS is imported, so it comes after this file: hence svg.) */
+svg .tick text,
+svg .x-axis-label,
+svg .y-axis-label
+{
+    font-size: 10px;
+}
+
+/* The small logo's drawing is at the top of a square SVG: show the navbar's
+   height of it (Bootstrap 3 had a fixed-height brand) */
+.navbar-brand
+{
+    max-height: 52px;
+    overflow: hidden;
+}
+
+/* Bootstrap 3 classes the app keeps, with their Bootstrap 3 look */
+/* useraccounts:bootstrap's forms */
+.form-group
+{
+    margin-bottom: 15px;
+}
+.btn-block
+{
+    display: block;
+    width: 100%;
+}
+
+.btn-xs
+{
+    padding: 1px 5px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 3px;
+}
+
+.close
+{
+    float: right;
+    padding: 0;
+    font-size: 21px;
+    font-weight: bold;
+    line-height: 1;
+    color: #000;
+    text-shadow: 0 1px 0 #fff;
+    opacity: .2;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+}
+.close:hover,
+.close:focus
+{
+    opacity: .5;
+}
+/* Modals 600px wide, as with Bootstrap 3 (Bootstrap 5: 500px): the flow and
+   contradiction views are drawn for it */
+.modal
+{
+    --bs-modal-width: 600px;
+}
+
+/* Bootstrap 5's modal header is a flex row: keep the close button on the right */
+.modal-header .close
+{
+    order: 2;
+    margin-left: auto;
 }
 
 .compulsory

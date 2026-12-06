@@ -1,50 +1,50 @@
 <template name="ActivityLocation">
   <div class="activity-location">
       <div class="row">
-          <div class="col-md-12">
+          <div class="col-lg-12">
               <h2>{{_ "activity_location_h2"}}</h2>
           </div>
       </div>
       {{#with data}}
       <div class="row">
-          <div class="col-md-12">
-              <form class="form-horizontal" role="form">
-                  <div class="form-group">
+          <div class="col-lg-12">
+              <form class="" role="form">
+                  <div class="form-group row mb-3">
                       <span id="activity-id" data-id={{activity.id}}></span>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "street"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "street"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.street}} id="new-street">
                       </div>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "street_number"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "street_number"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.number}} id="new-number">
                       </div>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "postal_code"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "postal_code"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.postalcode}} id="new-postalcode">
                       </div>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "city"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "city"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.city}} id="new-city">
                       </div>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "country"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "country"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.country}} id="new-country">
                       </div>
                   </div>
-                  <div class="form-group">
-                      <label class="col-lg-3 control-label">{{_ "link"}}:</label>
-                      <div class="col-lg-8">
+                  <div class="form-group row mb-3">
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "link"}}:</label>
+                      <div class="col-xl-8">
                           <input class="form-control" type="text" value={{activity.location.url}} id="new-link">
                       </div>
                   </div>
@@ -53,7 +53,7 @@
       </div>
       {{/with}}
       <div class="row">
-          <div class="col-md-12">
+          <div class="col-lg-12">
               <button class="btn btn-warning" id="cancel-save-location-button">
                   <i class="fa fa-ban"></i>
                   Cancel

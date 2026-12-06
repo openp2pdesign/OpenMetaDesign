@@ -1,3 +1,4 @@
+import { tabTooltips } from '../../../../lib/tab_tooltips.js';
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
@@ -126,7 +127,7 @@ Template.Flow.onCreated(function() {
 
 Template.Flow.onRendered(function() {
     // Add tooltip to the tabs
-    $('[data-toggle="tab"]').tooltip({
+    tabTooltips(this, {
         trigger: 'hover',
         placement: 'top'
     });
