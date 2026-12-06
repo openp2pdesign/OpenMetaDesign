@@ -476,16 +476,25 @@ export const ProjectSchema = new SimpleSchema({
         type: String,
         max: 10
     },
+    // The project's owner (server/lib/permissions.js): set when the project
+    // is created, never changed by an update (also not by a $set of these
+    // fields, such as editProjectField's)
     createdBy: {
         type: String,
         autoValue: function() {
-            return autoValueUsername(this);
+            if (this.isInsert) {
+                return autoValueUsername(this);
+            }
+            this.unset();
         }
     },
     createdByID: {
         type: String,
         autoValue: function() {
-            return this.userId;
+            if (this.isInsert) {
+                return this.userId;
+            }
+            this.unset();
         }
     },
     createdAt: {
