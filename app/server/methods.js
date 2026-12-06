@@ -12,6 +12,7 @@ import { CommentStats } from '../lib/collections/commentstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
 import { autoValueContext, updateProjectAsync } from './lib/auto_value_context.js';
 import { saveProjectChange, resampleStats } from './lib/save_project_change.js';
+import { editProject } from './lib/edit_project.js';
 import { requireLoggedIn, requireAdmin, requireSelfOrAdmin, requireProjectEditor, requireProjectOwnerOrAdmin } from './lib/permissions.js';
 import { initialProject, editableProjectFields as productEditableFields, removeProjectData, discussionTarget, discussionAdded } from './product.js';
 import { settingsFields } from '../lib/product.js';
@@ -248,30 +249,19 @@ Meteor.methods({
         if (!editableProjectFields.includes(field)) {
             throw new Meteor.Error('invalid-field', 'This field of the project cannot be edited here.');
         }
-        // Load the Project
-        var thisProject = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var oldVersion = thisProject;
         // Set up the changes to be implemented
         var fields = {};
         fields[field] = fieldData;
-        // Apply changes by updating the Project
-        try {
-            await updateProjectAsync(this.userId, {
-                '_id': projectId
-            }, {
-                $set: fields
-            });
-        } catch (error) {
-            throw new Meteor.Error("method_error", "Error", error.reason, "while updating the", field, "field in project", projectId, ".");
-        }
-        console.log("Field", field, "updated in project", projectId, "successfully.");
-        // New version, user, stats
-        await saveProjectChange({
-            projectId: projectId,
-            oldDoc: oldVersion,
-            userId: this.userId
+        // The change, then the new version, user, stats
+        await editProject(this.userId, projectId, async (thisProject, update) => {
+            try {
+                await update({}, {
+                    $set: fields
+                });
+            } catch (error) {
+                throw new Meteor.Error("method_error", "Error", error.reason, "while updating the", field, "field in project", projectId, ".");
+            }
+            console.log("Field", field, "updated in project", projectId, "successfully.");
         });
     },
     'updateDiscussion': async function(roomId, discussionData) {

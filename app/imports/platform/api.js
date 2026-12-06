@@ -18,6 +18,7 @@ export { autoValueUsername } from '/lib/collections/auto_values.js';
 
 // Server only (undefined on the client)
 const server = Meteor.isServer ? require('/server/lib/platform_api.js') : {};
+export const editProject = server.editProject;
 export const saveProjectChange = server.saveProjectChange;
 export const autoValueContext = server.autoValueContext;
 export const updateProjectAsync = server.updateProjectAsync;
