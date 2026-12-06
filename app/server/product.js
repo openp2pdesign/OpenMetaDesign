@@ -1,7 +1,11 @@
 // Loads the product's server code (imports/product/server.js), and gives
-// server/methods.js what the product adds to the project methods. Every hook
-// is optional: a product that doesn't export one gets the default here.
-import * as product from '/imports/product/server.js';
+// server/methods.js what the product adds to the project methods: the hooks
+// of its declaration (server.js's defineProduct). Every hook is optional: a
+// product that doesn't declare one gets the default here.
+import * as server from '/imports/product/server.js';
+import { productDefinition } from '../lib/define_product.js';
+
+const product = productDefinition(server, 'server');
 
 // The product's fields of a new project (createProject)
 export const initialProject = product.initialProject || function() {

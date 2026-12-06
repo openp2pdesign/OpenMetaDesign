@@ -22,7 +22,6 @@
   "edit_my_profile_details": "Edit my profile details",
   "edit_profile_details": "Edit profile details",
   "email": "E-mail",
-  "get_api_key": "Get the API key",
   "get_more_information": "Read more...",
   "help": "Help",
   "home": "Home",
@@ -58,5 +57,7 @@
   "discuss_html": "Discuss this",
   "platform_help_projects": "Create a project from My projects and describe it. Invite the people who work on it with you: they can edit it too. Only its owner and the admins can delete it or change who is invited.",
   "platform_help_discussions": "Every part of a project can be discussed: open it and choose Discuss. The Discussions tab lists them all.",
-  "platform_help_versions": "Every change is saved as a new version of the project: the Versions tab shows what changed, when and by whom."
+  "platform_help_versions": "Every change is saved as a new version of the project: the Versions tab shows what changed, when and by whom.",
+  "settings_tos": "Terms of Service:",
+  "settings_privacy": "Privacy Policy:"
 }

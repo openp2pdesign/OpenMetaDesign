@@ -4,6 +4,7 @@ import { Discussions } from '../lib/collections/discussions.js';
 import { ProjectStats } from '../lib/collections/projectstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
 import { autocompleteCursor } from './lib/autocomplete.js';
+import { settingsFields } from '../lib/product.js';
 
 
 // Publish projects
@@ -57,9 +58,31 @@ Meteor.publish("adminUsers", async function () {
   ];
 });
 
-// Publish settings for the whole app
+// The settings fields (lib/product.js), by who receives them: only the
+// declared ones (a field stored but not declared, e.g. another product's,
+// goes to no one)
+const settingsProjection = function(secret) {
+  const fields = {};
+  settingsFields.filter(field => field.secret === secret).forEach(function(field) {
+    fields[field.key] = 1;
+  });
+  return fields;
+};
+
+// The public settings, for every client (also logged out: the terms of
+// service and privacy pages)
 Meteor.publish('settings', function () {
-  return Settings.find();
+  return Settings.find({}, { fields: settingsProjection(false) });
+});
+
+// The secret settings (e.g. an API key), for admins only (the Admin page)
+Meteor.publish('adminSettings', async function () {
+  const secret = settingsProjection(true);
+  if (!this.userId || !await Roles.userIsInRoleAsync(this.userId, 'admin') || Object.keys(secret).length === 0) {
+    this.ready();
+    return;
+  }
+  return Settings.find({}, { fields: secret });
 });
 
 // Publish discussions for the whole app

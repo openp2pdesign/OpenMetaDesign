@@ -18,50 +18,44 @@
                 <h2>{{_ "settings"}}</h2>
             </div>
         </div>
-        <!-- Google Maps Geocoding API -->
+        <!-- The settings fields: the product's, then the platform's (terms of
+             service, privacy policy), from their declarations -->
+        {{#each field in settingsFields}}
+        {{#if field.textarea}}
+        <div class="row">
+            <div class="col-md-12">
+                    <form class="" role="form">
+                        <div class="form-group row mb-3">
+                            <label class="col-md-2 col-form-label text-md-end" for="setting-{{field.key}}">{{_ field.label}}</label>
+                            <div class="col-md-10">
+                                <textarea rows="5" class="form-control platform-setting" type="text" value={{field.value}} id="setting-{{field.key}}" data-key="{{field.key}}"></textarea>
+                            </div>
+                        </div>
+                    </form>
+            </div>
+        </div>
+        {{else}}
         <div class="row">
             <div class="col-md-10">
                     <form class="" role="form">
                         <div class="form-group row mb-3">
-                            <label class="col-md-4 col-form-label text-md-end">Google's Geocoding API Key:</label>
+                            <label class="col-md-4 col-form-label text-md-end" for="setting-{{field.key}}">{{_ field.label}}</label>
                             <div class="col-md-8">
-                                <input class="form-control" type="text" value={{settingsData.GoogleMapsAPIkey}} id="new-google-maps-api-key">
+                                <input class="form-control platform-setting" type="text" value={{field.value}} id="setting-{{field.key}}" data-key="{{field.key}}">
                             </div>
                         </div>
                     </form>
             </div>
+            {{#if field.link}}
             <div class="col-md-2">
-                <a href="https://developers.google.com/maps/documentation/geocoding/get-api-key" target="_blank">
-                    <button type="button" class="btn btn-default btn-info" id="google-maps-api-key-confirm"><i class="fa fa-map-marker"></i> {{_ "get_api_key"}}</button>
+                <a href="{{field.link.url}}" target="_blank" rel="noopener">
+                    <button type="button" class="btn btn-default btn-info"><i class="{{field.link.icon}}"></i> {{_ field.link.label}}</button>
                 </a>
             </div>
+            {{/if}}
         </div>
-        <!-- Terms of Service -->
-        <div class="row">
-            <div class="col-md-12">
-                    <form class="" role="form">
-                        <div class="form-group row mb-3">
-                            <label class="col-md-2 col-form-label text-md-end">Terms of Service:</label>
-                            <div class="col-md-10">
-                                <textarea rows="5" class="form-control" type="text" value={{settingsData.TOS}} id="new-tos"></textarea>
-                            </div>
-                        </div>
-                    </form>
-            </div>
-        </div>
-        <!-- Privacy Policy -->
-        <div class="row">
-            <div class="col-md-12">
-                    <form class="" role="form">
-                        <div class="form-group row mb-3">
-                            <label class="col-md-2 col-form-label text-md-end">Privacy Policy:</label>
-                            <div class="col-md-10">
-                                <textarea rows="5" class="form-control" type="text" value={{settingsData.privacy}} id="new-privacy"></textarea>
-                            </div>
-                        </div>
-                    </form>
-            </div>
-        </div>
+        {{/if}}
+        {{/each}}
         <!-- Save Settings -->
         <div class="row">
             <div class="col-md-12">

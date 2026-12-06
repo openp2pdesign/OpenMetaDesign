@@ -72,5 +72,7 @@
   "subject": "",
   "time-end": "",
   "time-start": "",
-  "tools": ""
+  "tools": "",
+  "omd_settings_google_key": "Clave de la API de geocodificación de Google:",
+  "omd_get_api_key": "Obtener la clave de la API"
 }

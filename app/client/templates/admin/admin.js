@@ -5,6 +5,8 @@ PNotify.prototype.options.styling = "bootstrap3";
 PNotify.prototype.options.styling = "fontawesome";
 // Collections
 import { Settings } from '../../../lib/collections/settings.js';
+// The settings fields (the product's and the platform's)
+import { settingsFields } from '../../../lib/product.js';
 
 /*****************************************************************************/
 /* Admin: Event Handlers */
@@ -13,11 +15,13 @@ Template.Admin.events({
     'click #save-settings': function(event) {
         event.preventDefault();
 
-        var newGoogleMapsAPIKey = $('#new-google-maps-api-key').val();
-        var newTOS = $('#new-tos').val();
-        var newPrivacy = $('#new-privacy').val();
+        // Every field of the form, by its key
+        var values = {};
+        $('.platform-setting').each(function() {
+            values[$(this).attr('data-key')] = $(this).val();
+        });
 
-        Meteor.call('updateSettings', newGoogleMapsAPIKey, newTOS, newPrivacy, function(error, result) {
+        Meteor.call('updateSettings', values, function(error, result) {
             if (error) {
                 var errorNotice = new PNotify({
                     type: 'error',
@@ -67,8 +71,16 @@ Template.Admin.events({
 /* Admin: Helpers */
 /*****************************************************************************/
 Template.Admin.helpers({
-    settingsData: function() {
-        return Settings.findOne();
+    // The form's fields, with their stored values (secret ones come from
+    // the adminSettings publication)
+    settingsFields: function() {
+        var stored = Settings.findOne() || {};
+        return settingsFields.map(function(field) {
+            return Object.assign({}, field, {
+                textarea: field.type === 'textarea',
+                value: stored[field.key]
+            });
+        });
     }
 });
 
@@ -76,8 +88,9 @@ Template.Admin.helpers({
 /* Admin: Lifecycle Hooks */
 /*****************************************************************************/
 Template.Admin.onCreated(function() {
-    // Access settings
+    // Access settings: the public ones and, for admins, the secret ones
     Meteor.subscribe('settings');
+    Meteor.subscribe('adminSettings');
 });
 
 Template.Admin.onRendered(function() {});

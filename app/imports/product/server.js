@@ -1,8 +1,16 @@
 // OpenMetaDesign product, server: its methods and publications, and what it
 // adds to the platform's project methods. Imported by the platform's
 // server/product.js.
+import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
 import './methods.js';
 import './publications.js';
+import { initialProject, editableProjectFields, removeProjectData, discussionTarget, discussionAdded } from './project.js';
 
-export { initialProject, editableProjectFields, removeProjectData, discussionTarget, discussionAdded } from './project.js';
+export default defineProduct({
+    initialProject: initialProject,
+    editableProjectFields: editableProjectFields,
+    removeProjectData: removeProjectData,
+    discussionTarget: discussionTarget,
+    discussionAdded: discussionAdded
+});

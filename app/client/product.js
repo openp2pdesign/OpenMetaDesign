@@ -1,8 +1,14 @@
 // Loads the product's client code (imports/product/client.js), and gives the
-// project page (client/templates/projects/viz) what the product draws on it.
-// Every part of projectPage is optional.
+// project page (client/templates/projects/viz) what the product draws on it:
+// its declaration (client.js's defineProduct). Every part of projectPage is
+// optional.
 import { Template } from 'meteor/templating';
-import { projectPage as product, pages } from '/imports/product/client.js';
+import * as client from '/imports/product/client.js';
+import { productDefinition } from '../lib/define_product.js';
+
+const definition = productDefinition(client, 'client');
+const product = definition.projectPage;
+const pages = definition.pages;
 
 export const projectPage = Object.assign({
     // Tabs shown with the platform's: { id, title, icon, template, order }

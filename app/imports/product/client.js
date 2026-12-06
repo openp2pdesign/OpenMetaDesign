@@ -1,5 +1,6 @@
 // OpenMetaDesign product, client: its templates, helpers, visualizations
 // and routes. Imported by the platform's client/product.js.
+import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
 import './ui/brand.css';
 import './ui/pages/about.html';
@@ -97,10 +98,13 @@ import './ui/projects/viz_visualization/viz_visualization.js';
 import './ui/projects/project_info/project_info.html';
 
 // What the product draws on the platform's project page
-export { projectPage } from './ui/projects/project_page.js';
+import { projectPage } from './ui/projects/project_page.js';
 
-// The product's own pages (client/product.js): the home page and the help
-export const pages = {
-    home: 'OmdHome',
-    help: 'OmdHelp'
-};
+export default defineProduct({
+    projectPage: projectPage,
+    // The product's own pages (client/product.js): the home page and the help
+    pages: {
+        home: 'OmdHome',
+        help: 'OmdHelp'
+    }
+});

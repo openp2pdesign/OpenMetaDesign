@@ -92,5 +92,7 @@
     "flow_description_form": "Description of the flow",
     "flow_resource_form": "Resource that flows",
     "flow_show": "Show this flow",
-    "flow_title_form": "Title of the flow"
+    "flow_title_form": "Title of the flow",
+    "omd_settings_google_key": "Google's Geocoding API Key:",
+    "omd_get_api_key": "Get the API key"
 }

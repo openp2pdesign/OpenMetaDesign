@@ -5,9 +5,12 @@ import { Meteor } from 'meteor/meteor';
 
 // The version of this API (major.minor). A product says which one it was
 // written for in its product.json ("platform"); lib/product.js checks it.
-export const platformVersion = '0.1';
+export const platformVersion = '0.2';
 
 // Client and server
+// The product's declaration: each entry file ends with
+// export default defineProduct({ ... }) (lib/define_product.js)
+export { defineProduct } from '/lib/define_product.js';
 export { Projects, ProjectSchema } from '/lib/collections/projects.js';
 export { Settings } from '/lib/collections/settings.js';
 export { Discussions } from '/lib/collections/discussions.js';

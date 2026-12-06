@@ -14,6 +14,7 @@ import { autoValueContext, updateProjectAsync } from './lib/auto_value_context.j
 import { saveProjectChange, resampleStats } from './lib/save_project_change.js';
 import { requireLoggedIn, requireAdmin, requireSelfOrAdmin, requireProjectEditor, requireProjectOwnerOrAdmin } from './lib/permissions.js';
 import { initialProject, editableProjectFields as productEditableFields, removeProjectData, discussionTarget, discussionAdded } from './product.js';
+import { settingsFields } from '../lib/product.js';
 let diff = require('deep-diff');
 
 // The fields of a project that editProjectField can change: the generic ones
@@ -113,22 +114,38 @@ Meteor.methods({
             }
         });
     },
-    'updateSettings': async function(newGoogleMapsAPIKey, newTOS, newPrivacy) {
-        check(newGoogleMapsAPIKey, String);
-        check(newTOS, String);
-        check(newPrivacy, String);
+    // Saves settings: an object { key: value } with some of the declared
+    // settings fields (the platform's and the product's, lib/product.js),
+    // each a string. Admins only; an unknown key is refused, and nothing is
+    // saved.
+    'updateSettings': async function(values) {
         await requireAdmin(this.userId);
-        // There is only one doc for settings...
-        var onlySettingsDoc = await Settings.findOneAsync();
-        await Settings.updateAsync({
-            '_id': onlySettingsDoc._id
-        }, {
-            $set: {
-                'GoogleMapsAPIkey': newGoogleMapsAPIKey,
-                'TOS': newTOS,
-                'privacy': newPrivacy
+        check(values, Match.Where(v => v !== null && typeof v === 'object' && !Array.isArray(v)));
+        const declared = settingsFields.map(field => field.key);
+        Object.keys(values).forEach(function(key) {
+            if (!declared.includes(key)) {
+                throw new Meteor.Error('invalid-field', 'There is no setting ' + key + '.');
             }
+            check(values[key], String);
         });
+        const update = {};
+        declared.filter(key => key in values).forEach(function(key) {
+            update[key] = values[key];
+        });
+        if (Object.keys(update).length === 0) {
+            return;
+        }
+        // There is only one settings document
+        var onlySettingsDoc = await Settings.findOneAsync();
+        if (onlySettingsDoc) {
+            await Settings.updateAsync({
+                '_id': onlySettingsDoc._id
+            }, {
+                $set: update
+            });
+        } else {
+            await Settings.insertAsync(update);
+        }
     },
     'createProject': async function() {
         requireLoggedIn(this.userId);

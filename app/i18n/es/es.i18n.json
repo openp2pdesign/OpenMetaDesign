@@ -21,7 +21,6 @@
   "edit_my_profile_details": "",
   "edit_profile_details": "",
   "email": "",
-  "get_api_key": "",
   "get_more_information": "",
   "help": "",
   "invite": "",
@@ -52,5 +51,7 @@
   "versions": "",
   "platform_help_projects": "Crea un proyecto desde Mis proyectos y descríbelo. Invita a las personas que trabajan contigo: también pueden editarlo. Solo su propietario y los administradores pueden borrarlo o cambiar a quién se invita.",
   "platform_help_discussions": "Cada parte de un proyecto se puede discutir: ábrela y elige Discutir. La pestaña Discusiones las muestra todas.",
-  "platform_help_versions": "Cada cambio se guarda como una nueva versión del proyecto: la pestaña Versiones muestra qué cambió, cuándo y quién lo hizo."
+  "platform_help_versions": "Cada cambio se guarda como una nueva versión del proyecto: la pestaña Versiones muestra qué cambió, cuándo y quién lo hizo.",
+  "settings_tos": "Condiciones de servicio:",
+  "settings_privacy": "Política de privacidad:"
 }
