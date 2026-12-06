@@ -3,6 +3,10 @@
 // on; anything else in the app may change without notice.
 import { Meteor } from 'meteor/meteor';
 
+// The version of this API (major.minor). A product says which one it was
+// written for in its product.json ("platform"); lib/product.js checks it.
+export const platformVersion = '0.1';
+
 // Client and server
 export { Projects, ProjectSchema } from '/lib/collections/projects.js';
 export { Settings } from '/lib/collections/settings.js';
@@ -26,3 +30,4 @@ export const tabTooltips = client.tabTooltips;
 export const inlineDateTimePicker = client.inlineDateTimePicker;
 export const pickedDate = client.pickedDate;
 export const Tables = client.Tables;
+export const Modal = client.Modal;

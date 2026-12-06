@@ -301,33 +301,8 @@ Template.VizVisualization.onRendered(function() {
         return sectionLabel;
     }
 
-    // LAYOUT - HTML
-
-    // Add the buttons svg for html sections
-
-    // Remove previous ones
-    d3.selectAll(".html-edit-button").selectAll("*").remove();
-    // Add the current ones
-    var htmlButtons = d3.selectAll(".html-edit-button").append("svg")
-        .attr("width", "45px")
-        .attr("height", "20px");
-
-    for (htmlButtonGroup in htmlButtons["_groups"][0]) {
-        thisParentID = htmlButtons["_groups"][0][htmlButtonGroup]["parentElement"]["id"];
-        thisSvgElement = htmlButtons["_groups"][0][htmlButtonGroup];
-
-        thisGroup = d3.select(thisSvgElement).append("g");
-        projectField = thisParentID.replace("html-edit-button-", "");
-
-        // Edit this field button
-        var editThisButton = addButton(10, 10, 10, thisGroup, '\uf044');
-        editThisButton.attr("data-bs-toggle", "modal")
-            .attr("title", "Edit this")
-            .attr("data-mode", "edit")
-            .attr("data-id", projectField)
-            .classed("button-tooltip", true)
-            .attr("data-bs-toggle", "tooltip");
-    }
+    // (The edit buttons of the project's fields are drawn by the platform's
+    // project page.)
 
     Tracker.autorun(function() {
         // REACTIVE VIZ

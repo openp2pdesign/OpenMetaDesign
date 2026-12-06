@@ -24,7 +24,9 @@
                         {{description}}
                     </p>
                 </div>
+                {{#if productPage.info}}
                 {{> Template.dynamic template=productPage.info}}
+                {{/if}}
                 <div class="col-4 col-sm4 col-lg-4 col-xl-4">
                     <h2>Participants</h2>
                     <p>
@@ -56,7 +58,9 @@
             </div>
             <div class="row">
                 <div class="col-12 col-md-12 col-lg-12 col-xl-12">
+                        {{#if productPage.visualization}}
                         {{> Template.dynamic template=productPage.visualization}}
+                        {{/if}}
                 </div>
             </div>
             <div class="row">
