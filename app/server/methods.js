@@ -898,40 +898,12 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Contradiction", contradictionData.id, "added to project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
+        // New version, user, stats
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId
         });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
-            }
-        });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'updateContradiction': async function(projectId, contradictionId, contradictionData) {
         // Load the Project
@@ -955,49 +927,23 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Contradiction", contradictionId, "updated in project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Update contradiction in its own collection
+                await Contradictions.updateAsync({
+                    'projectId': projectId,
+                    '_id': contradictionId
+                }, {
+                    $set: {
+                        "contradictionData": contradictionData
+                    }
+                }, await autoValueContext(this.userId));
             }
         });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update contradiction in its own collection
-        await Contradictions.updateAsync({
-            'projectId': projectId,
-            '_id': contradictionId
-        }, {
-            $set: {
-                "contradictionData": contradictionData
-            }
-        }, await autoValueContext(this.userId));
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'deleteContradiction': async function(contradictionId, projectId) {
         // Load the Project
@@ -1022,44 +968,18 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Contradiction", contradictionId, "deleted from project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Delete contradiction in its own collection
+                await Contradictions.removeAsync({
+                    '_id': contradictionId
+                });
             }
         });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Delete contradiction in its own collection
-        await Contradictions.removeAsync({
-            '_id': contradictionId
-        });
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'updateDiscussion': async function(roomId, discussionData) {
         // Get the project id from the roomId
