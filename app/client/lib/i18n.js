@@ -6,8 +6,11 @@ import { ReactiveVar } from 'meteor/reactive-var';
 
 import '../../i18n/en/en.i18n.json';
 import '../../i18n/es/es.i18n.json';
+// The product's name, for the key of the chosen language in localStorage
+// (OpenMetaDesign's is 'openmetadesign': the key users already have)
+import productInfo from '/imports/product/product.json';
 
-const LANGUAGE_KEY = 'openmetadesign.language';
+const LANGUAGE_KEY = productInfo.name + '.language';
 
 export const languages = [
     { tag: 'en', name: 'English' },

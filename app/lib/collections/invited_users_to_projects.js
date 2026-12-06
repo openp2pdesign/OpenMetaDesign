@@ -58,5 +58,5 @@ const InvitedUsersSchema = new SimpleSchema({
     },
 });
 
-// Attach the InvitedUsersSchema to the Flows collection
+// Attach the InvitedUsersSchema to the InvitedUsersToProjects collection
 InvitedUsersToProjects.attachSchema(InvitedUsersSchema);

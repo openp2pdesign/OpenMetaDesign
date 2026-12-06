@@ -3,3 +3,109 @@
 /*****************************************************************************/
 .viz-visualization {
 }
+
+/* The timeline (moved from the platform's projects/viz/viz.css) */
+#d3-container {
+  height: 1200px;
+  border: 1px dashed rgb(241, 241, 241);
+  padding: 0;
+  margin-bottom: 50px;
+}
+
+/* Time axis */
+#yAxisG text {
+  font: 10px;
+  fill: #545151;
+  font-family: "Fira Sans", sans-serif;
+}
+
+#yAxisG line,
+#yAxisG path {
+  fill: none;
+  stroke: #545151;
+  shape-rendering: crispEdges;
+  width: 20px;
+}
+
+/* Activity */
+.svg-activity {
+  fill: rgb(222, 227, 238);
+}
+
+.svg-activity text {
+  fill: #545151;
+}
+
+.svg-activity-participation text {
+  fill: #000;
+}
+
+.participation-level {
+  fill: #f7b864 !important;
+  writing-mode: tb;
+  cursor: default;
+}
+
+.activity-tooltip {
+  cursor: pointer;
+  -webkit-transition: all 0.5s ease-in-out;
+  -moz-transition: all 0.5s ease-in-out;
+  -ms-transition: all 0.5s ease-in-out;
+  -o-transition: all 0.5s ease-in-out;
+}
+
+.activity-hover, .participation-tooltip {
+  cursor: pointer;
+  -webkit-transition: all 0.5s ease-in-out;
+  -moz-transition: all 0.5s ease-in-out;
+  -ms-transition: all 0.5s ease-in-out;
+  -o-transition: all 0.5s ease-in-out;
+}
+
+.svg-label {
+  fill: #545151;
+  font-weight: 500;
+  font-size: 120%;
+}
+
+.svg-lines-text {
+  fill: #545151;
+  font-weight: 400;
+  font-size: 80%;
+  writing-mode: tb;
+}
+
+.svg-lines-line {
+  stroke: #999999;
+}
+
+.svg-lines-rect {
+  fill: #fff;
+}
+
+.tick text {
+  font-family: "Fira Sans", sans-serif;
+}
+
+.ac g {
+  outline: solid black;
+  outline-offset: 1px;
+}
+
+#zoom-and-pan {
+  float: right;
+}
+
+.blinking {
+  animation: blinker 3s linear infinite;
+}
+
+@keyframes blinker {
+  50% {
+    opacity: 0;
+  }
+}
+/* Hide dummy empty activities */
+.activityNumber0 {
+  visibility: hidden;
+}

@@ -1,0 +1,39 @@
+/* OpenMetaDesign's brand and layout (moved from the platform's
+   client/stylesheets/main.css) */
+
+/* Modals 600px wide, as with Bootstrap 3 (Bootstrap 5: 500px): the flow and
+   contradiction views are drawn for it */
+.modal
+{
+    --bs-modal-width: 600px;
+}
+
+/* Open Meta Design logo */
+
+.logoOMD::after {
+    content: "÷÷÷OpenMetaDesign";
+}
+
+.logoOMD {
+    font-family: 'Dosis', sans-serif;
+    font-weight: 700;
+    color: #000;
+    background: #fff;
+}
+
+span.logoOMD {
+    font-size: 120%;
+}
+
+.fa-stack i {
+    color: #fff;
+}
+
+.orange-button {
+    color: #f57f2a;
+}
+
+.btn-default {
+    border: 1px solid #f57f2a;
+    background-color: #e4dad2;
+}

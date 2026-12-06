@@ -13,6 +13,8 @@ export const brand = {
     // Head tags besides the title and description (favicons, manifest,
     // tile and theme colours), as HTML
     headTags: [
+        // The icon font of the activity systems
+        '<link href="../font/icomoon/style.css" rel="stylesheet" />',
         '<link rel="apple-touch-icon" sizes="57x57" href="/logo/favicon/apple-icon-57x57.png">',
         '<link rel="apple-touch-icon" sizes="60x60" href="/logo/favicon/apple-icon-60x60.png">',
         '<link rel="apple-touch-icon" sizes="72x72" href="/logo/favicon/apple-icon-72x72.png">',

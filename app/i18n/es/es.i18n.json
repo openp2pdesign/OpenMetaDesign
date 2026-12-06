@@ -49,5 +49,8 @@
   "toggle_navigation": "",
   "username": "",
   "users": "",
-  "versions": ""
+  "versions": "",
+  "platform_help_projects": "Crea un proyecto desde Mis proyectos y descríbelo. Invita a las personas que trabajan contigo: también pueden editarlo. Solo su propietario y los administradores pueden borrarlo o cambiar a quién se invita.",
+  "platform_help_discussions": "Cada parte de un proyecto se puede discutir: ábrela y elige Discutir. La pestaña Discusiones las muestra todas.",
+  "platform_help_versions": "Cada cambio se guarda como una nueva versión del proyecto: la pestaña Versiones muestra qué cambió, cuándo y quién lo hizo."
 }

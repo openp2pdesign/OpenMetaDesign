@@ -1,34 +1,30 @@
 <template name="Home">
+    {{#if productPages.home}}
+        {{> Template.dynamic template=productPages.home}}
+    {{else}}
     <div class="home">
         <div class="row">
             <div class="col-md-3"></div>
             <div class="col-md-6 text-center">
-                <h1 class="logoOMD"></h1>
-                <p class="slogan">
-                    A platform for collaboratively designing collaborative design processes.
-                </p>
+                <h1>{{brand.title}}</h1>
+                <p class="slogan">{{brand.description}}</p>
             </div>
             <div class="col-md-3"></div>
         </div>
         <div class="row">
             <div class="col-md-3"></div>
             <div class="col-md-6 text-center">
-                {{#if currentUser}}
-                {{else}}
+                {{#unless currentUser}}
                     {{#linkTo route="Login"}}
                         <button class="btn btn-primary">
                                 <i class="fa fa-sign-in"></i>
                                 {{_ "sign_in"}}
                         </button>
                     {{/linkTo}}
-                {{/if}}
+                {{/unless}}
             </div>
             <div class="col-md-3"></div>
         </div>
-        <div class="row">
-            <div class="col-lg-12">
-                {{> About}}
-            </div>
-        </div>
     </div>
+    {{/if}}
 </template>

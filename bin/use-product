@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Puts a product in the platform's product slot, app/imports/product/.
+#
+#   bin/use-product [--copy] [--force] <product>
+#
+# <product> is a git URL, or the path of a product folder (a git repo or not).
+# - A git URL, or a local git repo: cloned into the slot (git clone), so you
+#   can work on the product there and push it from there.
+# - A folder that is not a git repo, or any folder with --copy: copied (without
+#   its .git).
+# The slot must be empty, or --force replaces it. --force refuses if the slot
+# has changes that are not saved anywhere: uncommitted changes to the files
+# git tracks in this repo (OpenMetaDesign's product is tracked here), or a
+# product repo in the slot with uncommitted or unpushed work.
+# The product must have product.json, both.js, server.js and client.js, and
+# product.json's "platform" must be this platform's version (platformVersion in
+# app/imports/platform/api.js).
+#
+# To get OpenMetaDesign's product back, in this repo:
+#   rm -rf app/imports/product && git checkout -- app/imports/product
+# Stop `meteor run` first: Meteor rebuilds as soon as the slot changes.
+set -euo pipefail
+
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+copy=0; force=0; src=""
+for arg in "$@"; do
+  case "$arg" in
+    --copy) copy=1 ;;
+    --force) force=1 ;;
+    -h|--help) usage ;;
+    -*) echo "use-product: unknown option $arg" >&2; usage ;;
+    *) [ -z "$src" ] || usage; src="$arg" ;;
+  esac
+done
+[ -n "$src" ] || usage
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+slot="$root/app/imports/product"
+api="$root/app/imports/platform/api.js"
+die() { echo "use-product: $*" >&2; exit 1; }
+
+platform="$(sed -n "s/^export const platformVersion = '\([^']*\)'.*/\1/p" "$api")"
+[ -n "$platform" ] || die "no platformVersion in $api"
+
+# Is the source a git URL, or a local folder (a git repo or not)?
+is_url=0
+case "$src" in
+  *://*|git@*:*) is_url=1 ;;
+  *) [ -d "$src" ] || die "$src is not a folder nor a git URL"
+     src="$(cd "$src" && pwd)"
+     case "$src/" in "$slot/"*) die "the product is already in the slot" ;; esac ;;
+esac
+if [ $is_url = 1 ] && [ $copy = 1 ]; then die "--copy needs a local folder"; fi
+
+# The slot: empty, or replaced with --force when nothing in it would be lost
+if [ -e "$slot" ] && [ -n "$(ls -A "$slot")" ]; then
+  [ $force = 1 ] || die "the slot app/imports/product is not empty: use --force to replace it"
+  if [ -d "$slot/.git" ]; then
+    [ -z "$(git -C "$slot" status --porcelain)" ] || die "the product in the slot has uncommitted changes"
+    if git -C "$slot" rev-parse -q --verify '@{upstream}' > /dev/null; then
+      [ -z "$(git -C "$slot" log --oneline '@{upstream}..')" ] || die "the product in the slot has commits that are not pushed"
+    else
+      die "the product in the slot is a git repo whose branch has no upstream: push it, or move it out of the slot"
+    fi
+  else
+    [ -z "$(git -C "$root" status --porcelain -- app/imports/product)" ] || \
+      die "app/imports/product has uncommitted changes in this repo (git status app/imports/product)"
+  fi
+  rm -rf "$slot"
+fi
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/use-product.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+# Fetch it into a temporary folder first, check it, then move it in
+if [ $is_url = 1 ] || { [ $copy = 0 ] && git -C "$src" rev-parse --show-toplevel > /dev/null 2>&1 && [ "$(git -C "$src" rev-parse --show-toplevel)" = "$src" ]; }; then
+  how="cloned"
+  git clone -q "$src" "$tmp/product"
+else
+  how="copied"
+  mkdir "$tmp/product"
+  (cd "$src" && tar --exclude=./.git -cf - .) | (cd "$tmp/product" && tar -xf -)
+fi
+
+p="$tmp/product"
+for f in product.json both.js server.js client.js; do
+  [ -f "$p/$f" ] || die "the product has no $f (see docs/platform/PRODUCT-CONTRACT.md)"
+done
+read -r name wants < <(node -e '
+  const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  if (!p.name || !p.platform) { console.error("product.json needs name and platform"); process.exit(1); }
+  console.log(p.name + " " + p.platform);' "$p/product.json") || die "bad product.json"
+[ "$wants" = "$platform" ] || die "$name is written for platform $wants, this is platform $platform"
+
+mkdir -p "$(dirname "$slot")"
+mv "$p" "$slot"
+echo "use-product: $name $how into app/imports/product (platform $platform)"
+if [ -f "$slot/package.json" ]; then
+  echo "use-product: the product has a package.json: its npm dependencies must also be in app/package.json (see docs/platform/PRODUCT-CONTRACT.md)"
+fi
+if git -C "$root" ls-files --error-unmatch app/imports/product > /dev/null 2>&1; then
+  echo "use-product: this repo tracks app/imports/product (OpenMetaDesign's product): don't commit the slot's changes"
+fi

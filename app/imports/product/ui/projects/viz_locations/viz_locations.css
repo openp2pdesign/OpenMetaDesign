@@ -3,3 +3,26 @@
 /*****************************************************************************/
 .viz-locations {
 }
+
+/* The map (moved from the platform's projects/viz/viz.css) */
+#locationsMap {
+  height: 100%;
+  min-height: 480px;
+  z-index: 0;
+}
+
+.leaflet-activity-tooltip {
+  font-family: "Fira Sans", sans-serif;
+  top: 15px;
+}
+
+#activities-without-location-list {
+  padding: 0px;
+}
+
+#activities-without-location-list li {
+  float: left;
+  list-style-type: none;
+  margin-right: 10px;
+}
+

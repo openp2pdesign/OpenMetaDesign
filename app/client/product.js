@@ -1,7 +1,8 @@
 // Loads the product's client code (imports/product/client.js), and gives the
 // project page (client/templates/projects/viz) what the product draws on it.
 // Every part of projectPage is optional.
-import { projectPage as product } from '/imports/product/client.js';
+import { Template } from 'meteor/templating';
+import { projectPage as product, pages } from '/imports/product/client.js';
 
 export const projectPage = Object.assign({
     // Tabs shown with the platform's: { id, title, icon, template, order }
@@ -15,3 +16,13 @@ export const projectPage = Object.assign({
     // Publications the project page subscribes to
     subscriptions: []
 }, product || {});
+
+// The product's own pages, by template name: home (the whole home page) and
+// help. Without one, the platform shows a generic page made from the brand.
+export const productPages = Object.assign({
+    home: null,
+    help: null
+}, pages || {});
+Template.registerHelper('productPages', function() {
+    return productPages;
+});
