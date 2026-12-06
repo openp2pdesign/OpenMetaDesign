@@ -318,6 +318,7 @@ Meteor.methods({
         });
     },
     'addActivity': async function(projectId, processId, activityData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -412,6 +413,7 @@ Meteor.methods({
         });
     },
     'editActivity': async function(projectId, processId, activityId, activityData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -479,6 +481,7 @@ Meteor.methods({
         });
     },
     'editActivityNewProcess': async function(projectId, oldProcessId, newProcessId, activityId, activityData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -566,6 +569,7 @@ Meteor.methods({
         });
     },
     'editActivityLocation': async function(projectId, processId, activityId, activityLocationData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -650,6 +654,7 @@ Meteor.methods({
         });
     },
     'deleteActivity': async function(projectId, processId, activityId) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -712,6 +717,7 @@ Meteor.methods({
         }
     },
     'deleteActivityButNotFlowsContradictions': async function(projectId, processId, activityId) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
