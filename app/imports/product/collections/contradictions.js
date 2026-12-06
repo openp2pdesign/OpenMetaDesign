@@ -1,14 +1,14 @@
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
-import { autoValueUsername } from './auto_values.js';
-import { FlowSchema } from './projects';
+import { autoValueUsername } from '/imports/platform/api.js';
+import { ContradictionSchema } from '../schemas.js';
 
-export const Flows = new Mongo.Collection('flows');
+export const Contradictions = new Mongo.Collection('contradictions');
 
 
 if (Meteor.isServer) {
-    Flows.allow({
+    Contradictions.allow({
         insert: function(userId, doc) {
             return false;
         },
@@ -24,7 +24,7 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
-    Flows.allow({
+    Contradictions.allow({
         insert: function(userId, doc) {
             return true;
         },
@@ -39,13 +39,13 @@ if (Meteor.isClient) {
     });
 }
 
-// A schema for flows
-const FlowsSeparateSchema = new SimpleSchema({
+// A schema for contradictions
+const ContradictionsSeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },
-    flowData: {
-        type: FlowSchema
+    contradictionData: {
+        type: ContradictionSchema
     },
     createdBy: {
         type: String,
@@ -87,5 +87,5 @@ const FlowsSeparateSchema = new SimpleSchema({
     },
 });
 
-// Attach the FlowSeparateSchema to the Flows collection
-Flows.attachSchema(FlowsSeparateSchema);
+// Attach the ContradictionsSeparateSchema to the Contradictions collection
+Contradictions.attachSchema(ContradictionsSeparateSchema);

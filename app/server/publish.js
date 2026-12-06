@@ -1,9 +1,9 @@
 import { Projects } from '../lib/collections/projects.js';
 import { Settings } from '../lib/collections/settings.js';
-import { Activities } from '../lib/collections/activities.js';
-import { ActivityElements } from '../lib/collections/activity_elements.js';
-import { Flows } from '../lib/collections/flows.js';
-import { Contradictions } from '../lib/collections/contradictions.js';
+import { Activities } from '/imports/product/both.js';
+import { ActivityElements } from '/imports/product/both.js';
+import { Flows } from '/imports/product/both.js';
+import { Contradictions } from '/imports/product/both.js';
 import { Discussions } from '../lib/collections/discussions.js';
 import { ProjectStats } from '../lib/collections/projectstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';

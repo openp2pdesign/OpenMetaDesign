@@ -1,14 +1,17 @@
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
-import { autoValueUsername } from './auto_values.js';
-import { ContradictionSchema } from './projects';
+import { autoValueUsername } from '/imports/platform/api.js';
+import { ActivitySchema } from '../schemas.js';
 
-export const Contradictions = new Mongo.Collection('contradictions');
+SimpleSchema.debug = true;
+
+// Collection of Activities, for the autocomplete
+export const Activities = new Mongo.Collection('activities');
 
 
 if (Meteor.isServer) {
-    Contradictions.allow({
+    Activities.allow({
         insert: function(userId, doc) {
             return false;
         },
@@ -24,7 +27,7 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
-    Contradictions.allow({
+    Activities.allow({
         insert: function(userId, doc) {
             return true;
         },
@@ -39,13 +42,16 @@ if (Meteor.isClient) {
     });
 }
 
-// A schema for contradictions
-const ContradictionsSeparateSchema = new SimpleSchema({
+// A schema for an activity for the autocomplete
+const ActivitySeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },
-    contradictionData: {
-        type: ContradictionSchema
+    processId: {
+        type: String,
+    },
+    activityData: {
+        type: ActivitySchema
     },
     createdBy: {
         type: String,
@@ -87,5 +93,5 @@ const ContradictionsSeparateSchema = new SimpleSchema({
     },
 });
 
-// Attach the ContradictionsSeparateSchema to the Contradictions collection
-Contradictions.attachSchema(ContradictionsSeparateSchema);
+// Attach the ActivitySeparateSchema to the Activities collection
+Activities.attachSchema(ActivitySeparateSchema);

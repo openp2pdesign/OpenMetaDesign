@@ -5,8 +5,8 @@ import d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '../../../../../lib/collections/projects.js';
 import { Settings } from '../../../../../lib/collections/settings.js';
-import { Activities } from '../../../../../lib/collections/activities.js';
-import { Flows } from '../../../../../lib/collections/flows.js';
+import { Activities } from '/imports/product/both.js';
+import { Flows } from '/imports/product/both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).

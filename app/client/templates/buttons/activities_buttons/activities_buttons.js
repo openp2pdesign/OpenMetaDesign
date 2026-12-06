@@ -1,4 +1,4 @@
-import { Activities } from '../../../../lib/collections/activities.js';
+import { Activities } from '/imports/product/both.js';
 
 /*****************************************************************************/
 /* ActivitiesButtons: Event Handlers */

@@ -8,9 +8,9 @@ import { $ } from 'meteor/jquery';
 // Load Projects and Settings
 import { Projects } from '../../../../../lib/collections/projects.js';
 import { Settings } from '../../../../../lib/collections/settings.js';
-import { Activities } from '../../../../../lib/collections/activities.js';
-import { ActivityElements } from '../../../../../lib/collections/activity_elements.js';
-import { Contradictions } from '../../../../../lib/collections/contradictions.js';
+import { Activities } from '/imports/product/both.js';
+import { ActivityElements } from '/imports/product/both.js';
+import { Contradictions } from '/imports/product/both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).

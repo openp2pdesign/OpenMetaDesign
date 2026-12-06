@@ -11,10 +11,10 @@ activityIconPath = activityIconPath.activityIconPath;
 let diff = require('deep-diff');
 // Import collections
 import { Projects } from '../../../../lib/collections/projects.js';
-import { Activities } from '../../../../lib/collections/activities.js';
-import { ActivityElements } from '../../../../lib/collections/activity_elements.js';
-import { Flows } from '../../../../lib/collections/flows.js';
-import { Contradictions } from '../../../../lib/collections/contradictions.js';
+import { Activities } from '/imports/product/both.js';
+import { ActivityElements } from '/imports/product/both.js';
+import { Flows } from '/imports/product/both.js';
+import { Contradictions } from '/imports/product/both.js';
 import { Settings } from '../../../../lib/collections/settings.js';
 
 // Shared by this file's functions (they were implicit globals, which

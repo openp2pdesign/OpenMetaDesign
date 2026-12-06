@@ -1,4 +1,4 @@
-import { Contradictions } from '../../../../lib/collections/contradictions.js';
+import { Contradictions } from '/imports/product/both.js';
 
 /*****************************************************************************/
 /* ContradictionButtons: Event Handlers */

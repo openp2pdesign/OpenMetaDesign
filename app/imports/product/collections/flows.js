@@ -1,17 +1,14 @@
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
-import { autoValueUsername } from './auto_values.js';
-import { ActivitySchema } from './projects';
+import { autoValueUsername } from '/imports/platform/api.js';
+import { FlowSchema } from '../schemas.js';
 
-SimpleSchema.debug = true;
-
-// Collection of Activities, for the autocomplete
-export const Activities = new Mongo.Collection('activities');
+export const Flows = new Mongo.Collection('flows');
 
 
 if (Meteor.isServer) {
-    Activities.allow({
+    Flows.allow({
         insert: function(userId, doc) {
             return false;
         },
@@ -27,7 +24,7 @@ if (Meteor.isServer) {
 }
 
 if (Meteor.isClient) {
-    Activities.allow({
+    Flows.allow({
         insert: function(userId, doc) {
             return true;
         },
@@ -42,16 +39,13 @@ if (Meteor.isClient) {
     });
 }
 
-// A schema for an activity for the autocomplete
-const ActivitySeparateSchema = new SimpleSchema({
+// A schema for flows
+const FlowsSeparateSchema = new SimpleSchema({
     projectId: {
         type: String,
     },
-    processId: {
-        type: String,
-    },
-    activityData: {
-        type: ActivitySchema
+    flowData: {
+        type: FlowSchema
     },
     createdBy: {
         type: String,
@@ -93,5 +87,5 @@ const ActivitySeparateSchema = new SimpleSchema({
     },
 });
 
-// Attach the ActivitySeparateSchema to the Activities collection
-Activities.attachSchema(ActivitySeparateSchema);
+// Attach the FlowSeparateSchema to the Flows collection
+Flows.attachSchema(FlowsSeparateSchema);
