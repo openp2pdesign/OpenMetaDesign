@@ -24,12 +24,7 @@
                         {{description}}
                     </p>
                 </div>
-                <div class="col-4 col-sm4 col-lg-4 col-xl-4">
-                    <h2>Community <span class="html-edit-button" id="html-edit-button-community"></span></h2>
-                    <p>
-                        {{community}}
-                    </p>
-                </div>
+                {{> Template.dynamic template=productPage.info}}
                 <div class="col-4 col-sm4 col-lg-4 col-xl-4">
                     <h2>Participants</h2>
                     <p>
@@ -61,7 +56,7 @@
             </div>
             <div class="row">
                 <div class="col-12 col-md-12 col-lg-12 col-xl-12">
-                        {{> VizVisualization}}
+                        {{> Template.dynamic template=productPage.visualization}}
                 </div>
             </div>
             <div class="row">
@@ -69,85 +64,23 @@
                     <h2>{{_ "data_views"}}</h2>
                     <!-- Tabs -->
                     <ul class="nav nav-tabs">
+                        {{#each tab in projectTabs}}
                         <li class="nav-item">
-                            <a class="nav-link active" href="#view-activities" data-bs-toggle="tab" title="View all the activities in this project">
+                            <a class="nav-link{{#if tab.active}} active{{/if}}" href="#{{tab.id}}" data-bs-toggle="tab" title="{{tab.title}}">
                                 <span class="fa-stack fa-1x">
                                     <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="icomoon-activity-negative fa-stack-1x" aria-hidden="true"></i>
+                                    <i class="{{tab.icon}} fa-stack-1x" aria-hidden="true"></i>
                                 </span>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-locations" data-bs-toggle="tab" title="View locations of the activities">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-globe fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-discussions" data-bs-toggle="tab" title="View all the discussions in this project">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-comments fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-flows" data-bs-toggle="tab" title="View all the Flows in this project">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-random fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-contradictions" data-bs-toggle="tab" title="View all the Contradictions in this project">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-exclamation-triangle fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-jsoncode" data-bs-toggle="tab" title="View the JSON of this project">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-database fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#view-versions" data-bs-toggle="tab" title="View all the Versions of this project">
-                                <span class="fa-stack fa-1x">
-                                    <i class="fa fa-circle fa-stack-2x icon-background"></i>
-                                    <i class="fa fa-history fa-stack-1x" aria-hidden="true"></i>
-                                </span>
-                            </a>
-                        </li>
+                        {{/each}}
                     </ul>
                     <div class="tab-content">
-                        <div class="tab-pane fade show active" id="view-activities">
-                            {{> Activities}}
+                        {{#each tab in projectTabs}}
+                        <div class="tab-pane fade{{#if tab.active}} show active{{/if}}" id="{{tab.id}}">
+                            {{> Template.dynamic template=tab.template}}
                         </div>
-                        <div class="tab-pane fade" id="view-locations">
-                            {{> VizLocations}}
-                        </div>
-                        <div class="tab-pane fade" id="view-discussions">
-                            {{> Discussions}}
-                        </div>
-                        <div class="tab-pane fade" id="view-flows">
-                            {{> Flows}}
-                        </div>
-                        <div class="tab-pane fade" id="view-contradictions">
-                            {{> Contradictions}}
-                        </div>
-                        <div class="tab-pane fade" id="view-jsoncode">
-                            {{> VizJson}}
-                        </div>
-                        <div class="tab-pane fade" id="view-versions">
-                            {{> VizVersions}}
-                        </div>
+                        {{/each}}
                     </div>
                 </div>
             </div>

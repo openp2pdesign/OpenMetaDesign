@@ -5,11 +5,9 @@ import moment from 'moment';
 let diff = require('deep-diff');
 // Import collections
 import { Projects } from '../../../../lib/collections/projects.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
 import { Settings } from '../../../../lib/collections/settings.js';
+// What the product draws on the project page
+import { projectPage } from '../../../product.js';
 /*****************************************************************************/
 /* ProjectsViz: Event Handlers */
 /*****************************************************************************/
@@ -43,62 +41,38 @@ Template.ProjectsViz.events({
             });
         }
     },
-    'click .activity-button': function(event) {
-        event.preventDefault();
-        // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityMode = $(item).attr("data-activity-mode");
-        dataProcessId = $(item).attr("data-process-id");
-        dataActivityId = $(item).attr("data-activity-id");
-        if (dataActivityMode == "edit") {
-            // Edit button
-            Modal.show('Activity', function() {
-                return {
-                    "project": thisProject._id,
-                    "process": dataProcessId,
-                    "activity": dataActivityId,
-                    "mode": "edit"
-                }
-            });
-        } else if (dataActivityMode == "add") {
-            // Add button
-            Modal.show('Activity', function() {
-                return {
-                    "project": thisProject._id,
-                    "process": dataProcessId,
-                    "activity": dataActivityId,
-                    "mode": "add"
-                }
-            });
-        }
-    },
-    'click .discuss-button': function(event) {
-        event.preventDefault();
-        Modal.show('ActivityDiscuss');
-    },
-    'click .flows-button': function(event) {
-        event.preventDefault();
-        Modal.show('ActivityFlows');
-    },
-    'click .issues-button': function(event) {
-        event.preventDefault();
-        Modal.show('ActivityIssues');
-    },
-    'click .delete-button': function(event) {
-        event.preventDefault();
-        // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityId = $(item).attr("data-activity-id");
-        // If there's an activity id, delete it
-        if (dataActivityId) {
-            Modal.show('ActivityDelete', function(event) {
-                return {
-                    "project": thisProject._id,
-                    "activity": dataActivityId
-                }
-            });
-        }
-    },
+});
+
+// The product's events on the project page (its buttons in the visualization)
+Template.ProjectsViz.events(projectPage.events);
+
+// The platform's own tabs; the product's come from projectPage.tabs. All of
+// them are shown in the order of their `order`, the first one open.
+const platformTabs = [{
+    id: 'view-discussions',
+    title: 'View all the discussions in this project',
+    icon: 'fa fa-comments',
+    template: 'Discussions',
+    order: 30
+}, {
+    id: 'view-jsoncode',
+    title: 'View the JSON of this project',
+    icon: 'fa fa-database',
+    template: 'VizJson',
+    order: 60
+}, {
+    id: 'view-versions',
+    title: 'View all the Versions of this project',
+    icon: 'fa fa-history',
+    template: 'VizVersions',
+    order: 70
+}];
+const projectTabs = platformTabs.concat(projectPage.tabs).sort(function(a, b) {
+    return a.order - b.order;
+}).map(function(tab, index) {
+    return Object.assign({}, tab, {
+        active: index === 0
+    });
 });
 
 /*****************************************************************************/
@@ -113,6 +87,12 @@ Template.ProjectsViz.helpers({
     users: function() {
         return this.users;
     },
+    projectTabs: function() {
+        return projectTabs;
+    },
+    productPage: function() {
+        return projectPage;
+    },
 });
 /*****************************************************************************/
 /* ProjectsViz: Lifecycle Hooks */
@@ -123,8 +103,10 @@ Template.ProjectsViz.onCreated(function() {
     // Access this specific project
     self.subscription = Meteor.subscribe('projects');
     thisProject = this.data;
-    // Access activity elements for contradictions viz
-    Meteor.subscribe('activityelements');
+    // The product's subscriptions for its parts of the page
+    projectPage.subscriptions.forEach(function(name) {
+        Meteor.subscribe(name);
+    });
 });
 
 Template.ProjectsViz.onRendered(function() {

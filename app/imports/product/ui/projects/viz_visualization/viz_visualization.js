@@ -10,12 +10,12 @@ activityIconPath = activityIconPath.activityIconPath;
 // Diff
 let diff = require('deep-diff');
 // Import collections
-import { Projects } from '../../../../lib/collections/projects.js';
+import { Projects } from '/imports/platform/api.js';
 import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
-import { Settings } from '../../../../lib/collections/settings.js';
+import { Settings } from '/imports/platform/api.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).

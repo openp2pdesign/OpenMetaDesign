@@ -1,6 +1,8 @@
 // OpenMetaDesign product, client: its templates, helpers, visualizations
 // and routes. Imported by the platform's client/product.js.
 import './both.js';
+// The product's implicit globals, before its templates' code
+import './ui/globals.js';
 
 // Buttons
 import './ui/buttons/activities_buttons/activities_buttons.html';
@@ -70,3 +72,24 @@ import './ui/modals/project/flow_help/flow_help.js';
 import './ui/modals/project/flow_view/flow_view.html';
 import './ui/modals/project/flow_view/flow_view.css';
 import './ui/modals/project/flow_view/flow_view.js';
+
+// Project page: tabs and visualizations
+import './ui/projects/activities/activities.html';
+import './ui/projects/activities/activities.css';
+import './ui/projects/activities/activities.js';
+import './ui/projects/flows/flows.html';
+import './ui/projects/flows/flows.css';
+import './ui/projects/flows/flows.js';
+import './ui/projects/contradictions/contradictions.html';
+import './ui/projects/contradictions/contradictions.css';
+import './ui/projects/contradictions/contradictions.js';
+import './ui/projects/viz_locations/viz_locations.html';
+import './ui/projects/viz_locations/viz_locations.css';
+import './ui/projects/viz_locations/viz_locations.js';
+import './ui/projects/viz_visualization/viz_visualization.html';
+import './ui/projects/viz_visualization/viz_visualization.css';
+import './ui/projects/viz_visualization/viz_visualization.js';
+import './ui/projects/project_info/project_info.html';
+
+// What the product draws on the platform's project page
+export { projectPage } from './ui/projects/project_page.js';
