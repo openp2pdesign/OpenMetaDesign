@@ -486,8 +486,9 @@ Meteor.methods({
                 for (let element in activityData) {
                     if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
                         await ActivityElements.updateAsync({
+                            "_id": activityData[element].id,
                             "activityId": activityId,
-                            "activityElementId": activityData[element].id,
+                            "projectId": projectId
                         }, {
                             $set: {
                                 'activityElementData': activityData[element]
@@ -574,11 +575,12 @@ Meteor.methods({
                 for (let element in activityData) {
                     if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
                         await ActivityElements.updateAsync({
+                            "_id": activityData[element].id,
                             "activityId": activityId,
-                            "processId": newProcessId,
-                            "activityElementId": activityData[element].id,
+                            "projectId": projectId
                         }, {
                             $set: {
+                                "processId": newProcessId,
                                 'activityElementData': activityData[element]
                             }
                         });
