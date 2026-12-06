@@ -17,7 +17,7 @@ boilerplate-generator@2.2.0
 caching-compiler@2.0.1
 caching-html-compiler@2.0.1
 callback-hook@1.8.1
-cesarve:simple-chat@0.6.0
+cesarve:simple-chat@0.6.1
 check@1.5.1
 core-runtime@1.0.0
 ddp@1.4.3

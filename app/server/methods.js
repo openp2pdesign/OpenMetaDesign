@@ -1010,8 +1010,9 @@ Meteor.methods({
         // Get the project id from the roomId
         var projectId = roomId.split("-")[0];
         var writeOptions = await autoValueContext(this.userId);
-        // The comment's author is the logged-in user, whatever the arguments
-        // say; only the comment's own fields are kept
+        // The comment's author is the logged-in user and its date the
+        // server's time, whatever the arguments say; only the comment's id
+        // and body are kept
         check(discussionData, Match.ObjectIncluding({
             commentId: String,
             body: String
@@ -1021,7 +1022,7 @@ Meteor.methods({
             "body": discussionData.body,
             "createdBy": writeOptions.extendAutoValueContext.username,
             "createdByID": this.userId,
-            "createdAt": discussionData.createdAt
+            "createdAt": new Date()
         };
         // Look for existing discussions
         var existingDiscussion = await Discussions.findOneAsync({
