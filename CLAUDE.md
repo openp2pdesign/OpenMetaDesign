@@ -32,6 +32,20 @@ meteor run          # http://localhost:3000
 - **Git.** Work on a branch, make small commits, and never push or merge without asking. Do not create tags or GitHub releases without asking: every release is archived on Zenodo and gets a DOI.
 - **Say what you verified.** Report separately what you ran (and how) and what you only read in the code.
 
+## Permissions
+
+Checked on the server in every method, first, with `this.userId` (`app/server/lib/permissions.js`). Decided by the owner:
+
+- Anonymous users can call no method except the account ones (`userExists`, Accounts).
+- Create a project: any logged-in user.
+- Edit a project: an admin, its owner (`project.createdByID`, set on insert only) or a user invited to it (its `InvitedUsersToProjects` document, `users[].userId`). `project.users[]` is only the history of who edited: it gives no rights.
+- Delete a project, change its invited users: the owner or an admin.
+- Admin methods (`addAdmin`, `deleteAdmin`, `deleteUser`, `updateSettings`): admins only. The `updateUser*` methods: the user or an admin.
+- Reading is unchanged: everything is published to every logged-in user.
+- Methods that write activities, flows or contradictions select them by id and project id, so that an editor of one project can't reach another's.
+
+`../test-scripts/permissions.js` checks all of this.
+
 ## Testing
 
 The repo has no automated tests. Regression scripts live **outside** the repo, in `../test-scripts` (Playwright and raw DDP; see its `README.md`). Run the app first, with the dev user described there.
