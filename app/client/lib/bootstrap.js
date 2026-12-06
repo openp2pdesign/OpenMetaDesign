@@ -5,5 +5,7 @@
 // The CSS is a copy of
 // node_modules/bootstrap/dist/css/bootstrap.css in client/lib/bootstrap/,
 // so that Meteor merges it before the app's own CSS (an imported
-// node_modules CSS would be injected after it and override it).
+// node_modules CSS would be injected after it and override it). The copy is
+// made by scripts/copy-vendor-css.js on every `meteor npm install` (or with
+// `meteor npm run copy-css`) and is not committed.
 import 'bootstrap/dist/js/bootstrap.js';

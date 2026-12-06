@@ -1,0 +1,2 @@
+# Build scripts run by npm (scripts/copy-vendor-css.js), not app code
+scripts/

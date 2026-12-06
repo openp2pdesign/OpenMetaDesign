@@ -22,10 +22,15 @@ WORKDIR /opt/src
 COPY .meteor/release .meteor/release
 RUN curl -fsSL "https://install.meteor.com/?release=$(cut -d@ -f2 .meteor/release)" | sh
 
+# scripts/ holds the postinstall script (it copies the vendored CSS)
 COPY package.json package-lock.json ./
+COPY scripts scripts
 RUN meteor npm ci
 
 COPY . .
+# The CSS copies are not in git, and COPY . . may bring stale local ones over
+# the postinstall's: copy them again from node_modules
+RUN meteor npm run copy-css
 RUN test -f packages/simple-chat/package.js || { \
       echo "ERROR: app/packages/simple-chat is empty. Run 'git submodule update --init' first." >&2; \
       exit 1; }

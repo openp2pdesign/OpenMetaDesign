@@ -3,7 +3,8 @@
 // with Bootstrap 3 until v1.5). Its CSS is a copy of
 // node_modules/@eonasdan/tempus-dominus/dist/css/tempus-dominus.css in
 // client/lib/datetimepicker/, so that Meteor merges it before the app's own
-// CSS (as for Bootstrap, see bootstrap.js): copy it again after updating.
+// CSS (as for Bootstrap, see bootstrap.js). scripts/copy-vendor-css.js makes
+// the copy on every `meteor npm install`.
 //
 //   const picker = inlineDateTimePicker(element, date);
 //   pickedDate(picker)  // the chosen Date

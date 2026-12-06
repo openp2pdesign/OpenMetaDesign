@@ -2,7 +2,9 @@
     "name": "app",
     "private": true,
     "scripts": {
-        "start": "meteor run"
+        "start": "meteor run",
+        "postinstall": "node scripts/copy-vendor-css.js",
+        "copy-css": "node scripts/copy-vendor-css.js"
     },
     "dependencies": {
         "@babel/runtime": "^7.29.17",

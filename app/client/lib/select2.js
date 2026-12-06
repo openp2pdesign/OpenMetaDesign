@@ -3,7 +3,8 @@
 // given jQuery: the global $, which is the app's npm jquery.
 // The CSS is a copy of node_modules/select2/dist/css/select2.css in
 // client/lib/select2/, so that Meteor merges it before the app's own CSS
-// (as for Bootstrap, see bootstrap.js): copy it again after updating select2.
+// (as for Bootstrap, see bootstrap.js). scripts/copy-vendor-css.js makes the
+// copy on every `meteor npm install`.
 import $ from 'jquery';
 import installSelect2 from 'select2';
 
