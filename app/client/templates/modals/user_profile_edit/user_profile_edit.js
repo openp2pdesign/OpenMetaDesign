@@ -16,9 +16,12 @@ Template.UserProfileEdit.events({
         var newLastName = $('#new-lastname').val();
         var newEmail = $('#new-email').val();
         var newBio = $('#new-bio').val();
+        // Compare with the edited user's values, not the logged-in admin's
+        var profile = this.profile || {};
+        var email = (this.emails && this.emails[0]) ? this.emails[0].address : undefined;
 
         // Validate and save new data
-        if ((newFirstName) && (newFirstName != Meteor.user().profile.firstName)) {
+        if ((newFirstName) && (newFirstName != profile.firstName)) {
             Meteor.call('updateUserFirstName', this._id, newFirstName);
 
             var successNotice = new PNotify({
@@ -42,8 +45,8 @@ Template.UserProfileEdit.events({
             });
         }
 
-        if ((newLastName) && (newLastName != Meteor.user().profile.lastName)) {
-            Meteor.call('updateUserFirstName', this._id, newLastName);
+        if ((newLastName) && (newLastName != profile.lastName)) {
+            Meteor.call('updateUserLastName', this._id, newLastName);
 
             var successNotice = new PNotify({
                 type: 'success',
@@ -66,7 +69,7 @@ Template.UserProfileEdit.events({
             });
         }
 
-        if ((newBio) && (newBio != Meteor.user().profile.bio)) {
+        if ((newBio) && (newBio != profile.bio)) {
             Meteor.call('updateUserBio', this._id, newBio);
 
             var successNotice = new PNotify({
@@ -90,7 +93,7 @@ Template.UserProfileEdit.events({
             });
         }
 
-        if ((newEmail) && (newEmail != Meteor.user().emails[0].address)) {
+        if ((newEmail) && (newEmail != email)) {
             if (validateEmail(newEmail)) {
                 Meteor.call('updateUserEmail', this._id, newEmail);
                 var successNotice = new PNotify({

@@ -386,9 +386,9 @@ Meteor.methods({
             }
         });
     },
-    'updateUserLastName': async function(userId, newLasttName) {
+    'updateUserLastName': async function(userId, newLastName) {
         check(userId, String);
-        check(newLasttName, String);
+        check(newLastName, String);
         await requireSelfOrAdmin(this.userId, userId);
         await Meteor.users.updateAsync({
             '_id': userId
