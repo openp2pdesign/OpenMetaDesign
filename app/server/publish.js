@@ -1,12 +1,9 @@
 import { Projects } from '../lib/collections/projects.js';
 import { Settings } from '../lib/collections/settings.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
 import { Discussions } from '../lib/collections/discussions.js';
 import { ProjectStats } from '../lib/collections/projectstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
+import { autocompleteCursor } from './lib/autocomplete.js';
 
 
 // Publish projects
@@ -65,26 +62,6 @@ Meteor.publish('settings', function () {
   return Settings.find();
 });
 
-// Publish activities for the whole app
-Meteor.publish('activities', function() {
-    return Activities.find();
-});
-
-// Publish activity elements for the whole app
-Meteor.publish('activityelements', function() {
-    return ActivityElements.find();
-});
-
-// Publish flows for the whole app
-Meteor.publish('flows', function() {
-    return Flows.find();
-});
-
-// Publish contradictions for the whole app
-Meteor.publish('contradictions', function() {
-    return Contradictions.find();
-});
-
 // Publish discussions for the whole app
 Meteor.publish('discussions', function() {
     return Discussions.find();
@@ -94,28 +71,6 @@ Meteor.publish('discussions', function() {
 Meteor.publish('projectstats', function() {
     return ProjectStats.find();
 });
-
-// Autocomplete searches, as mizzao:autocomplete built them (the package is gone,
-// the chat @-mention uses the autocompleteUsernames method; these stay, unused):
-// selector { <field>: { $regex, $options } } and options { limit, sort }.
-// Only a search on the given field is accepted, the limit is capped and only
-// the given fields are published: the client must not choose the selector or
-// the fields (e.g. users' emails or services).
-var autocompleteCursor = function(collection, selector, options, field, fields) {
-  var search = {};
-  search[field] = {
-    $regex: Match.Where(r => typeof r === 'string' && r.length <= 100),
-    $options: Match.Optional(String)
-  };
-  check(selector, search);
-  check(options, Match.Optional(Match.ObjectIncluding({ limit: Match.Optional(Match.Integer) })));
-  var limit = Math.min(Math.max((options && options.limit) || 8, 1), 20);
-  var query = {};
-  query[field] = { $regex: selector[field].$regex, $options: 'i' };
-  var sort = {};
-  sort[field] = 1;
-  return collection.find(query, { fields: fields, sort: sort, limit: limit });
-};
 
 // Publish projects for autocomplete forms
 Meteor.publish("autocompleteProjects", function(selector, options) {
@@ -127,12 +82,6 @@ Meteor.publish("autocompleteProjects", function(selector, options) {
 Meteor.publish("autocompleteUsers", function(selector, options) {
   return autocompleteCursor(Meteor.users, selector, options,
     'username', { 'username': 1, 'profile.firstName': 1, 'profile.lastName': 1 });
-});
-
-// Publish activities for autocomplete forms
-Meteor.publish("autocompleteActivities", function(selector, options) {
-  return autocompleteCursor(Activities, selector, options,
-    'activityData.title', { 'projectId': 1, 'activityData.title': 1 });
 });
 
 // Publish invited users to projects

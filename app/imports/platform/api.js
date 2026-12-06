@@ -1,5 +1,20 @@
 // The platform's API for the product: the only platform module that product
 // code (imports/product/) imports. It re-exports the pieces products can rely
 // on; anything else in the app may change without notice.
+import { Meteor } from 'meteor/meteor';
+
+// Client and server
 export { Projects, ProjectSchema } from '/lib/collections/projects.js';
+export { Settings } from '/lib/collections/settings.js';
 export { autoValueUsername } from '/lib/collections/auto_values.js';
+
+// Server only (undefined on the client)
+const server = Meteor.isServer ? require('/server/lib/platform_api.js') : {};
+export const saveProjectChange = server.saveProjectChange;
+export const autoValueContext = server.autoValueContext;
+export const updateProjectAsync = server.updateProjectAsync;
+export const canEditProject = server.canEditProject;
+export const requireLoggedIn = server.requireLoggedIn;
+export const requireProjectEditor = server.requireProjectEditor;
+export const requireProjectOwnerOrAdmin = server.requireProjectOwnerOrAdmin;
+export const autocompleteCursor = server.autocompleteCursor;
