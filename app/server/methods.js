@@ -373,7 +373,7 @@ Meteor.methods({
                 }
             });
             // The product records it in its own documents
-            await discussionAdded(thisElement, thisDiscussion._id, writeOptions);
+            await discussionAdded(projectId, thisElement, thisDiscussion._id, writeOptions);
         }
     },
     'updateInvitedUsersToProject': async function(projectId, users) {

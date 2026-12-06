@@ -23,7 +23,6 @@ After the spike on branch `platform-split` (see `BOUNDARY-MAP.md`, section 10). 
 
 ## Known bugs and leftovers found during the spike (behaviour kept as it was)
 
-- `discussionAdded` (`imports/product/project.js`, was in `updateDiscussion`): its updates select `'_id': thisDocument`, the whole document instead of its id, so a discussion's id is never written into the flow, contradiction or activity.
 - `updateDiscussion` records the discussion in the project only when the discussion already existed.
 - `Meteor.publish('projects')` and the product's publications send every document to every subscriber.
 - ActivityElements written before `fix/data-bugs` may have stale descriptions or `processId` (no rebuild script, by decision).

@@ -91,55 +91,25 @@ export const discussionTarget = async function(attachedTo) {
     }
 };
 
-// Records a discussion in the product's element it is attached to
-// (updateDiscussion, only when the discussion already existed). Kept as it
-// was: the updates select '_id': thisDocument (the whole document), so they
-// match nothing.
-export const discussionAdded = async function(thisElement, discussionId, writeOptions) {
-    var thisDiscussion = {
-        _id: discussionId
-    };
-    // Add the discussion id to contradictions, flows or activities
-    // Contradictions
-    var thisDocument = await Contradictions.findOneAsync({
-        '_id': thisElement
-    });
-    if (typeof thisDocument !== "undefined") {
-        // Update the data
-        await Contradictions.updateAsync({
-            '_id': thisDocument
-        }, {
-            $set: {
-                'contradictionData.discussion': thisDiscussion._id
-            }
-        }, writeOptions);
-    }
-    // Flows
-    var thisDocument = await Flows.findOneAsync({
-        '_id': thisElement
-    });
-    if (typeof thisDocument !== "undefined") {
-        // Update the data
-        await Flows.updateAsync({
-            '_id': thisDocument
-        }, {
-            $set: {
-                'flowData.discussion': thisDiscussion._id
-            }
-        }, writeOptions);
-    }
-    // Activities
-    var thisDocument = await Activities.findOneAsync({
-        '_id': thisElement
-    });
-    if (typeof thisDocument !== "undefined") {
-        // Update the data
-        await Activities.updateAsync({
-            '_id': thisDocument
-        }, {
-            $set: {
-                'activityData.discussion': thisDiscussion._id
-            }
-        }, writeOptions);
+// Records a discussion in the product's element of this project it is
+// attached to (updateDiscussion, when the discussion already existed)
+export const discussionAdded = async function(projectId, elementId, discussionId, writeOptions) {
+    var targets = [
+        [Contradictions, 'contradictionData.discussion'],
+        [Flows, 'flowData.discussion'],
+        [Activities, 'activityData.discussion']
+    ];
+    for (const [collection, field] of targets) {
+        var selector = {
+            '_id': elementId,
+            'projectId': projectId
+        };
+        if (await collection.findOneAsync(selector)) {
+            await collection.updateAsync(selector, {
+                $set: {
+                    [field]: discussionId
+                }
+            }, writeOptions);
+        }
     }
 };
