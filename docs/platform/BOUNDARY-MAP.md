@@ -1,4 +1,4 @@
-# OpenMetaDesign boundary map (draft 1)
+# OpenMetaDesign boundary map (draft 2)
 
 Written 2026-12-06 for the OpenMetaPlatform split.
 
@@ -202,8 +202,41 @@ What a product has to provide, from this map:
 - **Leftovers.** `client/head.html` has the title `÷÷÷Open Meta Design`; the two `*_old.json` i18n files are empty; the `allow` blocks in `lib/collections/projects.js` for the client do nothing (the server denies all writes); the commented-out "new project" nav item.
 - **Vendored CSS.** `client/lib/bootstrap/bootstrap.css` (12,064 lines) is committed although `bootstrap` is also an npm dependency.
 
-## 10. Next step: the spike
+## 10. The spike (done, branch `platform-split`)
 
-1. In a branch of OMD, introduce `saveProjectChange` and make the existing methods use it. No other change; run the app.
-2. Create a local package `app/packages/product` and move the X files into it, class by class: collections and schema first, then methods, then templates.
-3. Confirm the app behaves as before. If it does, the idea works and the platform repo can be cut.
+**Correction to draft 1.** The product is **not** a Meteor package: a package cannot import the app's code, and the product needs the platform's collections, `saveProjectChange` and permission helpers. The product is a folder inside the app, `app/imports/product/`, which Meteor never loads by itself.
+
+### The layout
+
+| File | What it is |
+|---|---|
+| `imports/product/both.js` | entry point, client and server: collections, schemas (adds its project fields with `ProjectSchema.extend`), brand, i18n |
+| `imports/product/server.js` | entry point, server: methods, publications, and what the product adds to the platform's project methods (`project.js`) |
+| `imports/product/client.js` | entry point, client: implicit globals, templates (each `.html`, `.css`, `.js` imported explicitly), tables, and `projectPage` |
+| `imports/platform/api.js` | the only platform module the product imports. Client and server: `Projects`, `ProjectSchema`, `Settings`, `Discussions`, `autoValueUsername`. Server only: `saveProjectChange`, `autoValueContext`, `updateProjectAsync`, `canEditProject`, `requireLoggedIn`, `requireProjectEditor`, `requireProjectOwnerOrAdmin`, `autocompleteCursor`. Client only: `tabTooltips`, `inlineDateTimePicker`, `pickedDate`, `Tables`. The one-sided exports come from `server/lib/platform_api.js` and `client/lib/platform_api.js` through `require()` behind `Meteor.isServer` / `Meteor.isClient`: they are `undefined` on the other side, and no server file reaches the client bundle (checked). |
+| `lib/product.js`, `server/product.js`, `client/product.js` | the platform's entry files: they import the product's entry points. `lib/product.js` attaches the project schema after the product has extended it, and re-exports the brand. |
+
+### The contract, version 1 (what the product exports)
+
+1. Schema: `projectFields` (added to `ProjectSchema` before `attachSchema`), sub-schemas, its own collections.
+2. Server (`server.js`): its methods and publications; `initialProject()` (the product fields of a new project, merged by `createProject` in the same key order), `editableProjectFields` (for `editProjectField`), `removeProjectData(projectId)` (for `deleteProject`), `discussionTarget(id)` and `discussionAdded(id, discussionId, writeOptions)` (for `updateDiscussion`).
+3. Client (`client.js`): `projectPage` = `{ tabs, visualization, info, events, subscriptions }`. The project page shows the product's tabs with the platform's (discussions 30, JSON 60, versions 70), ordered by `order`; renders `visualization` and `info` with `Template.dynamic`; adds `events` to `ProjectsViz`; subscribes to `subscriptions`. It adds its tables to `Tables`.
+4. Brand (`brand.js`): name, title, description, logos, head tags (favicons...). `server/brand.js` puts the head tags in the served page (`WebAppInternals.registerBoilerplateDataCallback`, `dynamicHead`); `{{brand.*}}` in templates (`client/brand.js`).
+5. Texts: `imports/product/i18n/<locale>.i18n.json`, merged by universe:i18n with the platform's `i18n/` (no namespace: `{{_ "key"}}` unchanged).
+
+### What we learned
+
+- **Load order.** Eagerly loaded `.html` templates are registered before any app JS runs; imported ones only when imported. `client/lib/tables.js` read `Template.ActivitiesButtons` when it loaded, so moving the buttons alone left the tables without their Actions column. Anything that reads a product template at load time must live in the product, after the template's import.
+- **CSS.** CSS imported by modules goes after all eagerly loaded CSS in the cascade. 30 pairs of rules changed order; none changes a computed style (same values, decided by specificity, or modals rendered in `body`, outside `.viz`). A product's CSS must not rely on its position among the platform's.
+- **Globals.** The product declares its own implicit globals (`imports/product/ui/globals.js`); the platform keeps `thisProjectID`, `thisProject`, `item`.
+- **Hidden coupling.** `updateDiscussion` (platform) looked up and wrote activities, flows and contradictions: now two product hooks.
+
+### npm dependencies
+
+They stay in `app/package.json` (the simple option, which works). Product only: `d3`, `d3-fetch`, `leaflet`, `node-geocoder` (`d3-selection` is not imported anywhere). Shared: `deep-diff`, `moment`, `pnotify`. A separate `imports/product/package.json` would need: its own `node_modules` (Meteor resolves imports by walking up from the importing file, so nested `node_modules` work), an install step in the Dockerfile and `postinstall`, its own lock file, and care with shared libraries: a second copy of `jquery` would not have the `select2` and Bootstrap plugins the product's templates use on the platform's `$`. npm workspaces (`"workspaces": ["imports/product"]` in `app/package.json`) would keep one lock file and hoist shared versions; not tried.
+
+### Checked after every step
+
+`test-scripts/checkpoint.sh <step>`: methods-trace (identical dump), permissions, delete-activity, versions, create-project, activity-elements, chat-avatar, chat-trace, security, security2, project-page (tabs, tables and buttons, timeline, map, templates), routes (every route, anonymous and logged in), brand-texts (served head, translations), checklist. All as before at steps 1, 2, 3a, 3b, 3c and 4 (at 4, brand-texts first differed only in the order translations were added; the test now sorts them).
+
+What is left is in `docs/platform/TODO.md`.

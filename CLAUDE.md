@@ -66,13 +66,15 @@ The repo has no automated tests. Regression scripts live **outside** the repo, i
 OpenMetaDesign is being split into a shared platform and products, so that other apps can reuse accounts, roles, projects list, discussions, versions, layout and chat, and differ only in branding and in what a project is and how it is edited.
 
 - **OpenMetaDesign** stays the name of this app. **OpenMetaPlatform** will be a new repo for the shared code, extracted from this one. Other apps (such as OpenActivitySystems) become further products. The website, openmetadesign.org, documents the platform and all the apps.
-- Each product is a small package with a fixed contract: project schema, methods, project page and tabs, brand (logo, theme tokens, title), texts and i18n.
+- Each product is a folder inside the app, `app/imports/product/`, **not a Meteor package** (a package can't import app code). Its entry points `both.js`, `server.js`, `client.js` are imported by the platform's `lib/product.js`, `server/product.js`, `client/product.js`. Product code imports the platform only through `app/imports/platform/api.js`. The contract (project fields added with `ProjectSchema.extend` before `attachSchema`, methods, `projectPage` tabs, brand, i18n) is in `docs/platform/BOUNDARY-MAP.md` section 10.
 - The map of which file is platform, product or needs splitting is in `docs/platform/BOUNDARY-MAP.md`. Read it before moving or splitting code.
 - First step, done: `saveProjectChange` (`app/server/lib/save_project_change.js`) is the platform function for "a project changed": it pushes the version (numbered `versions.length + 1`, atomically, so numbers go 1, 2, 3... and `versionsCount` equals `versions.length`), adds the user to `users[]`, counts the edit and resamples the stats. Every domain method and `createProject` use it.
-- Next: move the product files into a local package (`app/packages/product`), class by class, and check the app is unchanged.
+- Done, on branch `platform-split`: the product's collections, schemas, methods, publications, templates, tables, globals, brand and texts are in `app/imports/product/`. Check every change with `../test-scripts/checkpoint.sh <label>` (all scripts, compared with the baseline).
+- Rules for product code: import templates explicitly (`.html`, `.css`, `.js`); nothing in the platform may read a product template at load time; product CSS comes after the platform's in the cascade; declare implicit globals in `imports/product/ui/globals.js`.
+- What is left: `docs/platform/TODO.md`.
 
 ## Known leftovers
 
-- `client/head.html` title is `÷÷÷Open Meta Design`; it will come from the product's brand config.
+- The page title is `÷÷÷Open Meta Design` (`imports/product/brand.js`, put in the head by `server/brand.js`).
 - `Meteor.publish('projects')` sends all projects to every subscriber. Do not change that during the split: it needs a decision first.
 - The `ActivityElements` collection is a copy of the elements embedded in the project's activities, kept in step by the activity methods. Documents written before `fix/data-bugs` may still have stale descriptions or `processId` (no rebuild script, by decision).
