@@ -117,8 +117,8 @@ Meteor.methods({
     },
     // Saves settings: an object { key: value } with some of the declared
     // settings fields (the platform's and the product's, lib/product.js),
-    // each a string. Admins only; an unknown key is refused, and nothing is
-    // saved.
+    // each a string; an empty one (or only spaces) removes the field.
+    // Admins only; an unknown key is refused, and nothing is saved.
     'updateSettings': async function(values) {
         await requireAdmin(this.userId);
         check(values, Match.Where(v => v !== null && typeof v === 'object' && !Array.isArray(v)));
@@ -130,10 +130,22 @@ Meteor.methods({
             check(values[key], String);
         });
         const update = {};
+        const remove = {};
         declared.filter(key => key in values).forEach(function(key) {
-            update[key] = values[key];
+            if (values[key].trim() === '') {
+                remove[key] = '';
+            } else {
+                update[key] = values[key];
+            }
         });
-        if (Object.keys(update).length === 0) {
+        const modifier = {};
+        if (Object.keys(update).length) {
+            modifier.$set = update;
+        }
+        if (Object.keys(remove).length) {
+            modifier.$unset = remove;
+        }
+        if (Object.keys(modifier).length === 0) {
             return;
         }
         // There is only one settings document
@@ -141,9 +153,7 @@ Meteor.methods({
         if (onlySettingsDoc) {
             await Settings.updateAsync({
                 '_id': onlySettingsDoc._id
-            }, {
-                $set: update
-            });
+            }, modifier);
         } else {
             await Settings.insertAsync(update);
         }
