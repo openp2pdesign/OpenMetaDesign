@@ -37,7 +37,10 @@ AdminController = RouteController.extend({
 
         // On a page load the user id is known before the login (and the
         // user's role assignments) arrive: wait, this function reruns.
+        // Show the loading page meanwhile (iron-router warns "Route
+        // dispatch never rendered" if nothing is rendered).
         if (Meteor.loggingIn()) {
+            this.render('Loading');
             return;
         }
 
