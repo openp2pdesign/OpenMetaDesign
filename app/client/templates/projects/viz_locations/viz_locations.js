@@ -113,13 +113,20 @@ Template.VizLocations.onRendered(function() {
         popupAnchor: [0, -7]
     });
     var markersGroup;
+    // Zoom to the markers; with none (no activity has a location) Leaflet
+    // throws "Bounds are not valid", so keep the default view
+    var fitMarkers = function() {
+        if (markersGroup && markersGroup.getBounds().isValid()) {
+            locationsMap.fitBounds(markersGroup.getBounds());
+        }
+    };
     // Fix the Locations map size when the tab is shown
     // Add the markers
     $('a[data-toggle="tab"]').on('shown.bs.tab', function(event) {
         var target = $(event.target).attr("href") // activated tab
         if (target === '#view-locations') {
             locationsMap.invalidateSize();
-            locationsMap.fitBounds(markersGroup.getBounds());
+            fitMarkers();
         }
     });
     Tracker.autorun(function() {
@@ -171,9 +178,7 @@ Template.VizLocations.onRendered(function() {
             }
             // Add the markers to a group and set the view to contain all markers
             markersGroup = L.featureGroup(markersArray).addTo(locationsMap);
-            setTimeout(function() {
-                locationsMap.fitBounds(markersGroup.getBounds());
-            }, 1000);
+            setTimeout(fitMarkers, 1000);
 
             // Add the modal
             for (var i = 0; i < markersArray.length; i++) {
