@@ -2,7 +2,7 @@ import { Random } from 'meteor/random';
 import { Mongo } from 'meteor/mongo';
 import 'meteor/aldeed:collection2/static';
 import SimpleSchema from 'meteor/aldeed:simple-schema';
-import { autoValueUsername, autoValueVersionsLength } from './auto_values.js';
+import { autoValueUsername, autoValueVersionsCount } from './auto_values.js';
 
 SimpleSchema.debug = true;
 
@@ -527,14 +527,20 @@ export const ProjectSchema = new SimpleSchema({
         type: Array,
     },
     'versions.$': VersionSchema,
+    // The number of versions (versions.length): 1 when the project is
+    // created, then set only by the update that pushes a version
+    // (server/lib/save_project_change.js); any other update leaves it alone
     versionsCount: {
         type: Number,
         autoValue: function() {
             if (this.isInsert) {
                 return 1;
-            } else if (this.isUpdate) {
-                return autoValueVersionsLength(this) + 1;
             }
+            var versionsCount = autoValueVersionsCount(this);
+            if (versionsCount !== undefined) {
+                return versionsCount;
+            }
+            this.unset();
         }
     },
     designers: {

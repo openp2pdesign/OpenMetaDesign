@@ -276,9 +276,48 @@ export const resampleStats = async function(projectId) {
     });
 };
 
+// Pushes a version numbered versions.length + 1 and sets versionsCount to
+// the new length, in one update that only applies if the project still has
+// that many versions: if another edit pushed one in the meantime, nothing is
+// written and it tries again with the new length. So two edits at the same
+// time never get the same number.
+const pushVersion = async function(userId, projectId, versionDiff) {
+    for (let attempt = 0; attempt < 20; attempt++) {
+        var project = await Projects.findOneAsync({
+            '_id': projectId
+        }, {
+            fields: {
+                'versions.number': 1
+            }
+        });
+        if (!project) {
+            throw new Meteor.Error('not-found', 'There is no such project.');
+        }
+        var length = project.versions.length;
+        var updated = await updateProjectAsync(userId, {
+            '_id': projectId,
+            'versions': {
+                $size: length
+            }
+        }, {
+            $push: {
+                "versions": {
+                    "number": length + 1,
+                    "diff": versionDiff
+                }
+            }
+        }, {}, length + 1);
+        if (updated) {
+            return length + 1;
+        }
+    }
+    throw new Meteor.Error('version-conflict', 'The project is being changed by others: try again.');
+};
+
 // Records a change to a project, after the method has written it:
-// 1. pushes a new version to versions[], numbered oldDoc.versionsCount + 1,
-//    with the deep-diff between oldDoc and the project as it is now
+// 1. pushes a new version to versions[], with the deep-diff between oldDoc
+//    and the project as it is now, numbered versions.length + 1 (so numbers
+//    go 1, 2, 3... and versionsCount is versions.length; see pushVersion)
 // 2. adds the user to users[]
 // 3. counts one edit in EditStats and resamples the project's stats.
 // Some methods write their own documents between these steps: afterVersion
@@ -290,16 +329,7 @@ export const saveProjectChange = async function({ projectId, oldDoc, userId, aft
         '_id': projectId
     });
     var differences = diff(oldDoc, newVersion);
-    await updateProjectAsync(userId, {
-        '_id': projectId
-    }, {
-        $push: {
-            "versions": {
-                "number": oldDoc.versionsCount + 1,
-                "diff": JSON.stringify(differences)
-            }
-        }
-    });
+    await pushVersion(userId, projectId, JSON.stringify(differences));
     if (afterVersion) {
         await afterVersion();
     }

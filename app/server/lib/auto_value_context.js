@@ -21,18 +21,13 @@ export const autoValueContext = async function(userId) {
     };
 };
 
-// Updates a project. Its versionsCount autoValue needs the number of versions
-// the project has right before this update, so it's read again for each update.
-export const updateProjectAsync = async function(userId, selector, modifier, options) {
-    var projectId = typeof selector === 'string' ? selector : selector._id;
+// Updates a project, with the username for its autoValues. `versionsCount`
+// (only for the update that pushes a version, see save_project_change.js)
+// is the project's number of versions after the update.
+export const updateProjectAsync = async function(userId, selector, modifier, options, versionsCount) {
     var writeOptions = Object.assign(await autoValueContext(userId), options);
-    var project = await Projects.findOneAsync({
-        '_id': projectId
-    }, {
-        fields: {
-            'versions': 1
-        }
-    });
-    writeOptions.extendAutoValueContext.versionsLength = project ? project.versions.length : undefined;
+    if (versionsCount !== undefined) {
+        writeOptions.extendAutoValueContext.versionsCount = versionsCount;
+    }
     return Projects.updateAsync(selector, modifier, writeOptions);
 };
