@@ -7,8 +7,9 @@ OpenMetaDesign is a platform for collaboratively designing collaborative design 
 Read from the repo in December 2026. Check against `app/.meteor/release` and `app/package.json` if in doubt.
 
 - Meteor 3.6.2, with **Blaze** templates (not React). Bootstrap 5.3.9 from npm. Routing with `vlasky:galvanized-iron-router`. Accounts with `useraccounts:bootstrap` and `alanning:roles` 4.
-- Chat: `cesarve:simple-chat`, a **git submodule** in `app/packages/simple-chat` (fork `openp2pdesign/simple-chat`). It is a separate repo: do not edit it without asking.
-- The project visualization is a D3 v5 timeline (`app/client/templates/projects/viz_visualization/`). Maps use Leaflet and `node-geocoder`.
+- Chat: `cesarve:simple-chat`, a **git submodule** in `app/packages/simple-chat` (fork `openp2pdesign/simple-chat`, branches `master` and `meteor3`; 0.6.x adds the server options used in `server/chat.js`). It is a separate repo: do not edit it without asking.
+- The project visualization is a D3 v5 timeline (`app/client/templates/projects/viz_visualization/`). Maps use Leaflet and `node-geocoder`. The edit-statistics chart uses ECharts (modular imports, `project_activity_viz/`).
+- `client/lib/bootstrap/bootstrap.css`, `client/lib/select2/select2.css` and `client/lib/datetimepicker/tempus-dominus.css` are not in git: `app/scripts/copy-vendor-css.js` copies them from `node_modules` on `postinstall` (or `meteor npm run copy-css`), so that Meteor merges them before the app's CSS. `app/scripts/` is in `.meteorignore`.
 - Production: `docker-compose.yml` at the repo root (nginx proxy manager, the Meteor bundle, MongoDB, LimeSurvey with MariaDB, Portainer). `app/Dockerfile` installs with `meteor npm ci`, so `package-lock.json` must always match `package.json`.
 
 ## Running it
@@ -43,8 +44,10 @@ Checked on the server in every method, first, with `this.userId` (`app/server/li
 - Admin methods (`addAdmin`, `deleteAdmin`, `deleteUser`, `updateSettings`): admins only. The `updateUser*` methods: the user or an admin.
 - Reading is unchanged: everything is published to every logged-in user.
 - Methods that write activities, flows or contradictions select them by id and project id, so that an editor of one project can't reach another's.
-- `editProjectField` changes only `title`, `description`, `release`, `license`, `community`, `designers`. Comment authors (`updateDiscussion`) are the logged-in user, never taken from the arguments.
-- Chat (`server/chat.js`, simple-chat's `canPost`, `requireLogin`, `usernameFromUser`): only the editors of the room's project can post, checked before the message is saved; usernames come from the server.
+- `project.createdByID` and `createdBy` are set on insert only: no update changes them (an explicit `$set` is stripped).
+- `editProjectField` changes only `title`, `description`, `release`, `license`, `community`, `designers`; any other field is a `Meteor.Error('invalid-field')`.
+- Comments (`updateDiscussion`): the author and the date come from the server (logged-in user, server time), never from the arguments.
+- Chat (`server/chat.js`, simple-chat's `canPost`, `requireLogin`, `usernameFromUser`, `nameFromUser`): only the editors of the room's project can post, checked before the message is saved; joining, receipts and views need a logged-in user; usernames and display names come from the server.
 
 `../test-scripts/permissions.js` checks all of this.
 
@@ -55,6 +58,8 @@ The repo has no automated tests. Regression scripts live **outside** the repo, i
 - `checklist.js`: the regression checklist of the UI.
 - `methods-trace.js <out.json>`: calls every project method on a fresh project and dumps the resulting documents. Run it before and after any change to `server/methods.js` and diff the two dumps.
 - `chat-trace.js`, `security.js`, `security2.js`: the chat, and methods and publications as anonymous, normal and admin users.
+- `permissions.js`: the permission rules above, as owner, invited, not invited, admin and anonymous users.
+- `delete-activity.js`, `versions.js`, `create-project.js`: deleting an activity with its flows and contradictions, version numbering (also with parallel edits), project creation.
 
 ## Platform plan (in progress)
 
@@ -63,12 +68,11 @@ OpenMetaDesign is being split into a shared platform and products, so that other
 - **OpenMetaDesign** stays the name of this app. **OpenMetaPlatform** will be a new repo for the shared code, extracted from this one. Other apps (such as OpenActivitySystems) become further products. The website, openmetadesign.org, documents the platform and all the apps.
 - Each product is a small package with a fixed contract: project schema, methods, project page and tabs, brand (logo, theme tokens, title), texts and i18n.
 - The map of which file is platform, product or needs splitting is in `docs/platform/BOUNDARY-MAP.md`. Read it before moving or splitting code.
-- First step, not done yet: add one platform function for "a project changed" (version diff, add the user to `users`, edit stats, resample) and make the ~15 domain methods in `server/methods.js` use it, with no behaviour change. Check with `methods-trace.js`.
-- Then: move the product files into a local package (`app/packages/product`), class by class, and check the app is unchanged.
+- First step, done: `saveProjectChange` (`app/server/lib/save_project_change.js`) is the platform function for "a project changed": it pushes the version (numbered `versions.length + 1`, atomically, so numbers go 1, 2, 3... and `versionsCount` equals `versions.length`), adds the user to `users[]`, counts the edit and resamples the stats. Every domain method and `createProject` use it.
+- Next: move the product files into a local package (`app/packages/product`), class by class, and check the app is unchanged.
 
 ## Known leftovers
 
 - `client/head.html` title is `÷÷÷Open Meta Design`; it will come from the product's brand config.
 - `Meteor.publish('projects')` sends all projects to every subscriber. Do not change that during the split: it needs a decision first.
-- The edit-statistics chart uses `britecharts` (it pins D3 v5); it is being replaced by ECharts. D3 stays for each product's main visualization.
-- `client/lib/bootstrap/bootstrap.css` (and the select2 and tempus-dominus copies) are vendored copies of npm files; being replaced by a `postinstall` copy.
+- The `ActivityElements` collection is a copy of the elements embedded in the project's activities. `editActivity` and `editActivityNewProcess` never update it (their selector uses `activityElementId`, a field that doesn't exist), so element descriptions there go stale after an edit. The `autocompleteActivityElements` publication and the `ActivityElementPill` template are unused.
