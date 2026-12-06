@@ -6,7 +6,8 @@ import { ActivityElementSchema } from './projects';
 
 SimpleSchema.debug = true;
 
-// Collection of Activity Elements, for the autocomplete
+// Collection of Activity Elements: a copy of the elements of the activities
+// embedded in each project, read by the contradiction modals and the timeline
 export const ActivityElements = new Mongo.Collection('activityelements');
 
 

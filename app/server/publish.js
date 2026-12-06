@@ -135,12 +135,6 @@ Meteor.publish("autocompleteActivities", function(selector, options) {
     'activityData.title', { 'projectId': 1, 'activityData.title': 1 });
 });
 
-// Publish activity elements for autocomplete forms
-Meteor.publish("autocompleteActivityElements", function(selector, options) {
-  return autocompleteCursor(ActivityElements, selector, options,
-    'activityElementData.title', { 'projectId': 1, 'activityElementData.title': 1 });
-});
-
 // Publish invited users to projects
 Meteor.publish("invitedUsersToProjects", function(selector, options) {
   return InvitedUsersToProjects.find();
