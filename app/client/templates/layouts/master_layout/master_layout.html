@@ -2,8 +2,8 @@
     <nav class="navbar navbar-expand-md fixed-top" role="navigation">
         <div class="container">
             {{#linkTo route="home" class="navbar-brand"}}
-                <img class="img-fluid d-lg-none" src="/logo/OMD_logo_small.svg">
-                <img class="img-fluid d-none d-lg-inline" src="/logo/OMD_logo_large.svg">
+                <img class="img-fluid d-lg-none" src="{{brand.logo.small}}">
+                <img class="img-fluid d-none d-lg-inline" src="{{brand.logo.large}}">
             {{/linkTo}}
             <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navigationbar" aria-controls="navigationbar" aria-expanded="false">
                 <span class="visually-hidden">{{_ "toggle_navigation"}}</span>

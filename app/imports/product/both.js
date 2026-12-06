@@ -5,6 +5,10 @@ import { ProjectSchema } from '/imports/platform/api.js';
 import { projectFields } from './schemas.js';
 
 export * from './schemas.js';
+export { brand } from './brand.js';
+// The product's texts (the platform's are in i18n/)
+import './i18n/en.i18n.json';
+import './i18n/es.i18n.json';
 export { Activities } from './collections/activities.js';
 export { ActivityElements } from './collections/activity_elements.js';
 export { Flows } from './collections/flows.js';

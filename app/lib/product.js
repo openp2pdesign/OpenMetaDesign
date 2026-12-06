@@ -4,4 +4,7 @@
 import { Projects, ProjectSchema } from './collections/projects.js';
 import '/imports/product/both.js';
 
+// The product's brand, for server/brand.js and client/brand.js
+export { brand } from '/imports/product/both.js';
+
 Projects.attachSchema(ProjectSchema);
