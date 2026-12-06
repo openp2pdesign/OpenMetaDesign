@@ -869,6 +869,7 @@ Meteor.methods({
         });
     },
     'addContradiction': async function(projectId, contradictionData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -903,6 +904,7 @@ Meteor.methods({
         });
     },
     'updateContradiction': async function(projectId, contradictionId, contradictionData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -943,6 +945,7 @@ Meteor.methods({
         });
     },
     'deleteContradiction': async function(contradictionId, projectId) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
