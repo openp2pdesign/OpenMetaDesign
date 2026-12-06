@@ -3,6 +3,7 @@
 /*****************************************************************************/
 
 import { Accounts } from 'meteor/accounts-base';
+import moment from 'moment';
 import { Projects } from '../lib/collections/projects.js';
 import { Activities } from '../lib/collections/activities.js';
 import { ActivityElements } from '../lib/collections/activity_elements.js';

@@ -1,6 +1,7 @@
 // Import Highlight.js
 import 'highlight.js/styles/github.css';
 import hljs from 'highlight.js';
+import moment from 'moment';
 // Import collections
 import { Projects } from '../../../../lib/collections/projects.js';
 

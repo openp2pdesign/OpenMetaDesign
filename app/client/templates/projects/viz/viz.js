@@ -1,6 +1,6 @@
 import { tabTooltips } from '../../../lib/tab_tooltips.js';
 // Import Moment
-import { moment } from 'meteor/momentjs:moment';
+import moment from 'moment';
 // Diff
 let diff = require('deep-diff');
 // Import collections

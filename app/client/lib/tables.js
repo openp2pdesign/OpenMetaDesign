@@ -2,7 +2,7 @@
 // {{> dataTable table=Tables.Flows selector=... class="..."}}.
 import { Template } from 'meteor/templating';
 import { Meteor } from 'meteor/meteor';
-import { moment } from 'meteor/momentjs:moment';
+import moment from 'moment';
 import { Projects } from '../../lib/collections/projects.js';
 import { Activities } from '../../lib/collections/activities.js';
 import { Flows } from '../../lib/collections/flows.js';
