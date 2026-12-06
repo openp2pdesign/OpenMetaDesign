@@ -458,7 +458,8 @@ Meteor.methods({
             beforeStats: async () => {
                 // Update activities collection
                 await Activities.updateAsync({
-                    '_id': activityId
+                    '_id': activityId,
+                    'projectId': projectId
                 }, {
                     $set: {
                         'activityData': activityData
@@ -544,7 +545,8 @@ Meteor.methods({
             beforeStats: async () => {
                 // Update activities collection
                 await Activities.updateAsync({
-                    '_id': activityId
+                    '_id': activityId,
+                    'projectId': projectId
                 }, {
                     $set: {
                         "processId": newProcessId,
@@ -578,7 +580,8 @@ Meteor.methods({
         var oldVersion = thisProject;
         // Get all the data of the activity
         var activityData = (await Activities.findOneAsync({
-            '_id': activityId
+            '_id': activityId,
+            'projectId': projectId
         })).activityData;
         // Geocode the coordinates, add them
         var activityAddress = activityLocationData.street + " " + activityLocationData.number + " " + activityLocationData.postalcode + " " + activityLocationData.city + " " + activityLocationData.country;
@@ -644,7 +647,8 @@ Meteor.methods({
             beforeStats: async () => {
                 // Update activities collection
                 await Activities.updateAsync({
-                    '_id': activityId
+                    '_id': activityId,
+                    'projectId': projectId
                 }, {
                     $set: {
                         'activityData.location': activityLocationData
@@ -690,10 +694,12 @@ Meteor.methods({
             beforeStats: async () => {
                 // Delete activities and activity elements
                 await Activities.removeAsync({
-                    '_id': activityId
+                    '_id': activityId,
+                    'projectId': projectId
                 });
                 await ActivityElements.removeAsync({
-                    "activityId": activityId
+                    "activityId": activityId,
+                    "projectId": projectId
                 });
             }
         });
@@ -753,10 +759,12 @@ Meteor.methods({
             beforeStats: async () => {
                 // Delete activities and activity elements
                 await Activities.removeAsync({
-                    '_id': activityId
+                    '_id': activityId,
+                    'projectId': projectId
                 });
                 await ActivityElements.removeAsync({
-                    "activityId": activityId
+                    "activityId": activityId,
+                    "projectId": projectId
                 });
             }
         });
@@ -864,7 +872,10 @@ Meteor.methods({
             userId: this.userId,
             beforeStats: async () => {
                 // Delete flow in its own collection
-                await Flows.removeAsync(flowId);
+                await Flows.removeAsync({
+                    '_id': flowId,
+                    'projectId': projectId
+                });
             }
         });
     },
@@ -976,7 +987,8 @@ Meteor.methods({
             beforeStats: async () => {
                 // Delete contradiction in its own collection
                 await Contradictions.removeAsync({
-                    '_id': contradictionId
+                    '_id': contradictionId,
+                    'projectId': projectId
                 });
             }
         });
