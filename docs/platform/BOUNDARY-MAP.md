@@ -218,7 +218,7 @@ What a product has to provide, from this map:
 
 ### The contract, version 1 (what the product exports)
 
-*Superseded by `PRODUCT-CONTRACT.md` (platform 0.1, branch `platform-contract`), written after a second product ran on the platform: optional hooks with defaults, `pages`, `product.json`.*
+*Superseded by `PRODUCT-CONTRACT.md` (platform 0.1, branch `platform-contract`, written after a second product ran on the platform: optional hooks with defaults, `pages`, `product.json`; then platform 0.2, branch `platform-api`: `defineProduct`, `editProject`, settings fields, `public/`, template prefix, licence).*
 
 1. Schema: `projectFields` (added to `ProjectSchema` before `attachSchema`), sub-schemas, its own collections.
 2. Server (`server.js`): its methods and publications; `initialProject()` (the product fields of a new project, merged by `createProject` in the same key order), `editableProjectFields` (for `editProjectField`), `removeProjectData(projectId)` (for `deleteProject`), `discussionTarget(id)` and `discussionAdded(id, discussionId, writeOptions)` (for `updateDiscussion`).
