@@ -6,6 +6,7 @@ import { Meteor } from 'meteor/meteor';
 // Client and server
 export { Projects, ProjectSchema } from '/lib/collections/projects.js';
 export { Settings } from '/lib/collections/settings.js';
+export { Discussions } from '/lib/collections/discussions.js';
 export { autoValueUsername } from '/lib/collections/auto_values.js';
 
 // Server only (undefined on the client)
@@ -18,3 +19,10 @@ export const requireLoggedIn = server.requireLoggedIn;
 export const requireProjectEditor = server.requireProjectEditor;
 export const requireProjectOwnerOrAdmin = server.requireProjectOwnerOrAdmin;
 export const autocompleteCursor = server.autocompleteCursor;
+
+// Client only (undefined on the server)
+const client = Meteor.isClient ? require('/client/lib/platform_api.js') : {};
+export const tabTooltips = client.tabTooltips;
+export const inlineDateTimePicker = client.inlineDateTimePicker;
+export const pickedDate = client.pickedDate;
+export const Tables = client.Tables;

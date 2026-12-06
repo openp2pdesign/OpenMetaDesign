@@ -1,12 +1,10 @@
 // The app's tables, drawn by the dataTable template (client/lib/data_table):
-// {{> dataTable table=Tables.Flows selector=... class="..."}}.
+// {{> dataTable table=Tables.Projects selector=... class="..."}}. The product
+// adds its own tables to Tables (imports/product/ui/tables.js).
 import { Template } from 'meteor/templating';
 import { Meteor } from 'meteor/meteor';
 import moment from 'moment';
 import { Projects } from '../../lib/collections/projects.js';
-import { Activities } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
 import { Discussions } from '../../lib/collections/discussions.js';
 
 export const Tables = {};
@@ -107,104 +105,6 @@ Tables.InvitedProjects = {
     autoWidth: false
 };
 
-
-// Table of activities
-Tables.Activities = {
-    collection: Activities,
-    pub: "activities",
-    columns: [{
-        data: "_id",
-        title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
-    }, {
-        data: "activityData.number",
-        title: '<i class="fa fa-list-ol" aria-hidden="true"></i> #'
-    }, {
-        data: "activityData.title",
-        title: '<i class="fa fa-book" aria-hidden="true"></i> Title'
-    }, {
-        data: "createdBy",
-        title: '<i class="fa fa-user" aria-hidden="true"></i> Created by'
-    }, {
-        data: "createdAt",
-        title: '<i class="fa fa-clock-o" aria-hidden="true"></i> Created at',
-        render: function(val, type, doc) {
-            if (val instanceof Date) {
-                return moment(val).calendar() + " -- " + val;
-            } else {
-                return "Never";
-            }
-        }
-    }, {
-        title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.ActivitiesButtons
-    }],
-    responsive: true,
-    autoWidth: false
-};
-
-
-// Table of flows
-Tables.Flows = {
-    collection: Flows,
-    pub: "flows",
-    columns: [{
-        data: "_id",
-        title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
-    }, {
-        data: "flowData.title",
-        title: '<i class="fa fa-book" aria-hidden="true"></i> Title'
-    }, {
-        data: "createdBy",
-        title: '<i class="fa fa-user" aria-hidden="true"></i> Created by'
-    }, {
-        data: "createdAt",
-        title: '<i class="fa fa-clock-o" aria-hidden="true"></i> Created at',
-        render: function(val, type, doc) {
-            if (val instanceof Date) {
-                return moment(val).calendar() + " -- " + val;
-            } else {
-                return "Never";
-            }
-        }
-    }, {
-        title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.FlowButtons
-    }],
-    responsive: true,
-    autoWidth: false
-};
-
-
-// Table of contradictions
-Tables.Contradictions = {
-    collection: Contradictions,
-    pub: "contradictions",
-    columns: [{
-        data: "_id",
-        title: '<i class="fa fa-file" aria-hidden="true"></i> ID'
-    }, {
-        data: "contradictionData.title",
-        title: '<i class="fa fa-book" aria-hidden="true"></i> Title'
-    }, {
-        data: "createdBy",
-        title: '<i class="fa fa-user" aria-hidden="true"></i> Created by'
-    }, {
-        data: "createdAt",
-        title: '<i class="fa fa-clock-o" aria-hidden="true"></i> Created at',
-        render: function(val, type, doc) {
-            if (val instanceof Date) {
-                return moment(val).calendar() + " -- " + val;
-            } else {
-                return "Never";
-            }
-        }
-    }, {
-        title: '<i class="fa fa-tasks" aria-hidden="true"></i> Actions',
-        tmpl: Template.ContradictionButtons
-    }],
-    responsive: true,
-    autoWidth: false
-};
 
 // Table of discussions
 Tables.Discussions = {
