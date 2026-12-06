@@ -167,6 +167,7 @@ Meteor.methods({
         });
     },
     'createProject': async function() {
+        requireLoggedIn(this.userId);
         // Default empty project, without version diff
         var newProject = {
             "title": "Title...",
@@ -248,6 +249,7 @@ Meteor.methods({
         return projectId;
     },
     'deleteProject': async function(projectId) {
+        await requireProjectOwnerOrAdmin(this.userId, projectId);
         // First check if it exists...
         let projectFoundId = await Projects.findOneAsync({
             '_id': projectId
@@ -288,6 +290,7 @@ Meteor.methods({
         }
     },
     'editProjectField': async function(projectId, field, fieldData) {
+        await requireProjectEditor(this.userId, projectId);
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
