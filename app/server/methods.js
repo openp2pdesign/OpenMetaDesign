@@ -16,6 +16,7 @@ import { CommentStats } from '../lib/collections/commentstats.js';
 import { InvitedUsersToProjects } from '../lib/collections/invited_users_to_projects.js';
 import { autoValueContext, updateProjectAsync } from './lib/auto_value_context.js';
 import { saveProjectChange, resampleStats } from './lib/save_project_change.js';
+import { requireLoggedIn, requireAdmin, requireSelfOrAdmin, requireProjectEditor, requireProjectOwnerOrAdmin } from './lib/permissions.js';
 let diff = require('deep-diff');
 const NodeGeocoder = require('node-geocoder');
 
@@ -55,28 +56,12 @@ var contradictionLevel = async function(firstNode, secondNode) {
     return level;
 }
 
-// Throws unless the user calling the method is an admin.
-var requireAdmin = async function(userId) {
-    if (!userId || !await Roles.userIsInRoleAsync(userId, 'admin')) {
-        throw new Meteor.Error('not-authorized', 'Only admins can do this.');
-    }
-};
-
-// Throws unless the user calling the method is the user to change, or an admin.
-var requireSelfOrAdmin = async function(userId, targetUserId) {
-    if (!userId || (userId !== targetUserId && !await Roles.userIsInRoleAsync(userId, 'admin'))) {
-        throw new Meteor.Error('not-authorized', 'You can only change your own profile.');
-    }
-};
-
 Meteor.methods({
     // Usernames starting with the given text, for the chat @-mention menu.
     // Only usernames go to the client.
     'autocompleteUsernames': async function(prefix) {
         check(prefix, Match.Where(p => typeof p === 'string' && p.length <= 100));
-        if (!this.userId) {
-            throw new Meteor.Error('not-authorized', 'You must be logged in.');
-        }
+        requireLoggedIn(this.userId);
         var escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         var users = await Meteor.users.find({
             'username': { $regex: '^' + escaped, $options: 'i' }
