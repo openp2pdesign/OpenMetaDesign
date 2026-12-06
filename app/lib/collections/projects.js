@@ -527,14 +527,16 @@ export const ProjectSchema = new SimpleSchema({
         type: Array,
     },
     'versions.$': VersionSchema,
-    // The number of versions (versions.length): 1 when the project is
-    // created, then set only by the update that pushes a version
+    // The number of versions (versions.length): the number inserted with
+    // the project (none: createProject's first version is pushed after), then
+    // set only by the update that pushes a version
     // (server/lib/save_project_change.js); any other update leaves it alone
     versionsCount: {
         type: Number,
         autoValue: function() {
             if (this.isInsert) {
-                return 1;
+                var versions = this.field('versions');
+                return versions.isSet && Array.isArray(versions.value) ? versions.value.length : 0;
             }
             var versionsCount = autoValueVersionsCount(this);
             if (versionsCount !== undefined) {

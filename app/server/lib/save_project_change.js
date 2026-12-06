@@ -323,13 +323,17 @@ const pushVersion = async function(userId, projectId, versionDiff) {
 // Some methods write their own documents between these steps: afterVersion
 // runs between 1 and 2, beforeStats between 2 and 3, so that the writes
 // happen in the order they always have.
-export const saveProjectChange = async function({ projectId, oldDoc, userId, afterVersion, beforeStats }) {
+// versionDiff (optional): the version's diff, already computed (createProject's
+// first version), instead of the one between oldDoc and the project.
+export const saveProjectChange = async function({ projectId, oldDoc, userId, afterVersion, beforeStats, versionDiff }) {
     // Save the version of the changes in the Project
-    var newVersion = await Projects.findOneAsync({
-        '_id': projectId
-    });
-    var differences = diff(oldDoc, newVersion);
-    await pushVersion(userId, projectId, JSON.stringify(differences));
+    if (versionDiff === undefined) {
+        var newVersion = await Projects.findOneAsync({
+            '_id': projectId
+        });
+        versionDiff = JSON.stringify(diff(oldDoc, newVersion));
+    }
+    await pushVersion(userId, projectId, versionDiff);
     if (afterVersion) {
         await afterVersion();
     }

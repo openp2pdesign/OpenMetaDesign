@@ -216,12 +216,13 @@ Meteor.methods({
                 "diff": "First version"
             }]
         }
-        // Get the first version diff
+        // Get the first version diff (from an empty project to this one, as
+        // it always was), stored as a string: get it back with JSON.parse()
         var differences = diff({}, newProject);
-        // Store it as a string
-        newProject.versions[0].diff = JSON.stringify(differences);
-        // Get back the value with: JSON.parse()
-        // Save the the first version of the project
+        var firstVersionDiff = JSON.stringify(differences);
+        // Save the project; its first version is pushed by saveProjectChange
+        // below, like every other change
+        newProject.versions = [];
         var projectId = await Projects.insertAsync(newProject, await autoValueContext(this.userId));
         console.log("Project", projectId, "created successfully.");
         // Create the Project stats with a first Edit
@@ -248,6 +249,14 @@ Meteor.methods({
             "users": []
         }
         await InvitedUsersToProjects.insertAsync(firstInvitedUsers);
+        // Version 1, the creator in users[], the creation as the first edit
+        // in the stats
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: {},
+            userId: this.userId,
+            versionDiff: firstVersionDiff
+        });
         // Return the project id
         return projectId;
     },
