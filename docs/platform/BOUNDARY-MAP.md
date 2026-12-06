@@ -218,6 +218,8 @@ What a product has to provide, from this map:
 
 ### The contract, version 1 (what the product exports)
 
+*Superseded by `PRODUCT-CONTRACT.md` (platform 0.1, branch `platform-contract`), written after a second product ran on the platform: optional hooks with defaults, `pages`, `product.json`.*
+
 1. Schema: `projectFields` (added to `ProjectSchema` before `attachSchema`), sub-schemas, its own collections.
 2. Server (`server.js`): its methods and publications; `initialProject()` (the product fields of a new project, merged by `createProject` in the same key order), `editableProjectFields` (for `editProjectField`), `removeProjectData(projectId)` (for `deleteProject`), `discussionTarget(id)` and `discussionAdded(id, discussionId, writeOptions)` (for `updateDiscussion`).
 3. Client (`client.js`): `projectPage` = `{ tabs, visualization, info, events, subscriptions }`. The project page shows the product's tabs with the platform's (discussions 30, JSON 60, versions 70), ordered by `order`; renders `visualization` and `info` with `Template.dynamic`; adds `events` to `ProjectsViz`; subscribes to `subscriptions`. It adds its tables to `Tables`.

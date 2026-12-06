@@ -9,9 +9,10 @@
 # - A folder that is not a git repo, or any folder with --copy: copied (without
 #   its .git).
 # The slot must be empty, or --force replaces it. --force refuses if the slot
-# has changes that are not saved anywhere: uncommitted changes to the files
-# git tracks in this repo (OpenMetaDesign's product is tracked here), or a
-# product repo in the slot with uncommitted or unpushed work.
+# has changes that are not saved anywhere: a product repo in the slot with
+# uncommitted or unpushed work, a copied product edited since it was copied
+# (the .use-product file records its checksum), or uncommitted changes to the
+# files git tracks in this repo (OpenMetaDesign's product is tracked here).
 # The product must have product.json, both.js, server.js and client.js, and
 # product.json's "platform" must be this platform's version (platformVersion in
 # app/imports/platform/api.js).
@@ -38,6 +39,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 slot="$root/app/imports/product"
 api="$root/app/imports/platform/api.js"
 die() { echo "use-product: $*" >&2; exit 1; }
+# A checksum of a folder's files (not .git, not .use-product)
+checksum() { (cd "$1" && find . -type f ! -path './.git/*' ! -name .use-product | LC_ALL=C sort | while read -r f; do shasum "$f"; done | shasum | cut -d' ' -f1); }
 
 platform="$(sed -n "s/^export const platformVersion = '\([^']*\)'.*/\1/p" "$api")"
 [ -n "$platform" ] || die "no platformVersion in $api"
@@ -53,6 +56,8 @@ esac
 if [ $is_url = 1 ] && [ $copy = 1 ]; then die "--copy needs a local folder"; fi
 
 # The slot: empty, or replaced with --force when nothing in it would be lost
+# (removed only once the new product has passed its checks)
+replace=0
 if [ -e "$slot" ] && [ -n "$(ls -A "$slot")" ]; then
   [ $force = 1 ] || die "the slot app/imports/product is not empty: use --force to replace it"
   if [ -d "$slot/.git" ]; then
@@ -62,11 +67,14 @@ if [ -e "$slot" ] && [ -n "$(ls -A "$slot")" ]; then
     else
       die "the product in the slot is a git repo whose branch has no upstream: push it, or move it out of the slot"
     fi
+  elif [ -f "$slot/.use-product" ]; then
+    [ "$(sed -n 's/^checksum //p' "$slot/.use-product")" = "$(checksum "$slot")" ] || \
+      die "the product in the slot was changed since it was copied there: save it elsewhere first"
   else
     [ -z "$(git -C "$root" status --porcelain -- app/imports/product)" ] || \
       die "app/imports/product has uncommitted changes in this repo (git status app/imports/product)"
   fi
-  rm -rf "$slot"
+  replace=1
 fi
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/use-product.XXXXXX")"
@@ -92,6 +100,10 @@ read -r name wants < <(node -e '
   console.log(p.name + " " + p.platform);' "$p/product.json") || die "bad product.json"
 [ "$wants" = "$platform" ] || die "$name is written for platform $wants, this is platform $platform"
 
+[ $replace = 0 ] || rm -rf "$slot"
+if [ "$how" = copied ]; then
+  printf 'source %s\nchecksum %s\n' "$src" "$(checksum "$p")" > "$p/.use-product"
+fi
 mkdir -p "$(dirname "$slot")"
 mv "$p" "$slot"
 echo "use-product: $name $how into app/imports/product (platform $platform)"

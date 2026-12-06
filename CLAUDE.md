@@ -59,7 +59,7 @@ The repo has no automated tests. Regression scripts live **outside** the repo, i
 - `methods-trace.js <out.json>`: calls every project method on a fresh project and dumps the resulting documents. Run it before and after any change to `server/methods.js` and diff the two dumps.
 - `chat-trace.js`, `security.js`, `security2.js`: the chat, and methods and publications as anonymous, normal and admin users.
 - `permissions.js`: the permission rules above, as owner, invited, not invited, admin and anonymous users.
-- `delete-activity.js`, `versions.js`, `create-project.js`, `activity-elements.js`, `chat-avatar.js`: deleting an activity with its flows and contradictions, version numbering (also with parallel edits), project creation, the ActivityElements copies, the chat avatar from the server.
+- `delete-activity.js`, `versions.js`, `create-project.js`, `activity-elements.js`, `chat-avatar.js`, `discussion-attach.js`: deleting an activity with its flows and contradictions, version numbering (also with parallel edits), project creation, the ActivityElements copies, the chat avatar from the server, a discussion's id recorded in its activity, flow or contradiction.
 
 ## Platform plan (in progress)
 
@@ -71,6 +71,8 @@ OpenMetaDesign is being split into a shared platform and products, so that other
 - First step, done: `saveProjectChange` (`app/server/lib/save_project_change.js`) is the platform function for "a project changed": it pushes the version (numbered `versions.length + 1`, atomically, so numbers go 1, 2, 3... and `versionsCount` equals `versions.length`), adds the user to `users[]`, counts the edit and resamples the stats. Every domain method and `createProject` use it.
 - Done, on branch `platform-split`: the product's collections, schemas, methods, publications, templates, tables, globals, brand and texts are in `app/imports/product/`. Check every change with `../test-scripts/checkpoint.sh <label>` (all scripts, compared with the baseline).
 - Rules for product code: import templates explicitly (`.html`, `.css`, `.js`); nothing in the platform may read a product template at load time; product CSS comes after the platform's in the cascade; declare implicit globals in `imports/product/ui/globals.js`.
+- Done, on branch `platform-contract`: a second, minimal product (`../product-template`, its own local git repo: projects with notes) runs on the platform. The contract a product follows (files, hooks, `projectPage`, `pages`, brand, platform API, `product.json` with the platform version) is `docs/platform/PRODUCT-CONTRACT.md`. `bin/use-product <git URL or folder>` puts a product in the slot (`--force` replaces it, refusing if work would be lost); to get OMD's back: `rm -rf app/imports/product && git checkout -- app/imports/product`.
+- The test scripts read `BASE` (default `http://localhost:3000`; MongoDB on its port + 1). `routes.js`, `security.js`, `permissions.js` and `chat-trace.js` run against any product; `notes.js` is the template product's.
 - What is left: `docs/platform/TODO.md`.
 
 ## Known leftovers
