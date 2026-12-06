@@ -20,6 +20,9 @@ import { requireLoggedIn, requireAdmin, requireSelfOrAdmin, requireProjectEditor
 let diff = require('deep-diff');
 const NodeGeocoder = require('node-geocoder');
 
+// The fields of a project that editProjectField can change
+const editableProjectFields = ['title', 'description', 'release', 'license', 'community', 'designers'];
+
 // A function for getting the level of a contradiction
 var contradictionLevel = async function(firstNode, secondNode) {
     // Compute the level of contradiction
@@ -291,6 +294,11 @@ Meteor.methods({
     },
     'editProjectField': async function(projectId, field, fieldData) {
         await requireProjectEditor(this.userId, projectId);
+        // Only the project's own texts: the other fields (versions, users,
+        // processes...) are written by their own methods
+        if (!editableProjectFields.includes(field)) {
+            throw new Meteor.Error('invalid-field', 'This field of the project cannot be edited here.');
+        }
         // Load the Project
         var thisProject = await Projects.findOneAsync({
             '_id': projectId
@@ -1002,6 +1010,19 @@ Meteor.methods({
         // Get the project id from the roomId
         var projectId = roomId.split("-")[0];
         var writeOptions = await autoValueContext(this.userId);
+        // The comment's author is the logged-in user, whatever the arguments
+        // say; only the comment's own fields are kept
+        check(discussionData, Match.ObjectIncluding({
+            commentId: String,
+            body: String
+        }));
+        discussionData = {
+            "commentId": discussionData.commentId,
+            "body": discussionData.body,
+            "createdBy": writeOptions.extendAutoValueContext.username,
+            "createdByID": this.userId,
+            "createdAt": discussionData.createdAt
+        };
         // Look for existing discussions
         var existingDiscussion = await Discussions.findOneAsync({
             'roomId': roomId
