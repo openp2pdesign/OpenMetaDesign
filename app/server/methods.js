@@ -677,10 +677,36 @@ Meteor.methods({
         thisProcess = _.find(thisProject.processes, function(obj) {
             return obj.id === processId;
         });
+        var thisActivity = _.find(thisProcess.activities, function(obj) {
+            return obj.id === activityId;
+        });
         var thisNewActivities = thisProcess.activities.filter(function(obj) {
             return obj.id !== activityId;
         });
-        // Apply changes by updating the whole Project
+        // The flows connected to the activity (they join activities), and
+        // the contradictions connected to it (they join activity elements:
+        // subject, object...)
+        var elementIds = [];
+        if (thisActivity) {
+            for (let element of ["subject", "object", "outcome", "tools", "rules", "roles", "community"]) {
+                if (thisActivity[element] && thisActivity[element].id) {
+                    elementIds.push(thisActivity[element].id);
+                }
+            }
+        }
+        var flowIds = (thisProject.flows || []).filter(function(flow) {
+            return flow.firstNode === activityId || flow.secondNode === activityId;
+        }).map(function(flow) {
+            return flow.id;
+        });
+        var contradictionIds = (thisProject.contradictions || []).filter(function(contradiction) {
+            return elementIds.includes(contradiction.firstNode) || elementIds.includes(contradiction.secondNode) ||
+                contradiction.firstNode === activityId || contradiction.secondNode === activityId;
+        }).map(function(contradiction) {
+            return contradiction.id;
+        });
+        // Apply changes by updating the whole Project: the activity, its
+        // flows and its contradictions go in one update (one version)
         try {
             await updateProjectAsync(this.userId, {
                 '_id': projectId,
@@ -688,19 +714,32 @@ Meteor.methods({
             }, {
                 $set: {
                     'processes.$.activities': thisNewActivities
+                },
+                $pull: {
+                    'flows': {
+                        'id': {
+                            $in: flowIds
+                        }
+                    },
+                    'contradictions': {
+                        'id': {
+                            $in: contradictionIds
+                        }
+                    }
                 }
             });
         } catch (error) {
             throw new Meteor.Error("method_error", error.reason);
         }
-        console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
+        console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "with", flowIds.length, "flows and", contradictionIds.length, "contradictions successfully.");
         // New version, user, stats (and this method's own writes in between)
         await saveProjectChange({
             projectId: projectId,
             oldDoc: oldVersion,
             userId: this.userId,
             beforeStats: async () => {
-                // Delete activities and activity elements
+                // Delete the activity, its activity elements, flows and
+                // contradictions in their own collections
                 await Activities.removeAsync({
                     '_id': activityId,
                     'projectId': projectId
@@ -709,26 +748,20 @@ Meteor.methods({
                     "activityId": activityId,
                     "projectId": projectId
                 });
+                await Flows.removeAsync({
+                    '_id': {
+                        $in: flowIds
+                    },
+                    'projectId': projectId
+                });
+                await Contradictions.removeAsync({
+                    '_id': {
+                        $in: contradictionIds
+                    },
+                    'projectId': projectId
+                });
             }
         });
-        // Remove associated flows
-        for (let flow in thisProject.flows) {
-            if (thisProject.flows[flow].firstNode == activityId) {
-                await Meteor.callAsync('deleteFlow', thisProject.flows[flow]._id, projectId);
-            }
-            if (thisProject.flows[flow].secondNode == activityId) {
-                await Meteor.callAsync('deleteFlow', thisProject.flows[flow]._id, projectId);
-            }
-        }
-        // Remove associated contradictions
-        for (let contradiction in thisProject.contradictions) {
-            if (thisProject.contradictions[contradiction].firstNode == activityId) {
-                await Meteor.callAsync('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
-            }
-            if (thisProject.contradictions[contradiction].secondNode == activityId) {
-                await Meteor.callAsync('deleteContradiction', thisProject.contradictions[contradiction]._id, projectId);
-            }
-        }
     },
     'deleteActivityButNotFlowsContradictions': async function(projectId, processId, activityId) {
         await requireProjectEditor(this.userId, projectId);
