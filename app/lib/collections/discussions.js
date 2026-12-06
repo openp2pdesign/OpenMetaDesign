@@ -57,8 +57,8 @@ SimpleChat.configure ({
         return true;
     },
     // Anonymous users can't send messages. (Only a synchronous check fits
-    // here: whether the user can edit the project is checked by
-    // updateDiscussion, see onNewMessage.)
+    // here: whether the user can edit the project is checked on the server
+    // by canPost, see server/chat.js, before the message is saved.)
     allow: function (message, roomId, username, avatar, name) {
         return !!this.userId;
     },
