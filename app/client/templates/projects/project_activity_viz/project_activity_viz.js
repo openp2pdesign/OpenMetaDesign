@@ -1,7 +1,5 @@
-// Load Britecharts
-import LineChart from 'britecharts/dist/umd/line.min.js';
-import colors from 'britecharts/dist/umd/colors.min.js';
-import tooltip from 'britecharts/dist/umd/tooltip.min.js';
+// Load Britecharts (the line chart from its sources: see britecharts_line.js)
+import LineChart from './britecharts_line.js';
 import 'britecharts/dist/css/britecharts.min.css';
 var d3Selection = require('d3-selection');
 // jquery
@@ -36,8 +34,7 @@ Template.ProjectActivityViz.onRendered(function() {
         $("#js-chart-container").empty();
         // Initialize the chart
         let container = d3Selection.select('#js-chart-container'),
-            lineChart = new LineChart(),
-            chartTooltip = new tooltip();
+            lineChart = new LineChart();
         // Make the chart fit into the bootstrap columns
         let containerWidth = container.node() ? container.node().getBoundingClientRect().width : false;
         var margin = {
