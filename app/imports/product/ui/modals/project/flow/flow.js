@@ -1,4 +1,4 @@
-import { tabTooltips } from '../../../../lib/tab_tooltips.js';
+import { tabTooltips } from '/imports/platform/api.js';
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
@@ -7,24 +7,24 @@ PNotify.prototype.options.styling = "fontawesome";
 // jquery
 import { $ } from 'meteor/jquery';
 // Load Projects and Settings
-import { Projects } from '../../../../../lib/collections/projects.js';
-import { Settings } from '../../../../../lib/collections/settings.js';
+import { Projects } from '/imports/platform/api.js';
+import { Settings } from '/imports/platform/api.js';
 import { Activities } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Flows } from '/imports/product/both.js';
 
 /*****************************************************************************/
-/* Contradiction: Event Handlers */
+/* Flow: Event Handlers */
 /*****************************************************************************/
-Template.Contradiction.events({
-    // Delete the contradiction
-    'click #delete-contradiction-button': function(event, template) {
+Template.Flow.events({
+    // Delete the flow
+    'click #delete-flow-button': function(event, template) {
         event.preventDefault();
-        Meteor.call('deleteContradiction', thisContradictionID, thisProjectID, function(error, result) {
+        Meteor.call('deleteFlow', thisFlowID, thisProjectID, function(error, result) {
             if (error) {
                 var errorNotice = new PNotify({
                     type: 'error',
                     title: 'Error',
-                    text: 'There was an error in deleting the contradiction',
+                    text: 'There was an error in deleting the flow',
                     icon: 'fa fa-random',
                     addclass: 'pnotify stack-topright',
                     animate: {
@@ -43,12 +43,12 @@ Template.Contradiction.events({
                 });
             } else {
                 // Close the modal, since there is no activity any longer
-                Modal.hide('Contradiction');
+                Modal.hide('Flow');
                 // Add notification
                 var successNotice = new PNotify({
                     type: 'success',
                     title: 'Success',
-                    text: 'Contradiction successfully deleted.',
+                    text: 'Flow successfully deleted.',
                     icon: 'fa fa-random',
                     addclass: 'pnotify stack-topright',
                     animate: {
@@ -70,9 +70,9 @@ Template.Contradiction.events({
     }
 });
 /*****************************************************************************/
-/* Contradiction: Helpers */
+/* Flow: Helpers */
 /*****************************************************************************/
-Template.Contradiction.helpers({
+Template.Flow.helpers({
     activities: function() {
         // Return only the activities in the current project
         return Activities.find({
@@ -80,18 +80,18 @@ Template.Contradiction.helpers({
         }).fetch();
     },
     data: function() {
-        // Get the contradiction data
-        var thisData = Contradictions.findOne({
-            '_id': this.contradictionId
+        // Get the flow data
+        var thisData = Flows.findOne({
+            '_id': this.flowId
         });
         // If there is data... then return it
         if (thisData) {
             // Add the data for the nodes
             thisData.firstNodeData = Activities.findOne({
-                '_id': thisData.contradictionData.firstNode
+                '_id': thisData.flowData.firstNode
             });
             thisData.secondNodeData = Activities.findOne({
-                '_id': thisData.contradictionData.secondNode
+                '_id': thisData.flowData.secondNode
             });
             // Return the data
             return thisData;
@@ -111,21 +111,21 @@ Template.Contradiction.helpers({
 });
 
 /*****************************************************************************/
-/* Contradiction: Lifecycle Hooks */
+/* Flow: Lifecycle Hooks */
 /*****************************************************************************/
-Template.Contradiction.onCreated(function() {
+Template.Flow.onCreated(function() {
     Meteor.subscribe('projects');
     Meteor.subscribe('activities');
-    Meteor.subscribe('contradictions');
+    Meteor.subscribe('flows');
     // Load variables
     thisProjectID = this.data.projectId;
     if (this.data.mode === "edit") {
-        thisContradictionID = this.data.contradictionId;
-        Session.set('discussionToShow', thisProjectID + "-" + thisContradictionID);
+        thisFlowID = this.data.flowId;
+        Session.set('discussionToShow', thisProjectID + "-" + thisFlowID);
     }
 });
 
-Template.Contradiction.onRendered(function() {
+Template.Flow.onRendered(function() {
     // Add tooltip to the tabs
     tabTooltips(this, {
         trigger: 'hover',
@@ -133,4 +133,4 @@ Template.Contradiction.onRendered(function() {
     });
 });
 
-Template.Contradiction.onDestroyed(function() {});
+Template.Flow.onDestroyed(function() {});

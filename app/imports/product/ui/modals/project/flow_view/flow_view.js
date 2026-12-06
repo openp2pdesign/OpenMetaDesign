@@ -3,8 +3,8 @@ import { $ } from 'meteor/jquery';
 // Viz
 import d3 from 'd3';
 // Load Projects and Settings
-import { Projects } from '../../../../../lib/collections/projects.js';
-import { Settings } from '../../../../../lib/collections/settings.js';
+import { Projects } from '/imports/platform/api.js';
+import { Settings } from '/imports/platform/api.js';
 import { Activities } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 

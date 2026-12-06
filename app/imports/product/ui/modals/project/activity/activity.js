@@ -1,4 +1,4 @@
-import { tabTooltips } from '../../../../lib/tab_tooltips.js';
+import { tabTooltips } from '/imports/platform/api.js';
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
@@ -9,8 +9,8 @@ import { $ } from 'meteor/jquery';
 // Random id
 import { Random } from 'meteor/random';
 // Load Projects and Settings
-import { Projects } from '../../../../../lib/collections/projects.js';
-import { Settings } from '../../../../../lib/collections/settings.js';
+import { Projects } from '/imports/platform/api.js';
+import { Settings } from '/imports/platform/api.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).

@@ -8,10 +8,10 @@ import { $ } from 'meteor/jquery';
 // Random id
 import {  Random } from 'meteor/random';
 // Date and time pickers
-import { inlineDateTimePicker, pickedDate } from '../../../../lib/datetimepicker.js';
+import { inlineDateTimePicker, pickedDate } from '/imports/platform/api.js';
 // Load Projects and Settings
-import { Projects } from '../../../../../lib/collections/projects.js';
-import { Settings } from '../../../../../lib/collections/settings.js';
+import { Projects } from '/imports/platform/api.js';
+import { Settings } from '/imports/platform/api.js';
 
 /*****************************************************************************/
 /* ActivityEdit: Event Handlers */
