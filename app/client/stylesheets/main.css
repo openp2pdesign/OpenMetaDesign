@@ -56,6 +56,14 @@
     background-color: #f1f1f1;
 }
 
+/* Navbar links in Bootstrap 3's link blue (Bootstrap 5's navbar links are grey) */
+.navbar
+{
+    --bs-navbar-color: #337ab7;
+    --bs-navbar-hover-color: #23527c;
+    --bs-navbar-active-color: #337ab7;
+}
+
 /* Vertical alignment of the avatar image in the navbar */
 .navbar-nav
 {
