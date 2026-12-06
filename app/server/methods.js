@@ -406,48 +406,22 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "added to process", processId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            afterVersion: async () => {
+                // Update activities count
+                await updateProjectAsync(this.userId, {
+                    '_id': projectId
+                }, {
+                    $set: {
+                        'activitiesCount': activityData.number
+                    }
+                });
             }
         });
-        // Update activities count
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $set: {
-                'activitiesCount': activityData.number
-            }
-        });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'editActivity': async function(projectId, processId, activityId, activityData) {
         // Load the Project
@@ -486,61 +460,35 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
-            }
-        });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update activities collection
-        await Activities.updateAsync({
-            '_id': activityId
-        }, {
-            $set: {
-                'activityData': activityData
-            }
-        }, await autoValueContext(this.userId));
-        // Update activity elements collection
-        for (let element in activityData) {
-            if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
-                await ActivityElements.updateAsync({
-                    "activityId": activityId,
-                    "activityElementId": activityData[element].id,
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Update activities collection
+                await Activities.updateAsync({
+                    '_id': activityId
                 }, {
                     $set: {
-                        'activityElementData': activityData[element]
+                        'activityData': activityData
                     }
-                });
+                }, await autoValueContext(this.userId));
+                // Update activity elements collection
+                for (let element in activityData) {
+                    if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
+                        await ActivityElements.updateAsync({
+                            "activityId": activityId,
+                            "activityElementId": activityData[element].id,
+                        }, {
+                            $set: {
+                                'activityElementData': activityData[element]
+                            }
+                        });
+                    }
+                }
             }
-        }
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
         });
-        await resampleStats(projectId);
     },
     'editActivityNewProcess': async function(projectId, oldProcessId, newProcessId, activityId, activityData) {
         // Load the Project
@@ -597,63 +545,37 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "moved to process", newProcessId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
-            }
-        });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update activities collection
-        await Activities.updateAsync({
-            '_id': activityId
-        }, {
-            $set: {
-                "processId": newProcessId,
-                'activityData': activityData
-            }
-        }, await autoValueContext(this.userId));
-        // Update activity elements collection
-        for (let element in activityData) {
-            if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
-                await ActivityElements.updateAsync({
-                    "activityId": activityId,
-                    "processId": newProcessId,
-                    "activityElementId": activityData[element].id,
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Update activities collection
+                await Activities.updateAsync({
+                    '_id': activityId
                 }, {
                     $set: {
-                        'activityElementData': activityData[element]
+                        "processId": newProcessId,
+                        'activityData': activityData
                     }
-                });
+                }, await autoValueContext(this.userId));
+                // Update activity elements collection
+                for (let element in activityData) {
+                    if (element == "subject" || element == "object" || element == "outcome" || element == "tools" || element == "rules" || element == "roles" || element == "community") {
+                        await ActivityElements.updateAsync({
+                            "activityId": activityId,
+                            "processId": newProcessId,
+                            "activityElementId": activityData[element].id,
+                        }, {
+                            $set: {
+                                'activityElementData': activityData[element]
+                            }
+                        });
+                    }
+                }
             }
-        }
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
         });
-        await resampleStats(projectId);
     },
     'editActivityLocation': async function(projectId, processId, activityId, activityLocationData) {
         // Load the Project
@@ -722,48 +644,22 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "updated in process", processId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Update activities collection
+                await Activities.updateAsync({
+                    '_id': activityId
+                }, {
+                    $set: {
+                        'activityData.location': activityLocationData
+                    }
+                }, await autoValueContext(this.userId));
             }
         });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Update activities collection
-        await Activities.updateAsync({
-            '_id': activityId
-        }, {
-            $set: {
-                'activityData.location': activityLocationData
-            }
-        }, await autoValueContext(this.userId));
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'deleteActivity': async function(projectId, processId, activityId) {
         // Load the Project
@@ -793,47 +689,21 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Delete activities and activity elements
+                await Activities.removeAsync({
+                    '_id': activityId
+                });
+                await ActivityElements.removeAsync({
+                    "activityId": activityId
+                });
             }
         });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Delete activities and activity elements
-        await Activities.removeAsync({
-            '_id': activityId
-        });
-        await ActivityElements.removeAsync({
-            "activityId": activityId
-        });
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
         // Remove associated flows
         for (let flow in thisProject.flows) {
             if (thisProject.flows[flow].firstNode == activityId) {
@@ -881,47 +751,21 @@ Meteor.methods({
             throw new Meteor.Error("method_error", error.reason);
         }
         console.log("Activity", activityId, "deleted from process", processId, "of project", projectId, "successfully.");
-        // Save the version of the changes in the Project
-        var newVersion = await Projects.findOneAsync({
-            '_id': projectId
-        });
-        var differences = diff(oldVersion, newVersion);
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $push: {
-                "versions": {
-                    "number": thisProject.versionsCount + 1,
-                    "diff": JSON.stringify(differences)
-                }
+        // New version, user, stats (and this method's own writes in between)
+        await saveProjectChange({
+            projectId: projectId,
+            oldDoc: oldVersion,
+            userId: this.userId,
+            beforeStats: async () => {
+                // Delete activities and activity elements
+                await Activities.removeAsync({
+                    '_id': activityId
+                });
+                await ActivityElements.removeAsync({
+                    "activityId": activityId
+                });
             }
         });
-        // Add the user to the list of users of the project
-        var currentUser = await Meteor.userAsync();
-        await updateProjectAsync(this.userId, {
-            '_id': projectId
-        }, {
-            $addToSet: {
-                "users": {
-                    "id": currentUser._id,
-                    "username": currentUser.username
-                }
-            }
-        });
-        // Delete activities and activity elements
-        await Activities.removeAsync({
-            '_id': activityId
-        });
-        await ActivityElements.removeAsync({
-            "activityId": activityId
-        });
-        // Update the stats
-        await EditStats.insertAsync({
-            'projectId': projectId,
-            "value": 1,
-            "date": new Date(),
-        });
-        await resampleStats(projectId);
     },
     'addFlow': async function(projectId, flowData) {
         // Load the Project
