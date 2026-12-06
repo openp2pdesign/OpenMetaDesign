@@ -13,16 +13,22 @@
 # uncommitted or unpushed work, a copied product edited since it was copied
 # (the .use-product file records its checksum), or uncommitted changes to the
 # files git tracks in this repo (OpenMetaDesign's product is tracked here).
-# The product must have product.json, both.js, server.js and client.js, and
+# The product must have product.json, both.js, server.js and client.js;
 # product.json's "platform" must be this platform's version (platformVersion in
-# app/imports/platform/api.js).
+# app/imports/platform/api.js), and every template the product defines must
+# start with product.json's "prefix". product.json's "license" is reported: a
+# product keeps its own licence, which must be compatible with the platform's
+# AGPL-3.0 (the two are served together); a product without one gets a warning.
+# The product's public/ folder, if any, is copied to app/public/product/ (served
+# at /product/...; app/scripts/copy-product-public.js, also run by
+# `meteor npm install` and the Dockerfile).
 #
 # To get OpenMetaDesign's product back, in this repo:
 #   rm -rf app/imports/product && git checkout -- app/imports/product
 # Stop `meteor run` first: Meteor rebuilds as soon as the slot changes.
 set -euo pipefail
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 copy=0; force=0; src=""
 for arg in "$@"; do
   case "$arg" in
@@ -94,11 +100,16 @@ p="$tmp/product"
 for f in product.json both.js server.js client.js; do
   [ -f "$p/$f" ] || die "the product has no $f (see docs/platform/PRODUCT-CONTRACT.md)"
 done
-read -r name wants < <(node -e '
+read -r name wants prefix license < <(node -e '
   const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
-  if (!p.name || !p.platform) { console.error("product.json needs name and platform"); process.exit(1); }
-  console.log(p.name + " " + p.platform);' "$p/product.json") || die "bad product.json"
+  if (!p.name || !p.platform || !p.prefix) { console.error("product.json needs name, platform and prefix"); process.exit(1); }
+  if (!/^[A-Z][A-Za-z0-9]*$/.test(p.prefix)) { console.error("product.json: prefix must be a capitalised word, like Tpl"); process.exit(1); }
+  console.log(p.name + " " + p.platform + " " + p.prefix + " " + (p.license ? String(p.license).replace(/\s+/g, "_") : "-"));' "$p/product.json") || die "bad product.json"
 [ "$wants" = "$platform" ] || die "$name is written for platform $wants, this is platform $platform"
+# Every template the product defines starts with its prefix (they share one
+# namespace with the platform's)
+bad="$(cd "$p" && grep -rhoE '<template name="[^"]+"' --include='*.html' . | sed 's/.*name="//; s/"$//' | grep -v "^$prefix" || true)"
+[ -z "$bad" ] || die "templates without the prefix $prefix (product.json): $(echo $bad)"
 
 [ $replace = 0 ] || rm -rf "$slot"
 if [ "$how" = copied ]; then
@@ -107,6 +118,13 @@ fi
 mkdir -p "$(dirname "$slot")"
 mv "$p" "$slot"
 echo "use-product: $name $how into app/imports/product (platform $platform)"
+# The product's public files, served at /product/...
+(cd "$root/app" && node scripts/copy-product-public.js)
+if [ "$license" = "-" ]; then
+  echo "use-product: warning: product.json has no \"license\": say which licence the product is under (it is served with the AGPL-3.0 platform, so it must be compatible with it; see docs/platform/PRODUCT-CONTRACT.md)"
+else
+  echo "use-product: $name is under the licence $license (served together with the platform, AGPL-3.0)"
+fi
 if [ -f "$slot/package.json" ]; then
   echo "use-product: the product has a package.json: its npm dependencies must also be in app/package.json (see docs/platform/PRODUCT-CONTRACT.md)"
 fi

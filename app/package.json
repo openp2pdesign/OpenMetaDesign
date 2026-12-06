@@ -3,8 +3,9 @@
     "private": true,
     "scripts": {
         "start": "meteor run",
-        "postinstall": "node scripts/copy-vendor-css.js",
-        "copy-css": "node scripts/copy-vendor-css.js"
+        "postinstall": "node scripts/copy-vendor-css.js && node scripts/copy-product-public.js",
+        "copy-css": "node scripts/copy-vendor-css.js",
+        "copy-product-public": "node scripts/copy-product-public.js"
     },
     "dependencies": {
         "@babel/runtime": "^7.29.17",

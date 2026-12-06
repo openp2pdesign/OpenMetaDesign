@@ -108,7 +108,7 @@ Template.VizLocations.onRendered(function() {
     var markersData = [];
     var activitiesWithoutLocation = [];
     var activityIcon = L.icon({
-        iconUrl: '/map/activityIconShadow.svg',
+        iconUrl: '/product/map/activityIconShadow.svg',
         iconSize: [38, 95],
         popupAnchor: [0, -7]
     });

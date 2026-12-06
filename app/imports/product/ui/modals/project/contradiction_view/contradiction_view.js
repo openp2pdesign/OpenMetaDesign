@@ -116,9 +116,9 @@ Template.ContradictionView.onRendered(function () {
 
     // Load SVG activity icons and create two groups
     // Activity 1
-    var activityIcon1 = loadSVG("as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(0,-15)");
+    var activityIcon1 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(0,-15)");
     // Activity 2
-    var activityIcon2 = loadSVG("as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(460,-15)");
+    var activityIcon2 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(460,-15)");
 
     // Visualize the contradiction in the SVG
     // Number and title of activities

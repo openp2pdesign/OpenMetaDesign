@@ -3,3 +3,6 @@ node_modules/
 client/lib/bootstrap/bootstrap.css
 client/lib/select2/select2.css
 client/lib/datetimepicker/tempus-dominus.css
+# The product's public files, copied from imports/product/public/ by
+# scripts/copy-product-public.js (postinstall, bin/use-product, Dockerfile)
+public/product/
