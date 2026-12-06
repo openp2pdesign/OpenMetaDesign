@@ -982,6 +982,11 @@ Meteor.methods({
         });
     },
     'updateDiscussion': async function(roomId, discussionData) {
+        // The room of a discussion is <projectId>-<element>: only the
+        // project's editors can add to it (also when the chat calls this
+        // method, with the user who sent the message)
+        check(roomId, String);
+        await requireProjectEditor(this.userId, roomId.split("-")[0]);
         // Get the project id from the roomId
         var projectId = roomId.split("-")[0];
         var writeOptions = await autoValueContext(this.userId);
@@ -1137,14 +1142,20 @@ Meteor.methods({
         }
     },
     'updateInvitedUsersToProject': async function(projectId, users) {
+        await requireProjectOwnerOrAdmin(this.userId, projectId);
+        check(users, [String]);
         var usersObjects = [];
         // Get the user id from the username
         for (let user in users) {
+            var invitedUser = await Meteor.users.findOneAsync({
+                "username": users[user]
+            });
+            if (!invitedUser) {
+                throw new Meteor.Error('user-not-found', 'There is no user ' + users[user] + '.');
+            }
             usersObjects.push({
                 "username": users[user],
-                "userId": (await Meteor.users.findOneAsync({
-                    "username": users[user]
-                }))._id
+                "userId": invitedUser._id
             });
         }
         // Apply changes by updating the document

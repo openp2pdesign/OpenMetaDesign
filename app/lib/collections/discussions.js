@@ -56,6 +56,12 @@ SimpleChat.configure ({
     publishChats: function (roomId, limit) {
         return true;
     },
+    // Anonymous users can't send messages. (Only a synchronous check fits
+    // here: whether the user can edit the project is checked by
+    // updateDiscussion, see onNewMessage.)
+    allow: function (message, roomId, username, avatar, name) {
+        return !!this.userId;
+    },
     onNewMessage: function(msg) {
         // Format a message as a comment
         var newComment = {
