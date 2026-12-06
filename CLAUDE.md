@@ -47,7 +47,7 @@ Checked on the server in every method, first, with `this.userId` (`app/server/li
 - `project.createdByID` and `createdBy` are set on insert only: no update changes them (an explicit `$set` is stripped).
 - `editProjectField` changes only `title`, `description`, `release`, `license`, `community`, `designers`; any other field is a `Meteor.Error('invalid-field')`.
 - Comments (`updateDiscussion`): the author and the date come from the server (logged-in user, server time), never from the arguments.
-- Chat (`server/chat.js`, simple-chat's `canPost`, `requireLogin`, `usernameFromUser`, `nameFromUser`): only the editors of the room's project can post, checked before the message is saved; joining, receipts and views need a logged-in user; usernames and display names come from the server.
+- Chat (`server/chat.js`, simple-chat's `canPost`, `requireLogin`, `usernameFromUser`, `nameFromUser`, `avatarFromUser`): only the editors of the room's project can post, checked before the message is saved; joining, receipts and views need a logged-in user; usernames, display names and avatars (the Gravatar of the account's email, not the client-writable `profile.avatar`) come from the server.
 
 `../test-scripts/permissions.js` checks all of this.
 
@@ -59,7 +59,7 @@ The repo has no automated tests. Regression scripts live **outside** the repo, i
 - `methods-trace.js <out.json>`: calls every project method on a fresh project and dumps the resulting documents. Run it before and after any change to `server/methods.js` and diff the two dumps.
 - `chat-trace.js`, `security.js`, `security2.js`: the chat, and methods and publications as anonymous, normal and admin users.
 - `permissions.js`: the permission rules above, as owner, invited, not invited, admin and anonymous users.
-- `delete-activity.js`, `versions.js`, `create-project.js`: deleting an activity with its flows and contradictions, version numbering (also with parallel edits), project creation.
+- `delete-activity.js`, `versions.js`, `create-project.js`, `activity-elements.js`, `chat-avatar.js`: deleting an activity with its flows and contradictions, version numbering (also with parallel edits), project creation, the ActivityElements copies, the chat avatar from the server.
 
 ## Platform plan (in progress)
 
@@ -75,4 +75,4 @@ OpenMetaDesign is being split into a shared platform and products, so that other
 
 - `client/head.html` title is `÷÷÷Open Meta Design`; it will come from the product's brand config.
 - `Meteor.publish('projects')` sends all projects to every subscriber. Do not change that during the split: it needs a decision first.
-- The `ActivityElements` collection is a copy of the elements embedded in the project's activities. `editActivity` and `editActivityNewProcess` never update it (their selector uses `activityElementId`, a field that doesn't exist), so element descriptions there go stale after an edit. The `autocompleteActivityElements` publication and the `ActivityElementPill` template are unused.
+- The `ActivityElements` collection is a copy of the elements embedded in the project's activities, kept in step by the activity methods. Documents written before `fix/data-bugs` may still have stale descriptions or `processId` (no rebuild script, by decision).
