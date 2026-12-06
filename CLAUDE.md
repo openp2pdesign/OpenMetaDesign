@@ -43,6 +43,8 @@ Checked on the server in every method, first, with `this.userId` (`app/server/li
 - Admin methods (`addAdmin`, `deleteAdmin`, `deleteUser`, `updateSettings`): admins only. The `updateUser*` methods: the user or an admin.
 - Reading is unchanged: everything is published to every logged-in user.
 - Methods that write activities, flows or contradictions select them by id and project id, so that an editor of one project can't reach another's.
+- `editProjectField` changes only `title`, `description`, `release`, `license`, `community`, `designers`. Comment authors (`updateDiscussion`) are the logged-in user, never taken from the arguments.
+- Chat (`server/chat.js`, simple-chat's `canPost`, `requireLogin`, `usernameFromUser`): only the editors of the room's project can post, checked before the message is saved; usernames come from the server.
 
 `../test-scripts/permissions.js` checks all of this.
 
