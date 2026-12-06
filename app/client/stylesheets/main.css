@@ -84,16 +84,6 @@
     --bs-body-font-size: 14px;
 }
 
-/* britecharts.min.css sizes the axis labels of every chart (the timeline's
-   too) in rem, for Bootstrap 3's 10px root: Bootstrap 5's root is 16px.
-   (britecharts' CSS is imported, so it comes after this file: hence svg.) */
-svg .tick text,
-svg .x-axis-label,
-svg .y-axis-label
-{
-    font-size: 10px;
-}
-
 /* The small logo's drawing is at the top of a square SVG: show the navbar's
    height of it (Bootstrap 3 had a fixed-height brand) */
 .navbar-brand
