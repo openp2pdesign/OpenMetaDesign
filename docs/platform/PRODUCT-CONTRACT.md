@@ -1,6 +1,6 @@
 # The product contract (platform 0.2)
 
-What a product must give the platform, and what it gets from it. Written from what the minimal second product, the template product (`../product-template`: projects with notes), needed on branch `platform-contract` (platform 0.1), and changed on branch `platform-api` (platform 0.2, December 2026): one declaration per entry file (`defineProduct`), `editProject`, settings fields, a `public/` folder, translatable tabs, a template prefix and a licence in `product.json`. Checked against OpenMetaDesign's product (`app/imports/product/`).
+What a product must give the platform, and what it gets from it. Written from what the minimal second product, the template product (`../OpenMetaTemplate`: projects with notes), needed on branch `platform-contract` (platform 0.1), and changed on branch `platform-api` (platform 0.2, December 2026): one declaration per entry file (`defineProduct`), `editProject`, settings fields, a `public/` folder, translatable tabs, a template prefix and a licence in `product.json`. Checked against OpenMetaDesign's product (`app/imports/product/`).
 
 A product is a folder, not a Meteor package: the platform's slot `app/imports/product/`. Put one there with `bin/use-product <git URL or folder>` (see the script's header). Meteor loads nothing in `imports/` by itself: the platform imports the product's entry files.
 
@@ -88,8 +88,8 @@ Everything is optional (`client/product.js` fills in the defaults); `projectPage
 
 ```js
 export const brand = {
-    name: 'Product Template',            // the product's name in texts
-    title: 'Product Template',           // the page title
+    name: 'OpenMetaTemplate',            // the product's name in texts
+    title: 'OpenMetaTemplate',           // the page title
     description: '...',                  // the meta description, and the generic home's slogan
     logo: { small: url, large: url },    // the navbar's logos ({{brand.logo.small}})
     headTags: ['<link rel="icon" ...>']  // added to every page's head, after the CSS links
@@ -178,7 +178,7 @@ They go in the platform's `app/package.json`; a product has no `package.json` of
 
 ## 11. What changed from platform 0.1
 
-A product written for 0.1 needs these changes (the template's commit "Product Template 0.2.0" shows all of them):
+A product written for 0.1 needs these changes (OpenMetaTemplate's commit "Product Template 0.2.0" shows all of them):
 
 1. `product.json`: `"platform": "0.2"`, a `"prefix"`, a `"license"`.
 2. `both.js`: `export default defineProduct({ brand, projectFields })` instead of `ProjectSchema.extend(...)` and `export { brand }`.

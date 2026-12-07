@@ -43,4 +43,4 @@ Not OMD's, although a grep finds them: `ProjectActivityViz` (the platform's char
 ## Then
 
 - Cut `OpenMetaPlatform` from this repo: the platform files plus `imports/platform/`, with `imports/product/` coming from each product's repo (`bin/use-product`, or a git submodule at that path), and `test-scripts` split into platform checks (`routes.js`, `security.js`, `permissions.js`, `chat-trace.js`, `settings.js`, `assets.js` already run against any product) and product checks (OMD's: `methods-trace.js`, `delete-activity.js`, `activity-elements.js`, `discussion-attach.js`, ...; the template's: `notes.js`).
-- Publish `../product-template` as the product-template repo on GitHub (not done: local repo only).
+- Publish `../OpenMetaTemplate` as the OpenMetaTemplate repo on GitHub (not done: local repo only).
