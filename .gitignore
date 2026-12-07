@@ -28,3 +28,6 @@ Temporary Items
 
 # Docker Compose secrets
 .env
+
+# npm: installed by the platform (scripts/install-product-deps.js)
+node_modules/

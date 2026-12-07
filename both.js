@@ -4,6 +4,9 @@
 import { defineProduct } from '/imports/platform/api.js';
 import { projectFields } from './schemas.js';
 import { brand } from './brand.js';
+// Its design tokens (colours, fonts and their files, name and logos), also
+// read by the project website
+import tokens from './tokens.json';
 
 export * from './schemas.js';
 export { brand };
@@ -17,6 +20,7 @@ export { Contradictions } from './collections/contradictions.js';
 
 export default defineProduct({
     brand: brand,
+    tokens: tokens,
     // The product's fields of the project document, added by the platform
     // before it attaches the schema to Projects
     projectFields: projectFields,
