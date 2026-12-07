@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use OpenMetaDesign, please cite it as below."
+type: software
+title: "OpenMetaDesign"
+authors:
+  - family-names: "Menichinelli"
+    given-names: "Massimo"
+doi: "10.5281/zenodo.2530359"
+license: AGPL-3.0
+repository-code: "https://github.com/openp2pdesign/OpenMetaDesign"
+references:
+  - type: software
+    title: "OpenMetaPlatform"
+    abstract: "The platform OpenMetaDesign runs on (OpenMetaDesign is a product in its product slot)."
+    authors:
+      - family-names: "Menichinelli"
+        given-names: "Massimo"
+    license: AGPL-3.0
+    repository-code: "https://github.com/openp2pdesign/OpenMetaPlatform"

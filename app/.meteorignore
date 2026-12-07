@@ -1,5 +1,0 @@
-# Build scripts run by npm (scripts/copy-vendor-css.js), not app code
-scripts/
-# The product's public files: served from their copy in public/product/
-# (scripts/copy-product-public.js), not built from here
-imports/product/public/

@@ -1,9 +1,0 @@
-# Local test of LimeSurvey without the reverse proxy: publishes it on localhost.
-#   docker compose -f docker-compose.yml -f docker-compose.local.yml \
-#     -f docker-compose.limesurvey.yml -f docker-compose.limesurvey.local.yml up -d --build
-# Set LIMESURVEY_PUBLIC_URL=http://localhost:8080 in .env for this (or the
-# port in LIMESURVEY_LOCAL_PORT).
-services:
-  limesurvey:
-    ports:
-      - "127.0.0.1:${LIMESURVEY_LOCAL_PORT:-8080}:8080"

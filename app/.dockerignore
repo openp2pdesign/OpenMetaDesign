@@ -1,6 +1,0 @@
-node_modules
-.meteor/local
-packages/*/.npm
-Dockerfile
-.dockerignore
-**/.DS_Store
