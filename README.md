@@ -38,7 +38,7 @@ The image clones OpenMetaDesign at `PRODUCT_REF` when it is built. A server that
 
 ## The product
 
-`product.json` says which platform API it needs (`"platform": "0.2"`); the platform refuses to load it otherwise. The contract between the two is [docs/platform/PRODUCT-CONTRACT.md](https://github.com/openp2pdesign/OpenMetaPlatform/blob/master/docs/platform/PRODUCT-CONTRACT.md) in the platform repo. OpenMetaDesign's npm dependencies (`d3`, `d3-fetch`, `leaflet`, `node-geocoder`) are in the platform's `app/package.json`.
+`product.json` says which platform API it needs (`"platform": "0.2"`); the platform refuses to load it otherwise. The contract between the two is [docs/platform/PRODUCT-CONTRACT.md](https://github.com/openp2pdesign/OpenMetaPlatform/blob/master/docs/platform/PRODUCT-CONTRACT.md) in the platform repo. OpenMetaDesign's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in the platform's `app/package.json`.
 
 ## Research
 

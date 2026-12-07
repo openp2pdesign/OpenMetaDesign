@@ -1,8 +1,7 @@
 // Import Moment
 import moment from 'moment';
 // Import D3
-import d3 from 'd3';
-import 'd3-fetch';
+import * as d3 from 'd3';
 import timeline from './d3.timeline.js';
 // Activity Icon
 import activityIconPath from './activityIconPath.js';
@@ -959,7 +958,9 @@ Template.OmdVizVisualization.onRendered(function() {
                         .y(function(d) {
                             return d.y;
                         })
-                        .curve(d3.curveBasis);
+                        .curve(d3.curveBasis)
+                        // d3-shape 3.2+ rounds the path to 3 decimals: keep v5's full precision
+                        .digits(null);
                     // TODO: calculate the points...
                     // Random offest number for avoiding overlapping curves
                     var randomOffset = 90 + Math.floor(Math.random() * 90);
@@ -1096,7 +1097,9 @@ Template.OmdVizVisualization.onRendered(function() {
                             .y(function(d) {
                                 return d.y;
                             })
-                            .curve(d3.curveBasis);
+                            .curve(d3.curveBasis)
+                        // d3-shape 3.2+ rounds the path to 3 decimals: keep v5's full precision
+                        .digits(null);
                         // TODO: calculate the points...
                         // Random offest number for avoiding overlapping curves
                         var randomOffset = 90 + Math.floor(Math.random() * 90);
@@ -1194,8 +1197,9 @@ Template.OmdVizVisualization.onRendered(function() {
 
             // FINAL STEPS
             // Implement zoom and pan
-            function zoomed() {
-                sectionsSVG.attr("transform", d3.event.transform);
+            // (d3 v6+: the event is the listener's first argument, no more d3.event)
+            function zoomed(event) {
+                sectionsSVG.attr("transform", event.transform);
             }
             // If the chart is larger than the initially visualized area, show a notification
             if (sectionsSVG.node().getBBox().width > d3Container.clientWidth) {

@@ -9,7 +9,7 @@ Since December 2026 this repo holds only OMD's **product**: the folder that **Op
 - Work on OMD inside the platform: `bin/use-product <this repo's URL or folder>` (with `--ref <branch>`) clones it into the slot; edit, commit and push there (`git -C app/imports/product ...`). Platform changes go to the platform repo, in their own commits.
 - `product.json` declares the platform API it needs (`"platform": "0.2"`); keep it equal to the platform's `platformVersion` (`app/imports/platform/api.js` there).
 - Templates start with `Omd` (`prefix` in `product.json`). Import templates explicitly (`.html`, `.css`, `.js`); declare implicit globals in `ui/globals.js`. Product code reaches the platform only through `/imports/platform/api.js`, and changes a project only through `editProject`.
-- OMD's npm dependencies (`d3` v5, `d3-fetch`, `leaflet`, `node-geocoder`) are in the platform's `app/package.json`.
+- OMD's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in the platform's `app/package.json`.
 - Imports use absolute Meteor paths (`/imports/product/...`): they resolve once the product is in the slot.
 
 ## Rules

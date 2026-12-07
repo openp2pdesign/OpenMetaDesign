@@ -1,7 +1,7 @@
 // jquery
 import { $ } from 'meteor/jquery';
 // Viz
-import d3 from 'd3';
+import * as d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
@@ -228,7 +228,9 @@ Template.OmdContradictionView.onRendered(function () {
         .y(function(d) {
             return d.y;
         })
-        .curve(d3.curveBasis);
+        .curve(d3.curveBasis)
+                        // d3-shape 3.2+ rounds the path to 3 decimals: keep v5's full precision
+                        .digits(null);
     // Calculate the points...
     var points = [];
     // Define curve according to the contradiction levels
