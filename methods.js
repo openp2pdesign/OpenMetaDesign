@@ -6,8 +6,10 @@ import { Settings, autoValueContext, editProject } from '/imports/platform/api.j
 import { Activities, ActivityElements, Flows, Contradictions } from './both.js';
 const NodeGeocoder = require('node-geocoder');
 
-// A function for getting the level of a contradiction
-var contradictionLevel = async function(firstNode, secondNode) {
+// A function for getting the level of a contradiction between two activity
+// elements of the project (an element of another project is refused: its
+// title would show through the level)
+var contradictionLevel = async function(projectId, firstNode, secondNode) {
     // Compute the level of contradiction
     // See for example:
     //KARANASIOS, S., RIISLA, K. and SIMEONOVA, B., 2017. Exploring the use of contradictions in activity theory studies: An interdisciplinary review. Presented at the 33rd EGOS Colloquium: The Good Organization, Copenhagen, July 6-8th.
@@ -19,11 +21,16 @@ var contradictionLevel = async function(firstNode, secondNode) {
     } else {
         // Otherwise, load full activity elements and keep checking
         var firstActivityElement = await ActivityElements.findOneAsync({
-            '_id': firstNode
+            '_id': firstNode,
+            'projectId': projectId
         })
         var secondActivityElement = await ActivityElements.findOneAsync({
-            '_id': secondNode
+            '_id': secondNode,
+            'projectId': projectId
         })
+        if (!firstActivityElement || !secondActivityElement) {
+            throw new Meteor.Error('not-found', 'There is no such activity element in this project.');
+        }
         // if id is != but activity is == then it's secondary level
         if (firstActivityElement.activityId === secondActivityElement.activityId) {
             level = "secondary";
@@ -559,7 +566,7 @@ Meteor.methods({
         // editProject: checks the user, makes the change below, then saves the new version, user, stats
         await editProject(this.userId, projectId, async (thisProject, update) => {
             // Add the level
-            contradictionData.level = await contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
+            contradictionData.level = await contradictionLevel(projectId, contradictionData.firstNode, contradictionData.secondNode);
             // Add a contradiction, and add its _id to the project
             var newContradictionId = await Contradictions.insertAsync({
                 "projectId": projectId,
@@ -583,7 +590,7 @@ Meteor.methods({
         // editProject: checks the user, makes the change below, then saves the new version, user, stats (and this method's own writes in between)
         await editProject(this.userId, projectId, async (thisProject, update) => {
             // Add the level
-            contradictionData.level = await contradictionLevel(contradictionData.firstNode, contradictionData.secondNode);
+            contradictionData.level = await contradictionLevel(projectId, contradictionData.firstNode, contradictionData.secondNode);
             // Apply changes by updating the Project
             try {
                 await update({
