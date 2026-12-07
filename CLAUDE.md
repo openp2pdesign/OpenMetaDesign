@@ -7,9 +7,10 @@ OpenMetaDesign (OMD) is a platform for collaboratively designing collaborative d
 Since December 2026 this repo holds only OMD's **product**: the folder that **OpenMetaPlatform** (`../OpenMetaPlatform`, its own repo, with its own `CLAUDE.md`) loads from its product slot `app/imports/product/`. The platform has the accounts, roles, projects, permissions, discussions, versions, chat, layout, Admin page, Docker files and the product contract (`docs/platform/PRODUCT-CONTRACT.md` there). The history before the split is the whole app's (the product's files were moved from `app/imports/product/` to the root with `git mv`).
 
 - Work on OMD inside the platform: `bin/use-product <this repo's URL or folder>` (with `--ref <branch>`) clones it into the slot; edit, commit and push there (`git -C app/imports/product ...`). Platform changes go to the platform repo, in their own commits.
-- `product.json` declares the platform API it needs (`"platform": "0.2"`); keep it equal to the platform's `platformVersion` (`app/imports/platform/api.js` there).
+- `product.json` declares the platform API it needs (`"platform": "0.3"`); keep it equal to the platform's `platformVersion` (`app/imports/platform/api.js` there).
 - Templates start with `Omd` (`prefix` in `product.json`). Import templates explicitly (`.html`, `.css`, `.js`); declare implicit globals in `ui/globals.js`. Product code reaches the platform only through `/imports/platform/api.js`, and changes a project only through `editProject`.
-- OMD's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in the platform's `app/package.json`.
+- OMD's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in its own `package.json` and `package-lock.json` (keep them in step: `meteor npm install --package-lock-only`); the platform installs them in the slot. `moment`, `pnotify` and `deep-diff` are peer dependencies: the platform's copies.
+- OMD's colours, fonts (Fira Sans, Dosis: self-hosted in `public/fonts/`, never Google Fonts) and 14px base are in `tokens.json` (W3C Design Tokens format, also read by the website); its name and logos there must stay equal to `brand.js`'s. Use `var(--omp-*)` in OMD's CSS rather than a copy of a value.
 - Imports use absolute Meteor paths (`/imports/product/...`): they resolve once the product is in the slot.
 
 ## Rules
@@ -34,6 +35,5 @@ Regression scripts live in `../test-scripts` (not in git; see its `README.md`), 
 ## Known leftovers
 
 - The page title is `÷÷÷Open Meta Design` (`brand.js`).
-- OMD's brand colours and fonts are still in the platform's `client/stylesheets/main.css`.
 - The `ActivityElements` collection is a copy of the elements embedded in the project's activities, kept in step by the activity methods. Documents written before `fix/data-bugs` may still have stale descriptions or `processId` (no rebuild script, by decision).
 - More in the platform's `docs/platform/TODO.md`.
