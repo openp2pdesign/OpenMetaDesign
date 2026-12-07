@@ -286,26 +286,29 @@ Meteor.methods({
             })).activityData;
             // Geocode the coordinates, add them
             var activityAddress = activityLocationData.street + " " + activityLocationData.number + " " + activityLocationData.postalcode + " " + activityLocationData.city + " " + activityLocationData.country;
-            var options = {
-                provider: 'google',
-                // Optional depending on the providers
-                //apiKey: 'YOUR_API_KEY', // for Mapquest, OpenCage, Google Premier
-                formatter: null // 'gpx', 'string', ...
-            };
-            // Add Google Maps API key, if it is stored in Settings
+            // The Google Maps API key, set by an admin on the Admin page:
+            // without it Google refuses every request (REQUEST_DENIED), so
+            // stop here with an error the client gets (nothing is saved)
             var onlySettingsDoc = await Settings.findOneAsync();
-            if (onlySettingsDoc.GoogleMapsAPIkey) {
-                var geo = NodeGeocoder({
-                    provider: "google",
-                    apiKey: onlySettingsDoc.GoogleMapsAPIkey
-                });
-            } else {
-                var geo = NodeGeocoder({
-                    provider: "google"
-                });
+            var apiKey = onlySettingsDoc && onlySettingsDoc.GoogleMapsAPIkey;
+            if (!apiKey) {
+                throw new Meteor.Error('geocoding-no-key', 'Geocoding needs a Google Maps API key: an admin can set it on the Admin page.');
             }
-            // Geocode request
-            var result = await geo.geocode(activityAddress);
+            var geo = NodeGeocoder({
+                provider: "google",
+                apiKey: apiKey
+            });
+            // Geocode request: a refused request or an address with no
+            // result is an error for the client, not an exception
+            var result;
+            try {
+                result = await geo.geocode(activityAddress);
+            } catch (error) {
+                throw new Meteor.Error('geocoding-failed', 'The address could not be geocoded: ' + error.message);
+            }
+            if (!result || !result.length) {
+                throw new Meteor.Error('geocoding-not-found', 'No place was found for this address.');
+            }
             activityLocationData.latitude = result[0].latitude;
             activityLocationData.longitude = result[0].longitude;
             activityLocationData.address = result[0].formattedAddress;
