@@ -1,0 +1,33 @@
+# Optional: Portainer, a web UI for Docker, added to the base stack.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.portainer.yml up -d
+#
+# Needs no variables. Portainer can control every container on the server:
+# use a strong password (see README). Uses the networks of docker-compose.yml:
+# it doesn't work on its own.
+
+services:
+
+  # PORTAINER (Docker web UI)
+  # No published port: add a proxy host in Nginx Proxy Manager with scheme
+  # https, host openmetadesign-portainer, port 9443. Create the admin user
+  # within 5 minutes of the first start (see README).
+  portainer:
+    container_name: "openmetadesign-portainer"
+    image: portainer/portainer-ce:2.45.4
+    restart: unless-stopped
+    expose:
+      - "9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  portainer_data:

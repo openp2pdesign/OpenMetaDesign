@@ -14,7 +14,7 @@ Done on `platform-api` (platform 0.2):
 
 - **Brand styles.** `client/stylesheets/main.css` loads the Dosis and Fira Sans fonts from Google Fonts and sets OMD's colours (orange buttons `#f57f2a`, also in `projects/viz/viz.css`, the tab and legend icons). *Proposal:* a few CSS custom properties (`--brand-primary`, `--brand-font`, `--brand-heading-font`) set by the product's CSS, used by the platform's; the font links move to `brand.headTags`.
 - **Page title.** `÷÷÷Open Meta Design` (OMD's brand), a known leftover.
-- **Dockerfile and docker-compose** say OpenMetaDesign: right for this app; the platform repo will need its own.
+- **Dockerfile and docker-compose** say OpenMetaDesign (container, image and project names): right for this app; the platform repo will need its own. Since branch `platform-compose`, `docker-compose.yml` holds only what any product's server needs (proxy, app, MongoDB, with only their variables required); LimeSurvey with MariaDB (`docker-compose.limesurvey.yml`) and Portainer (`docker-compose.portainer.yml`) are optional files, so the platform's compose file can start from the base one.
 - **`package.json`**: `leaflet`, `node-geocoder`, `d3`, `d3-fetch` are OMD's (see `BOUNDARY-MAP.md` section 10).
 
 Not OMD's, although a grep finds them: `ProjectActivityViz` (the platform's chart of edits and comments), DataTables' `processing` option, the `pre` and `.svg-button` styles (the field buttons), the field editor `EditHtml` (generic: its label is the field's id; an i18n label per field would be better).

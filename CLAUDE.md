@@ -11,7 +11,7 @@ Read from the repo in December 2026. Check against `app/.meteor/release` and `ap
 - The project visualization is a D3 v5 timeline (`app/imports/product/ui/projects/viz_visualization/`). Maps use Leaflet and `node-geocoder`. The edit-statistics chart uses ECharts (modular imports, `project_activity_viz/`).
 - `client/lib/bootstrap/bootstrap.css`, `client/lib/select2/select2.css` and `client/lib/datetimepicker/tempus-dominus.css` are not in git: `app/scripts/copy-vendor-css.js` copies them from `node_modules` on `postinstall` (or `meteor npm run copy-css`), so that Meteor merges them before the app's CSS. `app/scripts/` is in `.meteorignore`.
 - `app/public/product/` is not in git either: `app/scripts/copy-product-public.js` copies the product's `public/` folder there on `postinstall` (or `meteor npm run copy-product-public`, `bin/use-product`, the Dockerfile). OMD's logos, favicons, icon font and SVGs are in `app/imports/product/public/` and served at `/product/...`. After changing one, copy again.
-- Production: `docker-compose.yml` at the repo root (nginx proxy manager, the Meteor bundle, MongoDB, LimeSurvey with MariaDB, Portainer). `app/Dockerfile` installs with `meteor npm ci`, so `package-lock.json` must always match `package.json`.
+- Production: `docker-compose.yml` at the repo root (nginx proxy manager, the Meteor bundle, MongoDB: what any server needs); optional files added with `-f` or `COMPOSE_FILE` in `.env`: `docker-compose.limesurvey.yml` (LimeSurvey with MariaDB), `docker-compose.portainer.yml`; `docker-compose.local.yml` (and `docker-compose.limesurvey.local.yml`) publish on localhost for tests. `app/Dockerfile` installs with `meteor npm ci`, so `package-lock.json` must always match `package.json`.
 
 ## Running it
 
