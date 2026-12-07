@@ -8,3 +8,4 @@ OpenMetaDesign's fonts, served by the platform at `/product/fonts/` and declared
   Fira Sans v18), one file per weight and subset (cyrillic, greek, latin, latin-ext, vietnamese...),
   with Google's `unicode-range` of each in `tokens.json`. Named `<family>-<weight>-<subset>.woff2`.
 - Licence: SIL Open Font License 1.1, see `OFL-Dosis.txt` and `OFL-FiraSans.txt`.
+- The icon font of the activity systems is in `../font/icomoon/` (CC BY 4.0, see its `LICENSE.md`).
