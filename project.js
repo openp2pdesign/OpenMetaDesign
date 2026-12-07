@@ -58,20 +58,20 @@ export const removeProjectData = async function(projectId) {
 };
 
 // What a new discussion is attached to (updateDiscussion): the description
-// and icon of the product's element with this id, or undefined
-export const discussionTarget = async function(attachedTo) {
+// and icon of the product's element with this id in this project, or
+// undefined. (Only in this project: another project's element would show its
+// title to the editors of this one.)
+export const discussionTarget = async function(attachedTo, projectId) {
     var attachedToDescription = "";
     var icon = "";
+    var selector = {
+        '_id': attachedTo,
+        'projectId': projectId
+    };
     // Get the type of the element to which the discussion is attached
-    var attachedFlow = await Flows.findOneAsync({
-        '_id': attachedTo
-    });
-    var attachedContradiction = await Contradictions.findOneAsync({
-        '_id': attachedTo
-    });
-    var attachedActivity = await Activities.findOneAsync({
-        '_id': attachedTo
-    });
+    var attachedFlow = await Flows.findOneAsync(selector);
+    var attachedContradiction = await Contradictions.findOneAsync(selector);
+    var attachedActivity = await Activities.findOneAsync(selector);
     if (typeof attachedFlow !== "undefined") {
         attachedToDescription = "Flow: " + attachedFlow.flowData.title;
         icon = "fa fa-random";

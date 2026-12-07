@@ -1,29 +1,32 @@
-// OpenMetaDesign product: its publications
-import { autocompleteCursor } from '/imports/platform/api.js';
+// OpenMetaDesign product: its publications. Each one sends only the documents
+// of the projects the user can read (owner, invited, admin), through the
+// platform's publishProjectDocuments, which follows changes of access.
+import { publishProjectAutocomplete, publishProjectDocuments } from '/imports/platform/api.js';
 import { Activities, ActivityElements, Flows, Contradictions } from './both.js';
 
-// Publish activities for the whole app
+// Publish the activities of the projects the user can read
 Meteor.publish('activities', function() {
-    return Activities.find();
+    return publishProjectDocuments(this, projectId => [Activities.find({ 'projectId': projectId })]);
 });
 
-// Publish activity elements for the whole app
+// Publish the activity elements of the projects the user can read
 Meteor.publish('activityelements', function() {
-    return ActivityElements.find();
+    return publishProjectDocuments(this, projectId => [ActivityElements.find({ 'projectId': projectId })]);
 });
 
-// Publish flows for the whole app
+// Publish the flows of the projects the user can read
 Meteor.publish('flows', function() {
-    return Flows.find();
+    return publishProjectDocuments(this, projectId => [Flows.find({ 'projectId': projectId })]);
 });
 
-// Publish contradictions for the whole app
+// Publish the contradictions of the projects the user can read
 Meteor.publish('contradictions', function() {
-    return Contradictions.find();
+    return publishProjectDocuments(this, projectId => [Contradictions.find({ 'projectId': projectId })]);
 });
 
-// Publish activities for autocomplete forms
+// Publish activities for autocomplete forms (among the projects the user can
+// read)
 Meteor.publish("autocompleteActivities", function(selector, options) {
-  return autocompleteCursor(Activities, selector, options,
+  return publishProjectAutocomplete(this, Activities, selector, options,
     'activityData.title', { 'projectId': 1, 'activityData.title': 1 });
 });
