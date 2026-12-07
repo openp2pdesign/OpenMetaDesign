@@ -4,7 +4,10 @@
 // {{brand.*}} (client/brand.js). The files are in public/, served at /product/.
 export const brand = {
     name: 'OpenMetaDesign',
-    title: '÷÷÷Open Meta Design',
+    // The mark, shown before the name and the title, attached to them: the
+    // page title reads "÷÷÷Open Meta Design" (the same in tokens.json)
+    mark: '÷÷÷',
+    title: 'Open Meta Design',
     description: 'OpenMetaDesign',
     logo: {
         small: '/product/logo/OMD_logo_small.svg',

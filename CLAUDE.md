@@ -34,6 +34,6 @@ Regression scripts live in `../test-scripts` (not in git; see its `README.md`), 
 
 ## Known leftovers
 
-- The page title is `÷÷÷Open Meta Design` (`brand.js`).
+- OMD's mark is `÷÷÷` (`brand.js`'s `mark`, and the same in `tokens.json`): the platform writes it before the title (page title `÷÷÷Open Meta Design`) and the name. The ÷÷÷ in the SVG logos and in `.logoOMD::after` (`ui/brand.css`, its home, help and about pages) is drawn or written by OMD itself: change them together.
 - The `ActivityElements` collection is a copy of the elements embedded in the project's activities, kept in step by the activity methods. Documents written before `fix/data-bugs` may still have stale descriptions or `processId` (no rebuild script, by decision).
 - More in the platform's `docs/platform/TODO.md`.
