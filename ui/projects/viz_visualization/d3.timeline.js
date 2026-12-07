@@ -1,7 +1,7 @@
 // From https://github.com/emeeks/d3.layout.timeline
 // This is free and unencumbered software released into the public domain.
 
-import d3 from 'd3';
+import * as d3 from 'd3';
 
 
 // Customized for time.start and time.end

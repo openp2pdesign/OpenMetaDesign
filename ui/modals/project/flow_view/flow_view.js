@@ -1,7 +1,7 @@
 // jquery
 import { $ } from 'meteor/jquery';
 // Viz
-import d3 from 'd3';
+import * as d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
