@@ -30,7 +30,7 @@ Since December 2026 this repo holds only OMD's **product**: the folder that **Op
 
 ## Testing
 
-Regression scripts live in `../test-scripts` (not in git; see its `README.md`), run against the platform with OMD in the slot (`env.js`: `APP`, default `../OpenMetaPlatform/app`; `PRODUCT_DIR`). `checkpoint.sh <label>` runs them all; OMD's own are `methods-trace.js`, `delete-activity.js`, `activity-elements.js`, `discussion-attach.js`, `versions.js`, `create-project.js`, `project-page.js`, `checklist.js`.
+OMD's scripts against the running app are in `tests/app/` (see its `README.md`): run by the platform's suite (OpenMetaPlatform's `tests/`: `tests/run <script>`, `tests/checkpoint.sh <label>`, with OMD in the slot), listed in `tests/app/suite.json` with OMD's settings fields. They are `methods-trace.js`, `project-page.js`, `brand-texts.js` (traces compared with a reference run), `delete-activity.js`, `versions.js`, `create-project.js`, `activity-elements.js`, `chat-avatar.js`, `discussion-attach.js`, `geocoding-key.js`, `checklist.js` (checks). Traces and screenshots go to the platform's `tests/traces/` (not in git). Unit tests of pure logic, if any, are `tests/**/*.test.js` (run by the platform's `bin/check-product`): don't name the `tests/app/` scripts so.
 
 ## Known leftovers
 

@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "public": {},
+    "secret": { "GoogleMapsAPIkey": "text" }
+  },
+  "scripts": [
+    { "run": "methods-trace.js", "trace": "methods.json", "timeout": 300 },
+    { "run": "project-page.js", "trace": "page.json", "timeout": 200 },
+    { "run": "brand-texts.js", "trace": "brand.json", "timeout": 120 },
+    { "run": "delete-activity.js", "timeout": 240 },
+    { "run": "versions.js", "timeout": 240 },
+    { "run": "create-project.js", "timeout": 240 },
+    { "run": "activity-elements.js", "timeout": 240 },
+    { "run": "chat-avatar.js", "timeout": 240 },
+    { "run": "discussion-attach.js", "timeout": 240 },
+    { "run": "geocoding-key.js", "timeout": 120 },
+    { "run": "checklist.js", "timeout": 300 }
+  ]
+}
