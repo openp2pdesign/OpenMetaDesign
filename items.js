@@ -10,10 +10,10 @@ import { Activities, ActivityElements, Flows, Contradictions } from './both.js';
 // The arrays of the project document whose items are changed one at a time
 // (both.js: defineProduct's items)
 export const items = {
-    processes: { path: 'processes', label: 'title' },
-    activities: { path: 'activities', parent: 'processes', counter: 'activitiesCount', numberField: 'number', label: 'title' },
-    flows: { path: 'flows', label: 'title' },
-    contradictions: { path: 'contradictions', label: 'title' }
+    processes: { path: 'processes', label: 'title', name: 'Process' },
+    activities: { path: 'activities', parent: 'processes', counter: 'activitiesCount', numberField: 'number', label: 'title', name: 'Activity' },
+    flows: { path: 'flows', label: 'title', name: 'Flow' },
+    contradictions: { path: 'contradictions', label: 'title', name: 'Contradiction' }
 };
 
 // The seven elements of an activity, each also a document of ActivityElements

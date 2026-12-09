@@ -14,6 +14,7 @@
     { "run": "chat-avatar.js", "timeout": 240 },
     { "run": "discussion-attach.js", "timeout": 240 },
     { "run": "geocoding-key.js", "timeout": 120 },
+    { "run": "timeline-redraw.js", "timeout": 200 },
     { "run": "checklist.js", "timeout": 300 }
   ]
 }
