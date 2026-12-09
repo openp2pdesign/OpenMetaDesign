@@ -22,7 +22,8 @@ const activity = (proc, title) => ({
   await loginWithPassword(p);
   const call = (n, ...a) => p.evaluate(([n, a]) => new Promise(res => Meteor.apply(n, a, (e, x) => res(e ? { error: e.error, reason: e.reason } : { result: x }))), [n, a]);
   const db = (await MongoClient.connect(mongoUrl)).db();
-  const project = id => db.collection('projects').findOne({ _id: id });
+  // Platform 0.4: the versions are in their own collection; read them into pr.versions, as before
+  const project = async id => { const pr = await db.collection('projects').findOne({ _id: id }); if (pr) pr.versions = await db.collection('projectVersions').find({ projectId: id }).sort({ number: 1 }).toArray(); return pr; };
   const pid = (await call('createProject')).result;
   let pr = await project(pid); const [p0, p1] = pr.processes;
   for (const [proc, t] of [[p0, 'A'], [p0, 'B'], [p1, 'C'], [p1, 'D']]) await call('addActivity', pid, proc.id, activity(proc, t));

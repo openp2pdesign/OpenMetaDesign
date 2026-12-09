@@ -4,6 +4,7 @@
 import { defineProduct } from '/imports/platform/api.js';
 import { projectFields } from './schemas.js';
 import { brand } from './brand.js';
+import { items } from './items.js';
 // Its design tokens (colours, fonts and their files, name and logos), also
 // read by the project website
 import tokens from './tokens.json';
@@ -24,6 +25,8 @@ export default defineProduct({
     // The product's fields of the project document, added by the platform
     // before it attaches the schema to Projects
     projectFields: projectFields,
+    // Its item arrays, for the platform's item operations (items.js)
+    items: items,
     // The product's settings, on the Admin page: the key of Google's
     // geocoding API, used on the server only (methods.js), so secret: only
     // admins receive it

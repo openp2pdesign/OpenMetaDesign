@@ -14,7 +14,8 @@ const { MongoClient } = mongodb();
   await loginWithPassword(p);
   const call = (n, ...a) => p.evaluate(([n, a]) => new Promise(res => Meteor.apply(n, a, (e, x) => res(e ? { error: e.error, reason: e.reason } : { result: x }))), [n, a]);
   const db = (await MongoClient.connect(mongoUrl)).db();
-  const project = id => db.collection('projects').findOne({ _id: id });
+  // Platform 0.4: the versions are in their own collection; read them into pr.versions, as before
+  const project = async id => { const pr = await db.collection('projects').findOne({ _id: id }); if (pr) pr.versions = await db.collection('projectVersions').find({ projectId: id }).sort({ number: 1 }).toArray(); return pr; };
   const numbers = pr => pr.versions.map(v => v.number);
   const range = (a, z) => Array.from({ length: z - a + 1 }, (_, i) => a + i);
   let failures = 0;
