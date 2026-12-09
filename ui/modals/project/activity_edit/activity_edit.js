@@ -8,7 +8,8 @@ import { $ } from 'meteor/jquery';
 // Random id
 import {  Random } from 'meteor/random';
 // Date and time pickers
-import { inlineDateTimePicker, pickedDate } from '/imports/platform/api.js';
+import { inlineDateTimePicker, pickedDate, dateTimeWidget, formSession } from '/imports/platform/api.js';
+import { projectItem, lastEditor, savedOrSaid, combineResults } from '../item_forms.js';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
@@ -17,8 +18,21 @@ import { Settings } from '/imports/platform/api.js';
 /* ActivityEdit: Event Handlers */
 /*****************************************************************************/
 Template.OmdActivityEdit.events({
-    'click #save-activity-button': function(event) {
+    'click #save-activity-button': function(event, template) {
         event.preventDefault();
+        // An existing activity: the form helper saves the changed fields,
+        // each with the value it started from (platform 0.4)
+        if (this.mode == "edit") {
+            template.form.save().then(function(result) {
+                if (savedOrSaid(result, { saved: 'Activity successfully edited.', icon: 'icomoon-activity' })) {
+                    Modal.hide();
+                }
+            }).catch(function(error) {
+                savedOrSaid({ status: 'error' }, { failed: 'There was an error in editing the activity', icon: 'icomoon-activity' });
+                console.log(error);
+            });
+            return;
+        }
         // Load data from the form
         var thisProcessTitle = $('#new-process-title').val();
         var thisProcessId = _.find(thisProject.processes, function(item) {
@@ -146,110 +160,6 @@ Template.OmdActivityEdit.events({
                 }
             });
         }
-        // Edit an existing activity
-        else if (this.mode == "edit") {
-            // If the process has changed..
-            if (thisProcessId !== this.process.id) {
-                // Validate and save new data
-                Meteor.call('editActivityNewProcess', this.project._id, this.process.id, thisProcessId, thisActivityId, activityData, function(error, result) {
-                    if (error) {
-                        var errorNotice = new PNotify({
-                            type: 'error',
-                            title: 'Error',
-                            text: 'There was an error in editing the activity',
-                            icon: 'icomoon-activity',
-                            addclass: 'pnotify stack-topright',
-                            animate: {
-                                animate: true,
-                                in_class: 'slideInDown',
-                                out_class: 'slideOutUp'
-                            },
-                            buttons: {
-                                closer: true,
-                                sticker: false
-                            }
-                        });
-                        errorNotice.get().click(function() {
-                            errorNotice.remove();
-                        });
-                    } else {
-                        // Close the modal, since there is no activity any longer
-                        Modal.hide('OmdFlow');
-                        // Notification
-                        var successNotice = new PNotify({
-                            type: 'success',
-                            title: 'Success',
-                            text: 'Activity successfully edited.',
-                            icon: 'icomoon-activity',
-                            addclass: 'pnotify stack-topright',
-                            animate: {
-                                animate: true,
-                                in_class: 'slideInDown',
-                                out_class: 'slideOutUp'
-                            },
-                            buttons: {
-                                closer: true,
-                                sticker: false
-                            }
-                        });
-                        successNotice.get().click(function() {
-                            successNotice.remove();
-                        });
-                    }
-                });
-
-            } else {
-                // Validate and save new data
-                Meteor.call('editActivity', this.project._id, thisProcessId, thisActivityId, activityData, function(error, result) {
-                    if (error) {
-                        var errorNotice = new PNotify({
-                            type: 'error',
-                            title: 'Error',
-                            text: 'There was an error in editing the activity',
-                            icon: 'icomoon-activity',
-                            addclass: 'pnotify stack-topright',
-                            animate: {
-                                animate: true,
-                                in_class: 'slideInDown',
-                                out_class: 'slideOutUp'
-                            },
-                            buttons: {
-                                closer: true,
-                                sticker: false
-                            }
-                        });
-                        errorNotice.get().click(function() {
-                            errorNotice.remove();
-                        });
-                    } else {
-                        // Close the modal, since there is no activity any longer
-                        Modal.hide('OmdFlow');
-                        // Notification
-                        var successNotice = new PNotify({
-                            type: 'success',
-                            title: 'Success',
-                            text: 'Activity successfully edited.',
-                            icon: 'icomoon-activity',
-                            addclass: 'pnotify stack-topright',
-                            animate: {
-                                animate: true,
-                                in_class: 'slideInDown',
-                                out_class: 'slideOutUp'
-                            },
-                            buttons: {
-                                closer: true,
-                                sticker: false
-                            }
-                        });
-                        successNotice.get().click(function() {
-                            successNotice.remove();
-                        });
-                    }
-                });
-            }
-
-        }
-
     }
 });
 
@@ -360,6 +270,39 @@ Template.OmdActivityEdit.onRendered(function() {
         allowClear: false,
         dropdownAutoWidth : true
     });
+    // An existing activity: the form rules (platform 0.4, formSession): the
+    // values copied when the form opens, the fields others change followed
+    // live (not the ones being edited), the others' "is editing" markers,
+    // the changed fields saved with the value they started from. A new
+    // process is a move (moveActivity), the other fields an update.
+    if (this.data.mode == "edit") {
+        const projectId = this.data.project._id;
+        const activityId = this.data.activity.id;
+        this.form = formSession(this, {
+            projectId: projectId,
+            kind: 'activities',
+            itemId: activityId,
+            read: () => projectItem(projectId, 'activities', activityId),
+            root: () => this.find('.activity-edit'),
+            changedBy: () => lastEditor(projectId),
+            widgets: {
+                'time.start': dateTimeWidget(this.startPicker, this.find('#new-time-start')),
+                'time.end': dateTimeWidget(this.endPicker, this.find('#new-time-end'))
+            },
+            save: function(changes) {
+                const saves = [];
+                const fields = Object.assign({}, changes);
+                if (fields.processTitle) {
+                    saves.push(Meteor.callAsync('moveActivity', projectId, activityId, fields.processTitle));
+                    delete fields.processTitle;
+                }
+                if (Object.keys(fields).length) {
+                    saves.push(Meteor.callAsync('updateItem', projectId, 'activities', activityId, fields));
+                }
+                return Promise.all(saves).then(combineResults);
+            }
+        });
+    }
 });
 
 Template.OmdActivityEdit.onDestroyed(function() {});

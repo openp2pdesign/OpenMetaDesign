@@ -15,37 +15,37 @@
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "street"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.street}} id="new-street">
+                          <input class="form-control" type="text" value={{activity.location.street}} id="new-street" data-field="location.street">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "street_number"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.number}} id="new-number">
+                          <input class="form-control" type="text" value={{activity.location.number}} id="new-number" data-field="location.number" data-field-type="number">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "postal_code"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.postalcode}} id="new-postalcode">
+                          <input class="form-control" type="text" value={{activity.location.postalcode}} id="new-postalcode" data-field="location.postalcode">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "city"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.city}} id="new-city">
+                          <input class="form-control" type="text" value={{activity.location.city}} id="new-city" data-field="location.city">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "country"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.country}} id="new-country">
+                          <input class="form-control" type="text" value={{activity.location.country}} id="new-country" data-field="location.country">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "link"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{activity.location.url}} id="new-link">
+                          <input class="form-control" type="text" value={{activity.location.url}} id="new-link" data-field="location.url">
                       </div>
                   </div>
               </form>
@@ -58,7 +58,7 @@
                   <i class="fa fa-ban"></i>
                   Cancel
               </button>
-              <button class="btn btn-info" id="save-location-button">
+              <button class="btn btn-info" id="save-location-button" data-form-save>
                   <i class="fa fa-floppy-o"></i>
                   <i class="fa fa-random"></i>
                   Save the activity

@@ -7,21 +7,21 @@
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_title"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{data.title}} id="new-contradiction-title">
+                          <input class="form-control" type="text" value={{data.title}} id="new-contradiction-title" data-field="title">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_description"}}:</label>
                       <div class="col-xl-8">
-                          <input class="form-control" type="text" value={{data.description}} id="new-contradiction-description">
+                          <input class="form-control" type="text" value={{data.description}} id="new-contradiction-description" data-field="description">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_first_node"}}:</label>
                       <div class="col-xl-8">
-                          <select class="select2-dropdown" name="state" id="new-contradiction-first-node">
+                          <select class="select2-dropdown" name="state" id="new-contradiction-first-node" data-field="firstNode">
                               {{#each activityElements}}
-                                  <option data-option={{activityElementData.id}} data-icon="icomoon-activity-select2" data-icon-element={{activityElementData.title}} data-activity-number={{activityNumber}}>
+                                  <option value={{activityElementData.id}} data-option={{activityElementData.id}} data-icon="icomoon-activity-select2" data-icon-element={{activityElementData.title}} data-activity-number={{activityNumber}}>
                                      {{activityElementData.title}} - {{activityElementData.description}}
                                   </option>
                               {{/each}}
@@ -31,9 +31,9 @@
                   <div class="form-group row mb-3">
                       <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_second_node"}}:</label>
                       <div class="col-xl-8">
-                          <select class="select2-dropdown" name="state" id="new-contradiction-second-node">
+                          <select class="select2-dropdown" name="state" id="new-contradiction-second-node" data-field="secondNode">
                               {{#each activityElements}}
-                                  <option data-option={{activityElementData.id}} data-icon="icomoon-activity-select2" data-icon-element={{activityElementData.title}} data-activity-number={{activityNumber}}>
+                                  <option value={{activityElementData.id}} data-option={{activityElementData.id}} data-icon="icomoon-activity-select2" data-icon-element={{activityElementData.title}} data-activity-number={{activityNumber}}>
                                       {{activityElementData.title}} - {{activityElementData.description}}
                                   </option>
                               {{/each}}
@@ -54,7 +54,7 @@
                   <i class="fa fa-close"></i>
                   {{_ "contradiction_cancel_save_button"}}
               </button>
-              <button class="btn btn-info" id="edit-save-contradiction-button">
+              <button class="btn btn-info" id="edit-save-contradiction-button" data-form-save>
                   <i class="fa fa-floppy-o"></i>
                   {{_ "contradiction_save_button"}}
               </button>
