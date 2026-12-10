@@ -1,9 +1,12 @@
 // Screenshots of every tab of OMD's modals (activity, flow, contradiction; edit and add), for a pixel comparison of
 // two versions of the code (the platform's tests/pixel-diff.js). Not a check: it only takes the pictures.
 // Usage: tests/run modal-shots.js <output dir>   (BASE, MONGO_URL as for every script; tester1 must exist)
+// or tests/run modal-shots.js <file>.json: the screenshots go to the folder modal-shots/ next to the file, which lists
+// them and the page errors (so checkpoint.sh runs it as a trace: tests/app/suite.json; compare two runs' folders with
+// tests/pixel-diff.js tests/traces/openmetadesign/<a>/modal-shots tests/traces/openmetadesign/<b>/modal-shots).
 // The same data every run: a new project with two activities, a flow and a contradiction, fixed titles and dates,
-// a 1400x2800 window, every modal without scrolling (the add forms show today's date: compare runs of the same day) (the chat column of the modals
-// is outside .modal-content, which is what is photographed). Files: <modal>-<mode>-<tab>.png, and page-<modal>.png
+// a 1400x2800 window, every modal without scrolling (the add forms show today's date: compare runs of the same day).
+// (the chat column of the modals is outside .modal-content, which is what is photographed). Files: <modal>-<mode>-<tab>.png, and page-<modal>.png
 // (the whole window, for a look).
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -11,7 +14,9 @@ const path = require('path');
 const { base, mongoUrl, mongodb, adminUser, password } = require('omp/helpers.js');
 const { MongoClient } = mongodb();
 
-const out = path.resolve(process.argv[2] || 'modal-shots');
+const arg = path.resolve(process.argv[2] || 'modal-shots');
+const traceFile = arg.endsWith('.json') ? arg : null;
+const out = traceFile ? path.join(path.dirname(traceFile), 'modal-shots') : arg;
 const callIn = (p, name, ...args) => p.evaluate(([n, a]) => new Promise(res => Meteor.apply(n, a, (e, x) =>
   res(e ? { error: e.error, reason: e.reason } : x === undefined ? null : x))), [name, args]);
 const element = (title, description) => ({ title, description, id: 'newIdToBeReplaced' });
@@ -82,5 +87,6 @@ const activity = (proc, title, day) => ({
   console.log('project', pid, '|', files.length, 'screenshots in', out);
   console.log(files.join('\n'));
   console.log('page errors', JSON.stringify(errors));
+  if (traceFile) fs.writeFileSync(traceFile, JSON.stringify({ screenshots: files, pageErrors: errors }, null, 1) + '\n');
   await client.close(); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
