@@ -1,7 +1,8 @@
 // deleteActivity (branch fix/data-bugs): activities A, B, C, D; flow A-B, flow C-D; contradiction A-B
 // (A's subject - B's object) and contradiction C-D; delete A. Expected: B, C, D stay; flow C-D and contradiction C-D
 // stay (in the project and in their collections); flow A-B and contradiction A-B are gone everywhere; A's activity and
-// activity elements are gone; exactly one new version and one EditStats row.
+// activity elements are gone; since platform 0.4 (item operations) one removal per item, so three new versions and
+// three EditStats rows (the activity, flow A-B, contradiction A-B; on 0.3: one version and one row for the method).
 // Usage: (platform) tests/run delete-activity.js   (app on BASE, default :3000, dev DB, tester1 / Passw0rd!x)
 const { chromium } = require('playwright-core');
 const helpers = require('omp/helpers.js');
@@ -58,7 +59,7 @@ const activity = (proc, title) => ({
   const want = {
     result: 'OK', projectActivities: ['B', 'C', 'D'], projectFlows: ['F C-D'], projectContradictions: ['K C-D'],
     activitiesCollection: ['B', 'C', 'D'], activityElementsOfA: 0, activityElements: 21, flowsCollection: ['F C-D'],
-    contradictionsCollection: ['K C-D'], newVersions: 1, newEditStats: 1,
+    contradictionsCollection: ['K C-D'], newVersions: 3, newEditStats: 3,
   };
   let failures = 0;
   for (const k of Object.keys(want)) {

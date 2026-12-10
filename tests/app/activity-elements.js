@@ -37,14 +37,15 @@ const activity = (proc, title, suffix) => Object.assign({
   check('after add: A', await elements(A.id), want(' 1', p0));
   // editActivity: new descriptions for every element; B's subject id smuggled into A's "subject"
   const editA = Object.assign({}, A, Object.fromEntries(KINDS.map(k => [k, { title: k, description: k + ' 2', id: A[k].id }])));
-  check('editActivity', await call('editActivity', pid, p0.id, A.id, editA), { result: undefined });
+  // (since platform 0.4 the methods return the item operation's result)
+  check('editActivity', ((await call('editActivity', pid, p0.id, A.id, editA)).result || {}).status, 'ok');
   check('editActivity: A elements updated', await elements(A.id), want(' 2', p0));
   const spoof = Object.assign({}, editA, { subject: { title: 'subject', description: 'spoofed', id: B.subject.id } });
   await call('editActivity', pid, p0.id, A.id, spoof);
   check('editActivity: B untouched by an id of B in A', await elements(B.id), want(' 1', p0));
   // editActivityNewProcess: move A to p1 with new descriptions
   const moveA = Object.assign({}, editA, { processId: p1.id, processTitle: p1.title }, Object.fromEntries(KINDS.map(k => [k, { title: k, description: k + ' 3', id: A[k].id }])));
-  check('editActivityNewProcess', await call('editActivityNewProcess', pid, p0.id, p1.id, A.id, moveA), { result: undefined });
+  check('editActivityNewProcess', ((await call('editActivityNewProcess', pid, p0.id, p1.id, A.id, moveA)).result || {}).status, 'ok');
   check('editActivityNewProcess: A elements updated and moved', await elements(A.id), want(' 3', p1));
   check('editActivityNewProcess: B untouched', await elements(B.id), want(' 1', p0));
   // The unused autocomplete publication and pill template are removed
