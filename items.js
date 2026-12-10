@@ -6,7 +6,7 @@
 // operations, so these hooks run for every change of an activity, flow or
 // contradiction.
 import { Random } from 'meteor/random';
-import { Projects } from '/imports/platform/api.js';
+import { Projects, findItem } from '/imports/platform/api.js';
 import { Activities, ActivityElements, Flows, Contradictions } from './both.js';
 
 // The arrays of the project document whose items are changed one at a time
@@ -95,9 +95,9 @@ const FIXED = {
 };
 
 // The changes of an update, as written by updateItem: refuses the fixed
-// fields; a flow's new activities must be in the project; a contradiction's
-// new elements give it its level (computed with the other element as it is
-// now).
+// fields; a flow's new activities, a contradiction's new elements must be in
+// the project (a contradiction's level follows after the write: itemChanged,
+// settleLevel).
 export const prepareChanges = async function(kind, itemId, changes, context) {
     const fixed = FIXED[kind];
     Object.keys(changes).forEach(function(field) {
@@ -109,13 +109,46 @@ export const prepareChanges = async function(kind, itemId, changes, context) {
         await requireActivities(context.projectId, ['firstNode', 'secondNode'].filter(f => changes[f]).map(f => changes[f].to));
     }
     if (kind === 'contradictions' && (changes.firstNode || changes.secondNode)) {
+        // The new elements must be in the project (contradictionLevel throws
+        // otherwise); the level itself is settled after the write
+        // (settleLevel), from the pair stored then: computed here, from the
+        // other element as it is now, two users changing the two elements at
+        // the same moment would each store the level of a pair that never
+        // existed
         const node = f => changes[f] ? changes[f].to : context.item[f];
-        const level = await contradictionLevel(context.projectId, node('firstNode'), node('secondNode'));
-        if (level !== context.item.level) {
-            return Object.assign({}, changes, { level: { from: context.item.level, to: level } });
-        }
+        await contradictionLevel(context.projectId, node('firstNode'), node('secondNode'));
     }
     return changes;
+};
+
+// A contradiction's level, made the one of the elements it has now: read the
+// contradiction, compute the level, write it only if the contradiction still
+// has those elements and that level (else read again). Returns the
+// contradiction as stored, and the level's change ({ from, to }) if it wrote
+// one.
+const settleLevel = async function(projectId, itemId) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const found = await findItem(projectId, 'contradictions', itemId);
+        if (!found) return null;
+        const stored = found.item;
+        let level;
+        try {
+            level = await contradictionLevel(projectId, stored.firstNode, stored.secondNode);
+        } catch (error) {
+            // An element is gone (its activity deleted meanwhile): the
+            // contradiction is deleted with it (deleteActivity)
+            return { item: stored, changed: null };
+        }
+        if (level === stored.level) return { item: stored, changed: null };
+        const written = await Projects.rawCollection().updateOne({
+            '_id': projectId,
+            'contradictions': { $elemMatch: { 'id': itemId, 'firstNode': stored.firstNode, 'secondNode': stored.secondNode, 'level': stored.level === undefined ? null : stored.level } }
+        }, { $set: { 'contradictions.$.level': level } });
+        if (written.modifiedCount) {
+            return { item: Object.assign({}, stored, { level: level }), changed: { from: stored.level === undefined ? null : stored.level, to: level } };
+        }
+    }
+    return null;
 };
 
 // The copy of each kind: its collection, and the field that holds the item
@@ -174,6 +207,19 @@ export const itemChanged = async function(change) {
         }
         if (Object.keys(modifier).length) {
             await copy.collection.updateAsync(selector, modifier, writeOptions);
+        }
+        if (change.kind === 'contradictions' && Object.keys(change.fields || {}).some(f => ['firstNode', 'secondNode', 'level'].includes(f))) {
+            // The level of the elements stored now; the copy takes the
+            // contradiction's elements and level as stored
+            const settled = await settleLevel(projectId, itemId);
+            if (settled) {
+                await copy.collection.updateAsync(selector, { $set: {
+                    'contradictionData.firstNode': settled.item.firstNode,
+                    'contradictionData.secondNode': settled.item.secondNode,
+                    'contradictionData.level': settled.item.level
+                } }, writeOptions);
+                if (settled.changed) return { fields: { level: settled.changed } };
+            }
         }
         if (change.kind === 'activities') {
             // An element changed (a path into it: 'subject.description'):
