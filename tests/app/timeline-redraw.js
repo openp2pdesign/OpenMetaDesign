@@ -4,7 +4,11 @@
 // - B changes an activity's time: A's timeline shows it, redrawn once, and A's zoom and pan stay as they were;
 // - B changes the project's description (not drawn by the timeline): no redraw;
 // - after three visits of the project page (client-side routing), a remote edit redraws once, not once per visit, and
-//   leaving the page leaves no redraw running (before 0.4 a Tracker.autorun went on redrawing every visited page).
+//   leaving the page leaves no redraw running (before 0.4 a Tracker.autorun went on redrawing every visited page);
+// - the map (ui/projects/viz_locations, also on redrawFrom): B gives the activity a place: A's map redraws once, with
+//   one marker; after the visits still one marker (before: each change added every marker again, and every visited
+//   page's map went on adding them); the timeline's resize listener is removed with the page (a window resize
+//   after leaving it redraws nothing) and a resize on the page redraws the timeline once.
 // Screenshots: timeline-zoom-before.png, timeline-zoom-after.png (tests/traces/screenshots/ or SCREENSHOTS).
 const { chromium } = require('playwright-core');
 const path = require('path');
@@ -88,6 +92,31 @@ const activity = (proc, title) => ({
     const s2 = await stats(A);
     check('B changes the description (not drawn): no redraw', r.status === 'ok' && s2.draws === s1.draws, { status: r.status, draws: s2.draws - s1.draws });
   }
+  // The map: B gives the activity a place (written directly: geocoding needs a key)
+  const markers = () => A.$$eval('#locationsMap .leaflet-marker-icon', e => e.length);
+  {
+    const s1 = await stats(A);
+    const m0 = await markers();
+    const r = await callIn(B, 'updateItem', pid, 'activities', itemId, { location: { from: null, to: { latitude: 45.46, longitude: 9.19, address: 'Milan' } } });
+    let m1 = 0;
+    for (let i = 0; i < 25 && m1 !== 1; i++) { await wait(200); m1 = await markers(); }
+    await wait(500);
+    const s2 = await stats(A);
+    // (the timeline's data are the whole processes, places included: it redraws too, once)
+    check('B gives the activity a place: A\'s map shows one marker; each view redrawn at most once',
+      r.status === 'ok' && m0 === 0 && m1 === 1 && s2.draws - s1.draws >= 1 && s2.draws - s1.draws <= s2.active, { status: r.status, markers: [m0, m1], draws: s2.draws - s1.draws, views: s2.active });
+    const r2 = await callIn(B, 'updateItem', pid, 'activities', itemId, { title: { from: 'First title', to: 'Retitled' } });
+    await wait(1500);
+    check('B changes the title (map and timeline both draw it): still one marker', r2.status === 'ok' && (await markers()) === 1, { markers: await markers() });
+  }
+  {
+    // A resize redraws the timeline once (its layout follows the container)
+    const s1 = await stats(A);
+    await A.setViewportSize({ width: 1300, height: 1000 }); await wait(1200);
+    const s2 = await stats(A);
+    await A.setViewportSize({ width: 1440, height: 1000 }); await wait(1200);
+    check('a window resize redraws the timeline once', s2.draws - s1.draws === 1, { draws: s2.draws - s1.draws });
+  }
   {
     // Three more visits of the page, with client-side routing
     for (let i = 0; i < 3; i++) {
@@ -101,11 +130,15 @@ const activity = (proc, title) => ({
     await callIn(B, 'updateItem', pid, 'activities', itemId, { time: { from: timeTo, to: timeFrom } });
     await wait(2000);
     const s2 = await stats(A);
+    const m = await markers();
     await A.evaluate(() => Router.go('/projects'));
     await A.waitForTimeout(1000);
     const s3 = await stats(A);
-    check('after three visits, one remote edit redraws once; leaving the page leaves no redraw running', s1.active === 1 && s2.draws - s1.draws === 1 && s3.active === 0,
-      { activeOnPage: s1.active, draws: s2.draws - s1.draws, activeAfterLeaving: s3.active });
+    await A.setViewportSize({ width: 1300, height: 1000 }); await wait(1200);
+    const s4 = await stats(A);
+    check('after three visits: two views on the page (timeline, map), one remote edit redraws once, one marker; leaving the page leaves no redraw running, and a resize then redraws nothing',
+      s1.active === 2 && s2.draws - s1.draws === 1 && m === 1 && s3.active === 0 && s4.draws === s3.draws,
+      { activeOnPage: s1.active, draws: s2.draws - s1.draws, markers: m, activeAfterLeaving: s3.active, drawsOnResizeAfterLeaving: s4.draws - s3.draws });
   }
 
   check('no page errors', pageErrors.length === 0, pageErrors.slice(0, 5));

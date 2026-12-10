@@ -15,6 +15,7 @@ import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
 import { Settings, currentProjectId, redrawFrom, zoomKeeper } from '/imports/platform/api.js';
+import { ReactiveVar } from 'meteor/reactive-var';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -208,11 +209,27 @@ Template.OmdVizVisualization.onRendered(function() {
     var simpleGutter = 10;
     var labelHeight = 20;
 
-    // Get dimensions of the container on window resize
-    window.addEventListener("resize", function(d) {
-        width = d3Container.clientWidth;
-        height = d3Container.clientHeight;
-        console.log(width, height);
+    // The container's size, reactive: the drawing is laid out on it, so a
+    // window resize redraws it (through redrawFrom below, the zoom kept).
+    // One listener per page, removed when the page closes (before: a
+    // listener that only logged the size was added at every visit and never
+    // removed). A hidden container (another tab shown) has no size: it
+    // keeps the last one.
+    var instance = this;
+    var containerSize = new ReactiveVar({ width: d3Container.clientWidth, height: d3Container.clientHeight });
+    var resizeTimer = null;
+    var onResize = function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (d3Container.clientWidth > 0 && d3Container.clientHeight > 0) {
+                containerSize.set({ width: d3Container.clientWidth, height: d3Container.clientHeight });
+            }
+        }, 200);
+    };
+    window.addEventListener("resize", onResize);
+    instance.view.onViewDestroyed(function() {
+        window.removeEventListener("resize", onResize);
+        clearTimeout(resizeTimer);
     });
 
     // Add the visualization SVG to the container
@@ -307,7 +324,6 @@ Template.OmdVizVisualization.onRendered(function() {
     // in this template's autorun (it stops when the page closes: a plain
     // Tracker.autorun went on redrawing every page visited before), only
     // when what it draws changes, keeping the user's zoom and pan
-    var instance = this;
     var currentZoom = null;
     var projectId = this.data._id;
     redrawFrom(instance, Object.assign({
@@ -323,6 +339,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 return [c.firstNode, c.secondNode];
             }));
             return {
+                size: containerSize.get(),
                 project: project,
                 elements: ActivityElements.find({
                     '_id': { $in: _.compact(nodes) }
