@@ -6,7 +6,9 @@
 // tests/pixel-diff.js tests/traces/openmetadesign/<a>/modal-shots tests/traces/openmetadesign/<b>/modal-shots).
 // The same data every run: a new project with two activities, a flow and a contradiction, fixed titles and dates,
 // a 1400x2800 window, every modal without scrolling (the add forms show today's date: compare runs of the same day).
-// (the chat column of the modals is outside .modal-content, which is what is photographed). Files: <modal>-<mode>-<tab>.png, and page-<modal>.png
+// What is photographed is .modal-content: the chat column (platform 0.4) is beside it in .modal-dialog, not in the
+// picture, but the dialog is a flex row that stretches .modal-content to the column's height (min-height 24rem: a
+// shorter modal is 384 px tall). The page behind the modal is hidden (see below). Files: <modal>-<mode>-<tab>.png, and page-<modal>.png
 // (the whole window, for a look).
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -59,6 +61,12 @@ const activity = (proc, title, day) => ({
   await p.goto(base + '/projects/' + pid);
   await p.waitForSelector('.activity-button[data-activity-mode="edit"]', { state: 'attached', timeout: 30000 });
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(2500);
+  // The page behind the modal is hidden (the backdrop stays): Bootstrap's .modal-content has a translucent border
+  // over background-clip: padding-box, so its border pixels show the dimmed page behind it, which differs with the
+  // data and the layout of the page (it made the right and bottom borders differ by a few pixels between runs)
+  // (only while .modal-content is photographed: the page-*.png shots show the page)
+  await p.addStyleTag({ content: 'html.omd-shot body > *:not(:has(.modal)):not(.modal):not(.modal-backdrop) { visibility: hidden !important; }' });
+  const pageHidden = on => p.evaluate(v => document.documentElement.classList.toggle('omd-shot', v), on);
 
   const modals = [
     ['activity-edit', 'OmdActivity', { project: pid, process: p0.id, activity: a1.id, mode: 'edit' }],
@@ -77,7 +85,9 @@ const activity = (proc, title, day) => ({
       await p.click(`.modal.show .modal-content .nav-tabs a[href="${href}"]`);
       await p.mouse.move(1, 1); await p.waitForTimeout(1200);
       const file = `${name}-${href.replace('#', '').replace(/-tab$/, '')}.png`;
+      await pageHidden(true);
       await p.locator('.modal.show .modal-content').screenshot({ path: path.join(out, file), animations: 'disabled' });
+      await pageHidden(false);
       files.push(file);
     }
     await p.screenshot({ path: path.join(out, 'page-' + name + '.png') });
