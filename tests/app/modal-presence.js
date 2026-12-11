@@ -1,8 +1,9 @@
 // OMD's modals on the platform's form helper (platform 0.4): two logged-in users, A (the owner) and B (invited), with
 // the same activity, flow or contradiction open. A check: PASS/FAIL per case, ends with ALL PASS.
 // Usage: tests/run modal-presence.js   (BASE, MONGO_URL as for every script; a dev database: it signs users up)
-// - presence: the field B is editing is outlined in A's modal with "B is editing this now" (a text field, a select2,
-//   a date picker, the location tab, a flow, a contradiction); the marker moves with B and goes when B leaves;
+// - presence: the field B is in is outlined in A's modal with "B is editing this now" (a text field, a select2,
+//   a date picker, the location tab, a flow, a contradiction); the marker moves with B and goes when B leaves (more
+//   cases, one field at a time, per session: presence-focus.js);
 // - live: a field A is not editing follows B's save; one A is editing is not overwritten (a notice offers B's value);
 // - conflict: A saves a field B saved meanwhile: a notice with both values and who saved; "Save mine instead" saves;
 // - the activity's process changed in the modal: moved (one move version), its copies follow;
@@ -107,13 +108,17 @@ const activity = (title, day) => ({
     check('activity: the field B is in is marked in A\'s modal; the marker moves with B and goes when B leaves', !!m1 && !!m2 && !!gone && !!gone2, { m1, m2, gone, gone2 });
   }
   {
-    // a select2 (participation), changed by B without saving
-    await B.evaluate(() => jQuery('.modal.show [data-field="participation"]').val('Full control').trigger('change'));
+    // a select2 (participation): B opens it, picks a value (still in the field: its dropdown), then clicks outside
+    await B.click('.modal.show [data-field="participation"] + .select2-container .select2-selection');
     const m = await marked(A, 'participation', nameB);
     await A.screenshot({ path: path.join(shots, 'omd-presence-select2.png') });
-    await B.evaluate(() => jQuery('.modal.show [data-field="participation"]').val('Shared control').trigger('change'));
+    await B.click('.select2-container--open .select2-results__option >> text="Full control"');
+    const still = await marked(A, 'participation', nameB);
+    await B.click('.modal.show .modal-header', { position: { x: 5, y: 5 } });
     const gone = await unmarked(A, 'participation');
-    check('activity: a select2 B changed is marked on its box in A\'s modal; changed back, the marker goes', !!m && !!gone, { m, gone });
+    // back to the stored value (the next case saves only the title and the start)
+    await B.evaluate(() => jQuery('.modal.show [data-field="participation"]').val('Shared control').trigger('change'));
+    check('activity: a select2 B is in (its box, then its dropdown) is marked on its box in A\'s modal; B leaves, the marker goes', !!m && !!still && !!gone, { m, still, gone });
   }
   {
     // a date picker: B picks another day of the start
@@ -244,8 +249,10 @@ const activity = (title, day) => ({
   {
     const levelBefore = (await project(pid)).contradictions[0].level;
     // B: the second element becomes the first activity's object (same activity as the subject: secondary)
-    await B.evaluate(id => jQuery('.modal.show [data-field="secondNode"]').val(id).trigger('change'), a1.object.id);
+    await B.click('.modal.show [data-field="secondNode"] + .select2-container .select2-selection');
     const m = await marked(A, 'secondNode', nameB);
+    await B.click('.modal.show [data-field="secondNode"] + .select2-container .select2-selection');
+    await B.evaluate(id => jQuery('.modal.show [data-field="secondNode"]').val(id).trigger('change'), a1.object.id);
     await A.screenshot({ path: path.join(shots, 'omd-presence-contradiction.png') });
     await B.click('.modal.show #edit-save-contradiction-button');
     const r = await until(async () => (await value(A, 'secondNode')) === a1.object.id);
