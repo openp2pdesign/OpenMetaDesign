@@ -15,6 +15,7 @@
     { "run": "discussion-attach.js", "timeout": 240 },
     { "run": "geocoding-key.js", "timeout": 120 },
     { "run": "timeline-redraw.js", "timeout": 200 },
+    { "run": "flow-weight.js", "timeout": 150 },
     { "run": "modal-presence.js", "timeout": 300 },
     { "run": "modal-shots.js", "trace": "modal-shots.json", "timeout": 200 },
     { "run": "checklist.js", "timeout": 300 }
