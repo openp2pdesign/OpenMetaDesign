@@ -18,7 +18,7 @@
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "process_title"}}:</label>
                         <div class="col-xl-8">
-                            <select class="col-xl-8 form-control select2" id="new-process-title" style="width: 100%">
+                            <select class="col-xl-8 form-control select2" id="new-process-title" data-field="processTitle" style="width: 100%">
                                 <option selected="selected">{{activity.processTitle}}</option>
                             </select>
                         </div>
@@ -26,61 +26,61 @@
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "activity_title"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.title}} id="new-title">
+                            <input class="form-control" type="text" value={{activity.title}} id="new-title" data-field="title">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "activity_description"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.description}} id="new-description">
+                            <input class="form-control" type="text" value={{activity.description}} id="new-description" data-field="description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "subject"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.subject.description}} id="new-subject" data-id={{activity.subject.id}}>
+                            <input class="form-control" type="text" value={{activity.subject.description}} id="new-subject" data-id={{activity.subject.id}} data-field="subject.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "object"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.object.description}} id="new-object" data-id={{activity.object.id}}>
+                            <input class="form-control" type="text" value={{activity.object.description}} id="new-object" data-id={{activity.object.id}} data-field="object.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "outcome"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.outcome.description}} id="new-outcome" data-id={{activity.outcome.id}}>
+                            <input class="form-control" type="text" value={{activity.outcome.description}} id="new-outcome" data-id={{activity.outcome.id}} data-field="outcome.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "tools"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.tools.description}} id="new-tools" data-id={{activity.tools.id}}>
+                            <input class="form-control" type="text" value={{activity.tools.description}} id="new-tools" data-id={{activity.tools.id}} data-field="tools.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "roles"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.roles.description}} id="new-roles" data-id={{activity.roles.id}}>
+                            <input class="form-control" type="text" value={{activity.roles.description}} id="new-roles" data-id={{activity.roles.id}} data-field="roles.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "rules"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.rules.description}} id="new-rules" data-id={{activity.rules.id}}>
+                            <input class="form-control" type="text" value={{activity.rules.description}} id="new-rules" data-id={{activity.rules.id}} data-field="rules.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "community"}}:</label>
                         <div class="col-xl-8">
-                            <input class="form-control" type="text" value={{activity.community.description}} id="new-community" data-id={{activity.community.id}}>
+                            <input class="form-control" type="text" value={{activity.community.description}} id="new-community" data-id={{activity.community.id}} data-field="community.description">
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "participation"}}:</label>
                         <div class="col-xl-8">
-                            <select class="col-xl-8 form-control select2" id="new-participation" style="width: 100%">
+                            <select class="col-xl-8 form-control select2" id="new-participation" data-field="participation" style="width: 100%">
                                 <option selected="selected">{{activity.participation}}</option>
                             </select>
                         </div>
@@ -88,13 +88,13 @@
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "time-start"}}:</label>
                         <div class="col-xl-8">
-                            <div class="datetimepicker" id="new-time-start"></div>
+                            <div class="datetimepicker" id="new-time-start" data-field="time.start"></div>
                         </div>
                     </div>
                     <div class="form-group row mb-3">
                         <label class="col-xl-3 col-form-label text-md-end">{{_ "time-end"}}:</label>
                         <div class="col-xl-8">
-                            <div class="datetimepicker" id="new-time-end"></div>
+                            <div class="datetimepicker" id="new-time-end" data-field="time.end"></div>
                         </div>
                     </div>
                 </form>
@@ -107,7 +107,7 @@
                     <i class="fa fa-ban"></i>
                     Cancel
                 </button>
-                <button class="btn btn-info" id="save-activity-button">
+                <button class="btn btn-info" id="save-activity-button" data-form-save>
                     <i class="fa fa-floppy-o"></i>
                     <i class="fa fa-random"></i>
                     Save the activity

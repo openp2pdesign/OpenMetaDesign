@@ -8,80 +8,22 @@ import { $ } from 'meteor/jquery';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
+import { formSession } from '/imports/platform/api.js';
+import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
-// Shared by this file's functions (they were implicit globals, which
-// Meteor 3's strict-mode modules don't allow).
-let locationData;
 
 /*****************************************************************************/
 /* ActivityLocation: Event Handlers */
 /*****************************************************************************/
 Template.OmdActivityLocation.events({
-    'click #save-location-button': function(event) {
+    // Saves the changed fields, each with the value it started from; a new
+    // address is geocoded on the server first (platform 0.4)
+    'click #save-location-button': function(event, template) {
         event.preventDefault();
-        // Load data from the form
-        var thisActivityId = $('#activity-id').data('id');
-        var thisActivityNumber = $('#activity-number').data('id');
-        var newStreet = $('#new-street').val();
-        var newNumber = $('#new-number').val();
-        var newPostalCode = $('#new-postalcode').val();
-        var newCity = $('#new-city').val();
-        var newCountry = $('#new-country').val();
-        var newLink = $('#new-link').val();
-
-        // Format data from the form as an object
-        locationData = {
-            "street": newStreet,
-            "number": Number(newNumber),
-            "postalcode": newPostalCode,
-            "city": newCity,
-            "country": newCountry,
-            "url": newLink,
-        }
-
-        // Update the data
-        Meteor.call('editActivityLocation', this.project._id, this.process.id, thisActivityId, locationData, function(error, result) {
-            if (error) {
-                var errorNotice = new PNotify({
-                    type: 'error',
-                    title: 'Error',
-                    text: 'There was an error in editing the activity',
-                    icon: 'icomoon-activity',
-                    addclass: 'pnotify stack-topright',
-                    animate: {
-                        animate: true,
-                        in_class: 'slideInDown',
-                        out_class: 'slideOutUp'
-                    },
-                    buttons: {
-                        closer: true,
-                        sticker: false
-                    }
-                });
-                errorNotice.get().click(function() {
-                    errorNotice.remove();
-                });
-            } else {
-                var successNotice = new PNotify({
-                    type: 'success',
-                    title: 'Success',
-                    text: 'Activity successfully edited.',
-                    icon: 'icomoon-activity',
-                    addclass: 'pnotify stack-topright',
-                    animate: {
-                        animate: true,
-                        in_class: 'slideInDown',
-                        out_class: 'slideOutUp'
-                    },
-                    buttons: {
-                        closer: true,
-                        sticker: false
-                    }
-                });
-                successNotice.get().click(function() {
-                    successNotice.remove();
-                });
-            }
+        template.form.save().then(function(result) {
+            savedOrSaid(result, { saved: 'Activity successfully edited.', icon: 'icomoon-activity' });
+        }).catch(function(error) {
+            savedOrSaid({ status: 'error' }, { failed: 'There was an error in editing the activity' + (error && error.reason ? ': ' + error.reason : ''), icon: 'icomoon-activity' });
         });
     }
 });
@@ -112,6 +54,20 @@ Template.OmdActivityLocation.onCreated(function() {
     thisActivity = this.data.activity;
 });
 
-Template.OmdActivityLocation.onRendered(function() {});
+Template.OmdActivityLocation.onRendered(function() {
+    // The form rules (platform 0.4, formSession): the location's fields
+    // copied when the form opens, followed live, the others' markers
+    const projectId = this.data.project._id;
+    const activityId = this.data.activity.id;
+    this.form = formSession(this, {
+        projectId: projectId,
+        kind: 'activities',
+        itemId: activityId,
+        read: () => projectItem(projectId, 'activities', activityId),
+        root: () => this.find('.activity-location'),
+        changedBy: () => lastEditor(projectId),
+        save: changes => Meteor.callAsync('editActivityLocationFields', projectId, activityId, changes)
+    });
+});
 
 Template.OmdActivityLocation.onDestroyed(function() {});

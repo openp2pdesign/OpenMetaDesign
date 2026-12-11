@@ -7,7 +7,8 @@ const helpers = require('omp/helpers.js');
 const { base: envBase, mongoUrl, loginWithPassword, mongodb } = helpers;
 const { MongoClient } = mongodb();
 const base = process.argv[2] || envBase;
-const mongo = 'mongodb://127.0.0.1:' + (Number(new URL(base).port) + 1) + '/meteor';
+// MONGO_URL (helpers' mongoUrl), unless a base URL is given: then its dev DB on port + 1
+const mongo = process.argv[2] ? 'mongodb://127.0.0.1:' + (Number(new URL(base).port) + 1) + '/meteor' : mongoUrl;
 const activity = (proc, title) => ({
   processId: proc.id, processTitle: proc.title, title, description: 'd', id: 'newIdToBeReplaced',
   ...Object.fromEntries(['subject', 'object', 'outcome', 'tools', 'rules', 'roles', 'community'].map(k => [k, { title: k, description: k, id: 'newIdToBeReplaced' }])),

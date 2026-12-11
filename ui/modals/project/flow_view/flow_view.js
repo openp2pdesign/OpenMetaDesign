@@ -150,8 +150,9 @@ Template.OmdFlowView.onRendered(function () {
         .style("font-weight", "700")
         .text(activityNode2.activityData.title.slice(0, 7)+"...");
     // Arrow (weighted)
-    // Get max and min weight for a scale
-    var query = {};
+    // Get max and min weight for a scale: the flows of this flow's project
+    // only (the client may have other projects' flows too)
+    var query = { 'projectId': thisFlow.projectId };
     // Max
     var options = { sort: { "flowData.weight":-1 } };
     var results = Flows.find(query, options).fetch();

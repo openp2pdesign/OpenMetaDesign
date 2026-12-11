@@ -1,7 +1,8 @@
 // deleteActivity (branch fix/data-bugs): activities A, B, C, D; flow A-B, flow C-D; contradiction A-B
 // (A's subject - B's object) and contradiction C-D; delete A. Expected: B, C, D stay; flow C-D and contradiction C-D
 // stay (in the project and in their collections); flow A-B and contradiction A-B are gone everywhere; A's activity and
-// activity elements are gone; exactly one new version and one EditStats row.
+// activity elements are gone; one new version and one EditStats row, as on 0.3: since platform 0.4 the version is the
+// activity's removal, with flow A-B and contradiction A-B in its cascade (removeItem's `with`).
 // Usage: (platform) tests/run delete-activity.js   (app on BASE, default :3000, dev DB, tester1 / Passw0rd!x)
 const { chromium } = require('playwright-core');
 const helpers = require('omp/helpers.js');
@@ -22,7 +23,8 @@ const activity = (proc, title) => ({
   await loginWithPassword(p);
   const call = (n, ...a) => p.evaluate(([n, a]) => new Promise(res => Meteor.apply(n, a, (e, x) => res(e ? { error: e.error, reason: e.reason } : { result: x }))), [n, a]);
   const db = (await MongoClient.connect(mongoUrl)).db();
-  const project = id => db.collection('projects').findOne({ _id: id });
+  // Platform 0.4: the versions are in their own collection; read them into pr.versions, as before
+  const project = async id => { const pr = await db.collection('projects').findOne({ _id: id }); if (pr) pr.versions = await db.collection('projectVersions').find({ projectId: id }).sort({ number: 1 }).toArray(); return pr; };
   const pid = (await call('createProject')).result;
   let pr = await project(pid); const [p0, p1] = pr.processes;
   for (const [proc, t] of [[p0, 'A'], [p0, 'B'], [p1, 'C'], [p1, 'D']]) await call('addActivity', pid, proc.id, activity(proc, t));
@@ -52,12 +54,15 @@ const activity = (proc, title) => ({
     flowsCollection: titles((await db.collection('flows').find(q).toArray()).map(f => f.flowData.title)),
     contradictionsCollection: titles((await db.collection('contradictions').find(q).toArray()).map(c => c.contradictionData.title)),
     newVersions: pr.versions.length - versionsBefore,
+    version: (v => v && { op: v.op, kind: v.kind, item: v.item && v.item.title,
+      cascade: (v.cascade || []).map(c => c.kind + ':' + c.item.title).sort() })(pr.versions[versionsBefore]),
     newEditStats: await db.collection('editstats').countDocuments(q) - statsBefore,
   };
   const want = {
     result: 'OK', projectActivities: ['B', 'C', 'D'], projectFlows: ['F C-D'], projectContradictions: ['K C-D'],
     activitiesCollection: ['B', 'C', 'D'], activityElementsOfA: 0, activityElements: 21, flowsCollection: ['F C-D'],
-    contradictionsCollection: ['K C-D'], newVersions: 1, newEditStats: 1,
+    contradictionsCollection: ['K C-D'], newVersions: 1,
+    version: { op: 'remove', kind: 'activities', item: 'A', cascade: ['contradictions:K A-B', 'flows:F A-B'] }, newEditStats: 1,
   };
   let failures = 0;
   for (const k of Object.keys(want)) {

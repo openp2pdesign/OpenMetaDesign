@@ -10,6 +10,8 @@ import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
 import { Activities } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
+import { formSession } from '/imports/platform/api.js';
+import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -22,6 +24,16 @@ Template.OmdFlowEdit.events({
     // Edit the flow
     'click #edit-save-flow-button': function(event, template) {
         event.preventDefault();
+        // An existing flow: the form helper saves the changed fields, each
+        // with the value it started from (platform 0.4)
+        if (thisMode == "edit") {
+            template.form.save().then(function(result) {
+                savedOrSaid(result, { saved: 'Flow successfully updated.', icon: 'fa fa-random' });
+            }).catch(function(error) {
+                savedOrSaid({ status: 'error' }, { failed: 'There was an error in updating the flow', icon: 'fa fa-random' });
+            });
+            return;
+        }
         // Get the data from the form
         var newTitle = $('#new-flow-title').val();
         var newDescription = $('#new-flow-description').val();
@@ -92,56 +104,6 @@ Template.OmdFlowEdit.events({
                     });
                 }
             });
-        } // Edit an existing flow
-        else if (thisMode == "edit") {
-            // Save the flow
-            // Validate and save new data
-            Meteor.call('updateFlow', thisProjectID, thisFlowID, flowData, function(error, result) {
-                if (error) {
-                    var errorNotice = new PNotify({
-                        type: 'error',
-                        title: 'Error',
-                        text: 'There was an error in updating the flow',
-                        icon: 'fa fa-random',
-                        addclass: 'pnotify stack-topright',
-                        animate: {
-                            animate: true,
-                            in_class: 'slideInDown',
-                            out_class: 'slideOutUp'
-                        },
-                        buttons: {
-                            closer: true,
-                            sticker: false
-                        }
-                    });
-
-                    errorNotice.get().click(function() {
-                        errorNotice.remove();
-                    });
-                } else {
-                    // Add notification
-                    var successNotice = new PNotify({
-                        type: 'success',
-                        title: 'Success',
-                        text: 'Flow successfully updated.',
-                        icon: 'fa fa-random',
-                        addclass: 'pnotify stack-topright',
-                        animate: {
-                            animate: true,
-                            in_class: 'slideInDown',
-                            out_class: 'slideOutUp'
-                        },
-                        buttons: {
-                            closer: true,
-                            sticker: false
-                        }
-                    });
-
-                    successNotice.get().click(function() {
-                        successNotice.remove();
-                    });
-                }
-            });
         }
     },
     });
@@ -151,7 +113,10 @@ Template.OmdFlowEdit.events({
 /*****************************************************************************/
 Template.OmdFlowEdit.helpers({
     data: function() {
-        // Return helper values for the template
+        // The values of the form's opening (a copy: the form helper follows
+        // the changes, the template must not)
+        const instance = Template.instance();
+        if (instance.flowCopy) return instance.flowCopy;
         var thisFlow = {}
         if (thisMode === "edit") {
             // Get the flow data
@@ -177,8 +142,9 @@ Template.OmdFlowEdit.helpers({
                 "weight": 0,
             }
         }
-        // Return the data
-        return thisFlow.flowData;
+        // Return the data (kept once it is there)
+        if (thisFlow && thisFlow.flowData) instance.flowCopy = thisFlow.flowData;
+        return thisFlow && thisFlow.flowData;
     },
     activities: function() {
         // Return only the activities in the current project
@@ -203,6 +169,7 @@ Template.OmdFlowEdit.onCreated(function () {
 });
 
 Template.OmdFlowEdit.onRendered(function () {
+    const instance = this;
     // Icons for select2 options
     function optionFormatIcon(icon) {
         var originalOption = icon.element;
@@ -219,6 +186,20 @@ Template.OmdFlowEdit.onRendered(function () {
             return m;
         }
     });
+    // An existing flow: the form rules (platform 0.4, formSession): the
+    // values copied when the form opens, followed live, the others' markers
+    if (this.data.mode === "edit") {
+        const projectId = this.data.projectId;
+        const flowId = this.data.flowId;
+        this.form = formSession(this, {
+            projectId: projectId,
+            kind: 'flows',
+            itemId: flowId,
+            read: () => projectItem(projectId, 'flows', flowId),
+            root: () => instance.find('.flow-edit'),
+            changedBy: () => lastEditor(projectId)
+        });
+    }
 });
 
 Template.OmdFlowEdit.onDestroyed(function () {

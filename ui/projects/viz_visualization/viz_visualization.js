@@ -14,7 +14,8 @@ import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
-import { Settings, currentProjectId } from '/imports/platform/api.js';
+import { Settings, currentProjectId, redrawFrom, zoomKeeper } from '/imports/platform/api.js';
+import { ReactiveVar } from 'meteor/reactive-var';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -208,11 +209,27 @@ Template.OmdVizVisualization.onRendered(function() {
     var simpleGutter = 10;
     var labelHeight = 20;
 
-    // Get dimensions of the container on window resize
-    window.addEventListener("resize", function(d) {
-        width = d3Container.clientWidth;
-        height = d3Container.clientHeight;
-        console.log(width, height);
+    // The container's size, reactive: the drawing is laid out on it, so a
+    // window resize redraws it (through redrawFrom below, the zoom kept).
+    // One listener per page, removed when the page closes (before: a
+    // listener that only logged the size was added at every visit and never
+    // removed). A hidden container (another tab shown) has no size: it
+    // keeps the last one.
+    var instance = this;
+    var containerSize = new ReactiveVar({ width: d3Container.clientWidth, height: d3Container.clientHeight });
+    var resizeTimer = null;
+    var onResize = function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (d3Container.clientWidth > 0 && d3Container.clientHeight > 0) {
+                containerSize.set({ width: d3Container.clientWidth, height: d3Container.clientHeight });
+            }
+        }, 200);
+    };
+    window.addEventListener("resize", onResize);
+    instance.view.onViewDestroyed(function() {
+        window.removeEventListener("resize", onResize);
+        clearTimeout(resizeTimer);
     });
 
     // Add the visualization SVG to the container
@@ -303,12 +320,37 @@ Template.OmdVizVisualization.onRendered(function() {
     // (The edit buttons of the project's fields are drawn by the platform's
     // project page.)
 
-    Tracker.autorun(function() {
-        // REACTIVE VIZ
-        // Reactive var for the autorun
-        var thisUpdatedProject = Projects.findOne({
-            '_id': currentProjectId()
-        });
+    // REACTIVE VIZ: redrawn by the platform's redrawFrom (platform 0.4),
+    // in this template's autorun (it stops when the page closes: a plain
+    // Tracker.autorun went on redrawing every page visited before), only
+    // when what it draws changes, keeping the user's zoom and pan
+    var currentZoom = null;
+    var projectId = this.data._id;
+    redrawFrom(instance, Object.assign({
+        data: function() {
+            var project = Projects.findOne({
+                '_id': projectId
+            }, {
+                fields: { 'processes': 1, 'flows': 1, 'contradictions': 1, 'separators': 1 }
+            });
+            if (!project) return undefined;
+            // The activity elements the contradictions are drawn between
+            var nodes = _.flatten(_.map(project.contradictions || [], function(c) {
+                return [c.firstNode, c.secondNode];
+            }));
+            return {
+                size: containerSize.get(),
+                project: project,
+                elements: ActivityElements.find({
+                    '_id': { $in: _.compact(nodes) }
+                }, {
+                    fields: { 'activityId': 1, 'activityElementData.title': 1 },
+                    sort: { '_id': 1 }
+                }).fetch()
+            };
+        },
+        draw: function(drawn) {
+        var thisUpdatedProject = drawn.project;
         // Reset Layout
         d3.selectAll("#sectionsSVG").remove();
         var sectionsSVG = svg.append("g").attr("id", "sectionsSVG");
@@ -1218,6 +1260,7 @@ Template.OmdVizVisualization.onRendered(function() {
             var transform = d3.zoomIdentity.translate(margin.left, margin.top);
             // Add zoom to svg, disable double click zoom
             svg.call(zoom).on("dblclick.zoom", null);
+            currentZoom = zoom;
             // Add zoom to sectionsSVG with initial transformation
             sectionsSVG.call(zoom.transform, transform);
             // Add tooltips to the visualization
@@ -1248,7 +1291,18 @@ Template.OmdVizVisualization.onRendered(function() {
             });
 
         });
-    });
+        }
+    }, zoomKeeper(d3, {
+        listen: function() {
+            return svg;
+        },
+        target: function() {
+            return d3.select('#sectionsSVG');
+        },
+        zoom: function() {
+            return currentZoom;
+        }
+    })));
 
 });
 

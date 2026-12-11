@@ -11,6 +11,8 @@ import { Settings } from '/imports/platform/api.js';
 import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
+import { formSession } from '/imports/platform/api.js';
+import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -39,6 +41,17 @@ Template.OmdContradictionEdit.events({
     // Edit the contradiction
     'click #edit-save-contradiction-button': function(event, template) {
         event.preventDefault();
+        // An existing contradiction: the form helper saves the changed
+        // fields, each with the value it started from; the server computes
+        // the level (platform 0.4)
+        if (thisMode == "edit") {
+            template.form.save().then(function(result) {
+                savedOrSaid(result, { saved: 'Contradiction successfully updated.', icon: 'fa fa-exclamation-triangle' });
+            }).catch(function(error) {
+                savedOrSaid({ status: 'error' }, { failed: 'There was an error in updating the contradiction', icon: 'fa fa-exclamation-triangle' });
+            });
+            return;
+        }
         // Get the data from the form
         var newTitle = $('#new-contradiction-title').val();
         var newDescription = $('#new-contradiction-description').val();
@@ -114,58 +127,6 @@ Template.OmdContradictionEdit.events({
                     });
                 }
             });
-        } // Edit an existing contradiction
-        else if (thisMode == "edit") {
-            // Save the contradiction
-            // Validate and save new data
-            Meteor.call('updateContradiction', thisProjectID, thisContradictionID, contradictionData, function(error, result) {
-                if (error) {
-                    var errorNotice = new PNotify({
-                        type: 'error',
-                        title: 'Error',
-                        text: 'There was an error in updating the contradiction',
-                        icon: 'fa fa-exclamation-triangle',
-                        addclass: 'pnotify stack-topright',
-                        animate: {
-                            animate: true,
-                            in_class: 'slideInDown',
-                            out_class: 'slideOutUp'
-                        },
-                        buttons: {
-                            closer: true,
-                            sticker: false
-                        }
-                    });
-
-                    errorNotice.get().click(function() {
-                        errorNotice.remove();
-                    });
-                } else {
-                    // Hide contradiction type explanation div
-                    $('#contradiction-type-explanation').hide();
-                    // Add notification
-                    var successNotice = new PNotify({
-                        type: 'success',
-                        title: 'Success',
-                        text: 'Contradiction successfully updated.',
-                        icon: 'fa fa-exclamation-triangle',
-                        addclass: 'pnotify stack-topright',
-                        animate: {
-                            animate: true,
-                            in_class: 'slideInDown',
-                            out_class: 'slideOutUp'
-                        },
-                        buttons: {
-                            closer: true,
-                            sticker: false
-                        }
-                    });
-
-                    successNotice.get().click(function() {
-                        successNotice.remove();
-                    });
-                }
-            });
         }
     },
     });
@@ -175,7 +136,10 @@ Template.OmdContradictionEdit.events({
 /*****************************************************************************/
 Template.OmdContradictionEdit.helpers({
     data: function() {
-        // Return helper values for the template
+        // The values of the form's opening (a copy: the form helper follows
+        // the changes, the template must not)
+        const instance = Template.instance();
+        if (instance.contradictionCopy) return instance.contradictionCopy;
         var thisContradiction = {}
         if (thisMode === "edit") {
             // Get the contradiction data
@@ -204,8 +168,9 @@ Template.OmdContradictionEdit.helpers({
             ActivityElements.findOne();
             thisContradiction.contradictionData.secondNodeData = ActivityElements.findOne();
         }
-        // Return the data
-        return thisContradiction.contradictionData;
+        // Return the data (kept once it is there)
+        if (thisContradiction && thisContradiction.contradictionData) instance.contradictionCopy = thisContradiction.contradictionData;
+        return thisContradiction && thisContradiction.contradictionData;
     },
     activities: function() {
         // Return only the activities in the current project
@@ -267,6 +232,21 @@ Template.OmdContradictionEdit.onRendered(function () {
         }
     });
     //$("#new-contradiction-second-node").select2("data-option", '76KFiBacbPdyLAchr');
+    // An existing contradiction: the form rules (platform 0.4, formSession):
+    // the values copied when the form opens, followed live, the others'
+    // markers
+    if (this.data.mode === "edit") {
+        const projectId = this.data.projectId;
+        const contradictionId = this.data.contradictionId;
+        this.form = formSession(this, {
+            projectId: projectId,
+            kind: 'contradictions',
+            itemId: contradictionId,
+            read: () => projectItem(projectId, 'contradictions', contradictionId),
+            root: () => this.find('.contradiction-edit'),
+            changedBy: () => lastEditor(projectId)
+        });
+    }
 });
 
 Template.OmdContradictionEdit.onDestroyed(function () {

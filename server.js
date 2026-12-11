@@ -5,6 +5,7 @@ import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
 import './methods.js';
 import './publications.js';
+import { prepareItem, prepareChanges, itemChanged } from './items.js';
 import { initialProject, editableProjectFields, removeProjectData, discussionTarget, discussionAdded } from './project.js';
 
 export default defineProduct({
@@ -12,5 +13,11 @@ export default defineProduct({
     editableProjectFields: editableProjectFields,
     removeProjectData: removeProjectData,
     discussionTarget: discussionTarget,
-    discussionAdded: discussionAdded
+    discussionAdded: discussionAdded,
+    // The platform's item operations: new activities' element ids, flows'
+    // activities checked, contradictions' levels, and the copy collections
+    // kept in step (items.js)
+    prepareItem: prepareItem,
+    prepareChanges: prepareChanges,
+    itemChanged: itemChanged
 });

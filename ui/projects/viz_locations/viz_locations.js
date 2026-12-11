@@ -7,7 +7,8 @@ import { Activities } from '/imports/product/both.js';
 import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
-import { Settings, currentProjectId } from '/imports/platform/api.js';
+import { Settings, currentProjectId, redrawFrom } from '/imports/platform/api.js';
+import { Random } from 'meteor/random';
 /*****************************************************************************/
 /* VizLocations: Event Handlers */
 /*****************************************************************************/
@@ -92,6 +93,7 @@ Template.OmdVizLocations.onCreated(function() {
 });
 
 Template.OmdVizLocations.onRendered(function() {
+    var instance = this;
     // Tooltips for the activites in the map tab
     $('.activities-without-location').tooltip({
         trigger: 'hover',
@@ -99,20 +101,18 @@ Template.OmdVizLocations.onRendered(function() {
     });
     // Add the Locations map
     var locationsMap = L.map('locationsMap').setView([39.223841, 9.121661], 3);
+    instance.locationsMap = locationsMap;
     // Tiles: http://leaflet-extras.github.io/leaflet-providers/preview/#filter=Esri.WorldGrayCanvas
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16,
         attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
     }).addTo(locationsMap);
-    // Add markers: setup
-    var markersData = [];
-    var activitiesWithoutLocation = [];
     var activityIcon = L.icon({
         iconUrl: '/product/map/activityIconShadow.svg',
         iconSize: [38, 95],
         popupAnchor: [0, -7]
     });
-    var markersGroup;
+    var markersGroup = null;
     // Zoom to the markers; with none (no activity has a location) Leaflet
     // throws "Bounds are not valid", so keep the default view
     var fitMarkers = function() {
@@ -120,69 +120,58 @@ Template.OmdVizLocations.onRendered(function() {
             locationsMap.fitBounds(markersGroup.getBounds());
         }
     };
-    // Fix the Locations map size when the tab is shown
-    // Add the markers
-    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function(event) {
+    // Fix the Locations map size when the tab is shown, and zoom to the
+    // markers (the handler goes with the page: onDestroyed)
+    instance.tabNamespace = 'shown.bs.tab.omdLocations' + Random.id();
+    $(document).on(instance.tabNamespace, 'a[data-bs-toggle="tab"]', function(event) {
         var target = $(event.target).attr("href") // activated tab
         if (target === '#view-locations') {
             locationsMap.invalidateSize();
             fitMarkers();
         }
     });
-    Tracker.autorun(function() {
-
-        // REACTIVE VIZ
-        // Reactive var for the autorun
-        var activitiesToMap = Activities.find({
-            'projectId': currentProjectId()
-        }).fetch();
-        // Cycle through the activities to get the location data
-        // Add the markers
-        if (activitiesToMap.length > 0) {
-            for (activity in activitiesToMap) {
-                // If the activity has a location
-                if (typeof activitiesToMap[activity].activityData.location !== "undefined") {
-                    var marker = [activitiesToMap[activity].activityData.location.latitude, activitiesToMap[activity].activityData.location.longitude, "<strong>#" + activitiesToMap[activity].activityData.number + "</strong> " + activitiesToMap[activity].activityData.title,
-                        activitiesToMap[activity]
-                    ];
-                    markersData.push(marker);
-                } else {
-                    activitiesWithoutLocation.push(activitiesToMap[activity].activityData);
-                }
+    // REACTIVE VIZ: the markers, redrawn by the platform's redrawFrom
+    // (platform 0.4) in this template's autorun (it stops when the page
+    // closes: a plain Tracker.autorun went on adding markers to the maps of
+    // the pages visited before), only when the activities' places, numbers
+    // or titles change. Each draw replaces the markers (before, each change
+    // added all of them again: markers piled up); the view (zoom and centre)
+    // is fitted to the markers the first time, and kept as the user left it
+    // when someone else's edit arrives.
+    var projectId = currentProjectId();
+    redrawFrom(instance, {
+        data: function() {
+            return Activities.find({
+                'projectId': projectId
+            }, {
+                fields: {
+                    'processId': 1,
+                    'activityData.id': 1,
+                    'activityData.number': 1,
+                    'activityData.title': 1,
+                    'activityData.location.latitude': 1,
+                    'activityData.location.longitude': 1
+                },
+                sort: { '_id': 1 }
+            }).fetch();
+        },
+        draw: function(activitiesToMap, context) {
+            if (markersGroup) {
+                markersGroup.remove();
+                markersGroup = null;
             }
-            // Create the markers from the data
             var markersArray = [];
-            for (var i = 0; i < markersData.length; i++) {
-                var lon = markersData[i][0];
-                var lat = markersData[i][1];
-                var tooltipText = markersData[i][2];
-                var activityProcessId = markersData[i][3].processId;
-                var activityData = markersData[i][3].activityData;
-                // Leaflet has flipped coordinates...
-                var markerLocation = new L.LatLng(lon, lat);
-                var marker = new L.Marker(markerLocation, {
+            activitiesToMap.forEach(function(activity) {
+                var location = activity.activityData.location;
+                // Only the activities that have a place
+                if (!location || typeof location.latitude !== "number" || typeof location.longitude !== "number") return;
+                var marker = new L.Marker(new L.LatLng(location.latitude, location.longitude), {
                     icon: activityIcon
                 });
-                marker.activityData = activityData;
-                marker.processId = activityProcessId;
-                // Add a permanent tooltup
-                var tooltip = new L.Tooltip({
-                    direction: 'bottom',
-                    permanent: true,
-                    noWrap: true,
-                    opacity: 0.9
-                });
-                tooltip.setContent(tooltipText);
-                //marker.bindTooltip(tooltip, {className: 'leaflet-activity-tooltip'}).openTooltip();
-                markersArray.push(marker);
-            }
-            // Add the markers to a group and set the view to contain all markers
-            markersGroup = L.featureGroup(markersArray).addTo(locationsMap);
-            setTimeout(fitMarkers, 1000);
-
-            // Add the modal
-            for (var i = 0; i < markersArray.length; i++) {
-                markersArray[i].on('click', function() {
+                marker.activityData = activity.activityData;
+                marker.processId = activity.processId;
+                // Open the activity's modal
+                marker.on('click', function() {
                     var thisActivityId = this.activityData.id;
                     var thisProcessId = this.processId;
                     Modal.show('OmdActivity', function() {
@@ -194,9 +183,28 @@ Template.OmdVizLocations.onRendered(function() {
                         }
                     });
                 });
+                markersArray.push(marker);
+            });
+            if (markersArray.length > 0) {
+                // Add the markers to a group and set the view to contain all markers
+                markersGroup = L.featureGroup(markersArray).addTo(locationsMap);
             }
+            if (context.first) {
+                instance.fitTimer = setTimeout(fitMarkers, 1000);
+            }
+        },
+        keep: function() {
+            return { center: locationsMap.getCenter(), zoom: locationsMap.getZoom() };
+        },
+        restore: function(kept) {
+            if (kept) locationsMap.setView(kept.center, kept.zoom, { animate: false });
         }
     });
 });
 
-Template.OmdVizLocations.onDestroyed(function() {});
+Template.OmdVizLocations.onDestroyed(function() {
+    // The tab handler and the map go with the page
+    if (this.tabNamespace) $(document).off(this.tabNamespace);
+    if (this.fitTimer) clearTimeout(this.fitTimer);
+    if (this.locationsMap) this.locationsMap.remove();
+});
