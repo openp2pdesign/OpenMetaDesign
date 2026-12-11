@@ -214,8 +214,8 @@ Meteor.methods({
         checkLocationChanges(changes);
         return saveLocation(this.userId, projectId, activityId, changes);
     },
-    // Deletes an activity, then the flows and contradictions that join it
-    // (one version each)
+    // Deletes an activity with the flows and contradictions that join it: one
+    // removal, one version (the activity, and the others in its cascade)
     'deleteActivity': async function(projectId, processId, activityId) {
         check(projectId, String);
         await requireProjectEditor(this.userId, projectId);
@@ -227,12 +227,14 @@ Meteor.methods({
         const flowIds = (project.flows || []).filter(f => f.firstNode === activityId || f.secondNode === activityId).map(f => f.id);
         const contradictionIds = (project.contradictions || []).filter(c => elementIds.includes(c.firstNode) || elementIds.includes(c.secondNode) ||
             c.firstNode === activityId || c.secondNode === activityId).map(c => c.id);
-        const result = await removeItem(this.userId, projectId, 'activities', activityId);
+        const result = await removeItem(this.userId, projectId, 'activities', activityId, {
+            with: flowIds.map(id => ({ kind: 'flows', itemId: id })).concat(contradictionIds.map(id => ({ kind: 'contradictions', itemId: id })))
+        });
         if (result.status !== 'ok') return result;
-        for (const id of flowIds) await removeItem(this.userId, projectId, 'flows', id);
-        for (const id of contradictionIds) await removeItem(this.userId, projectId, 'contradictions', id);
-        console.log('Activity', activityId, 'deleted from project', projectId, 'with', flowIds.length, 'flows and', contradictionIds.length, 'contradictions.');
-        return Object.assign(result, { flows: flowIds.length, contradictions: contradictionIds.length });
+        const flows = result.removed.filter(r => r.kind === 'flows').length;
+        const contradictions = result.removed.filter(r => r.kind === 'contradictions').length;
+        console.log('Activity', activityId, 'deleted from project', projectId, 'with', flows, 'flows and', contradictions, 'contradictions.');
+        return Object.assign(result, { flows: flows, contradictions: contradictions });
     },
     'deleteActivityButNotFlowsContradictions': async function(projectId, processId, activityId) {
         check(projectId, String);

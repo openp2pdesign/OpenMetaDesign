@@ -1,8 +1,8 @@
 // deleteActivity (branch fix/data-bugs): activities A, B, C, D; flow A-B, flow C-D; contradiction A-B
 // (A's subject - B's object) and contradiction C-D; delete A. Expected: B, C, D stay; flow C-D and contradiction C-D
 // stay (in the project and in their collections); flow A-B and contradiction A-B are gone everywhere; A's activity and
-// activity elements are gone; since platform 0.4 (item operations) one removal per item, so three new versions and
-// three EditStats rows (the activity, flow A-B, contradiction A-B; on 0.3: one version and one row for the method).
+// activity elements are gone; one new version and one EditStats row, as on 0.3: since platform 0.4 the version is the
+// activity's removal, with flow A-B and contradiction A-B in its cascade (removeItem's `with`).
 // Usage: (platform) tests/run delete-activity.js   (app on BASE, default :3000, dev DB, tester1 / Passw0rd!x)
 const { chromium } = require('playwright-core');
 const helpers = require('omp/helpers.js');
@@ -54,12 +54,15 @@ const activity = (proc, title) => ({
     flowsCollection: titles((await db.collection('flows').find(q).toArray()).map(f => f.flowData.title)),
     contradictionsCollection: titles((await db.collection('contradictions').find(q).toArray()).map(c => c.contradictionData.title)),
     newVersions: pr.versions.length - versionsBefore,
+    version: (v => v && { op: v.op, kind: v.kind, item: v.item && v.item.title,
+      cascade: (v.cascade || []).map(c => c.kind + ':' + c.item.title).sort() })(pr.versions[versionsBefore]),
     newEditStats: await db.collection('editstats').countDocuments(q) - statsBefore,
   };
   const want = {
     result: 'OK', projectActivities: ['B', 'C', 'D'], projectFlows: ['F C-D'], projectContradictions: ['K C-D'],
     activitiesCollection: ['B', 'C', 'D'], activityElementsOfA: 0, activityElements: 21, flowsCollection: ['F C-D'],
-    contradictionsCollection: ['K C-D'], newVersions: 3, newEditStats: 3,
+    contradictionsCollection: ['K C-D'], newVersions: 1,
+    version: { op: 'remove', kind: 'activities', item: 'A', cascade: ['contradictions:K A-B', 'flows:F A-B'] }, newEditStats: 1,
   };
   let failures = 0;
   for (const k of Object.keys(want)) {
