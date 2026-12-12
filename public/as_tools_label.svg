@@ -20,7 +20,11 @@
    inkscape:export-filename="/Volumes/estremo/Google Drive/Copy/openp2pdesign.org/2017/SERVDES18/images/even_newer_viz/viz-sketch_09.png"
    inkscape:export-xdpi="200.05524"
    inkscape:export-ydpi="200.05524"
-   style="enable-background:new">
+   style="enable-background:new"
+   role="img"
+   aria-label="tools">
+  <!-- The text of this drawing is outlined (drawn as paths, without text elements) from IBM Plex Sans 3.006 (Regular 400), by scripts/outline-svg-text.py, so that it looks the same everywhere and needs no installed font. IBM Plex Sans: Copyright IBM Corp., SIL Open Font License 1.1 (public/fonts/OFL-IBMPlexSans.txt). See docs/SVG-DRAWINGS.md. -->
+  <title>tools</title>
   <defs
      id="defs4">
     <marker
@@ -717,17 +721,11 @@
          width="62.353313"
          id="rect6468"
          style="opacity:1;fill:#e8336d;fill-opacity:1;stroke:none;stroke-width:4.19389868;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
-      <text
+      <g
          id="text6472"
-         y="1044.7938"
-         x="21.818548"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.95369816px;line-height:100%;font-family:'Fira Sans';-inkscape-font-specification:'Fira Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.95138848px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-         xml:space="preserve"><tspan
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.95369816px;line-height:100%;font-family:'Fira Sans';-inkscape-font-specification:'Fira Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:#ffffff;fill-opacity:1;stroke-width:0.95138848px"
-           y="1044.7938"
-           x="21.818548"
-           id="tspan6470"
-           sodipodi:role="line">tools</tspan></text>
+         aria-label="tools"
+         style="fill:#ffffff;fill-opacity:1;stroke:none"><path
+           d="M24.595 1044.794Q24.009 1044.794 23.709 1044.466Q23.409 1044.138 23.409 1043.608V1038.57H22.223V1037.594H22.893Q23.256 1037.594 23.388 1037.447Q23.521 1037.301 23.521 1036.938V1035.598H24.526V1037.594H26.102V1038.57H24.526V1043.817H25.991V1044.794ZM30.568 1044.961Q29.842 1044.961 29.242 1044.696Q28.642 1044.431 28.216 1043.936Q27.791 1043.44 27.554 1042.75Q27.316 1042.059 27.316 1041.194Q27.316 1040.343 27.554 1039.645Q27.791 1038.947 28.216 1038.452Q28.642 1037.956 29.242 1037.691Q29.842 1037.426 30.568 1037.426Q31.293 1037.426 31.886 1037.691Q32.479 1037.956 32.912 1038.452Q33.344 1038.947 33.582 1039.645Q33.819 1040.343 33.819 1041.194Q33.819 1042.059 33.582 1042.75Q33.344 1043.44 32.912 1043.936Q32.479 1044.431 31.886 1044.696Q31.293 1044.961 30.568 1044.961ZM30.568 1043.971Q31.475 1043.971 32.047 1043.412Q32.619 1042.854 32.619 1041.71V1040.677Q32.619 1039.533 32.047 1038.975Q31.475 1038.417 30.568 1038.417Q29.661 1038.417 29.088 1038.975Q28.516 1039.533 28.516 1040.677V1041.71Q28.516 1042.854 29.088 1043.412Q29.661 1043.971 30.568 1043.971ZM38.382 1044.961Q37.656 1044.961 37.056 1044.696Q36.456 1044.431 36.03 1043.936Q35.605 1043.44 35.368 1042.75Q35.13 1042.059 35.13 1041.194Q35.13 1040.343 35.368 1039.645Q35.605 1038.947 36.03 1038.452Q36.456 1037.956 37.056 1037.691Q37.656 1037.426 38.382 1037.426Q39.107 1037.426 39.7 1037.691Q40.293 1037.956 40.726 1038.452Q41.158 1038.947 41.396 1039.645Q41.633 1040.343 41.633 1041.194Q41.633 1042.059 41.396 1042.75Q41.158 1043.44 40.726 1043.936Q40.293 1044.431 39.7 1044.696Q39.107 1044.961 38.382 1044.961ZM38.382 1043.971Q39.289 1043.971 39.861 1043.412Q40.433 1042.854 40.433 1041.71V1040.677Q40.433 1039.533 39.861 1038.975Q39.289 1038.417 38.382 1038.417Q37.475 1038.417 36.902 1038.975Q36.33 1039.533 36.33 1040.677V1041.71Q36.33 1042.854 36.902 1043.412Q37.475 1043.971 38.382 1043.971ZM44.661 1044.794Q44.075 1044.794 43.775 1044.466Q43.475 1044.138 43.475 1043.636V1034.468H44.591V1043.817H45.651V1044.794ZM49.433 1044.961Q48.428 1044.961 47.751 1044.578Q47.075 1044.194 46.586 1043.552L47.382 1042.91Q47.8 1043.44 48.317 1043.726Q48.833 1044.012 49.517 1044.012Q50.228 1044.012 50.626 1043.705Q51.024 1043.398 51.024 1042.84Q51.024 1042.422 50.752 1042.122Q50.479 1041.822 49.768 1041.71L49.196 1041.626Q48.693 1041.557 48.275 1041.41Q47.856 1041.264 47.542 1041.019Q47.228 1040.775 47.054 1040.412Q46.879 1040.05 46.879 1039.547Q46.879 1039.017 47.075 1038.619Q47.27 1038.222 47.612 1037.956Q47.954 1037.691 48.428 1037.559Q48.903 1037.426 49.447 1037.426Q50.326 1037.426 50.919 1037.733Q51.512 1038.04 51.959 1038.584L51.219 1039.254Q50.982 1038.919 50.521 1038.647Q50.061 1038.375 49.363 1038.375Q48.665 1038.375 48.31 1038.675Q47.954 1038.975 47.954 1039.491Q47.954 1040.022 48.31 1040.259Q48.665 1040.496 49.335 1040.608L49.893 1040.691Q51.093 1040.873 51.596 1041.382Q52.098 1041.891 52.098 1042.715Q52.098 1043.761 51.386 1044.361Q50.675 1044.961 49.433 1044.961Z" /></g>
     </g>
   </g>
 </svg>
