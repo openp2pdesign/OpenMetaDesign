@@ -2,8 +2,9 @@
 // the same activity, flow or contradiction open. A check: PASS/FAIL per case, ends with ALL PASS.
 // Usage: tests/run modal-presence.js   (BASE, MONGO_URL as for every script; a dev database: it signs users up)
 // - presence: the field B is in is outlined in A's modal with "B is editing this now" (a text field, a select2,
-//   a date picker, the location tab, a flow, a contradiction); the marker moves with B and goes when B leaves (more
-//   cases, one field at a time, per session: presence-focus.js);
+//   a date picker, the location tab, a flow, a contradiction); the marker moves with B at once, and goes 10 s after B
+//   leaves without going to another field (the rule of 12 December 2026; more cases, one field at a time, per
+//   session, the chat dock: presence-focus.js);
 // - live: a field A is not editing follows B's save; one A is editing is not overwritten (a notice offers B's value);
 // - conflict: A saves a field B saved meanwhile: a notice with both values and who saved; "Save mine instead" saves;
 // - the activity's process changed in the modal: moved (one move version), its copies follow;
@@ -88,7 +89,9 @@ const activity = (title, day) => ({
     return { outlined: outlined.classList.contains('omp-presence-editing'), labels: labels ? labels.innerText.trim() : '' };
   }, field);
   const marked = async (p, field, name) => (await until(async () => { const m = await marker(p, field); return m && m.outlined && m.labels.includes(name + ' is editing this now') && m; })).v;
-  const unmarked = async (p, field) => (await until(async () => { const m = await marker(p, field); return m && !m.outlined && !m.labels && m; })).v;
+  const unmarked = async (p, field, ms) => (await until(async () => { const m = await marker(p, field); return m && !m.outlined && !m.labels && m; }, ms)).v;
+  // B left without going to another field: the marker lingers 10 s (PRESENCE_LINGER_MS), then goes
+  const LINGER_WAIT = 14000;
   const value = (p, field) => p.$eval(`.modal.show [data-field="${field}"]`, e => e.value);
   const blur = p => p.evaluate(() => document.activeElement && document.activeElement.blur());
 
@@ -104,8 +107,8 @@ const activity = (title, day) => ({
     const m2 = await marked(A, 'subject.description', nameB);
     const gone = await unmarked(A, 'title');
     await blur(B);
-    const gone2 = await unmarked(A, 'subject.description');
-    check('activity: the field B is in is marked in A\'s modal; the marker moves with B and goes when B leaves', !!m1 && !!m2 && !!gone && !!gone2, { m1, m2, gone, gone2 });
+    const gone2 = await unmarked(A, 'subject.description', LINGER_WAIT);
+    check('activity: the field B is in is marked in A\'s modal; the marker moves with B and goes (after 10 s) when B leaves', !!m1 && !!m2 && !!gone && !!gone2, { m1, m2, gone, gone2 });
   }
   {
     // a select2 (participation): B opens it, picks a value (still in the field: its dropdown), then clicks outside
@@ -115,10 +118,10 @@ const activity = (title, day) => ({
     await B.click('.select2-container--open .select2-results__option >> text="Full control"');
     const still = await marked(A, 'participation', nameB);
     await B.click('.modal.show .modal-header', { position: { x: 5, y: 5 } });
-    const gone = await unmarked(A, 'participation');
+    const gone = await unmarked(A, 'participation', LINGER_WAIT);
     // back to the stored value (the next case saves only the title and the start)
     await B.evaluate(() => jQuery('.modal.show [data-field="participation"]').val('Shared control').trigger('change'));
-    check('activity: a select2 B is in (its box, then its dropdown) is marked on its box in A\'s modal; B leaves, the marker goes', !!m && !!still && !!gone, { m, still, gone });
+    check('activity: a select2 B is in (its box, then its dropdown) is marked on its box in A\'s modal; B leaves, the marker goes (after 10 s)', !!m && !!still && !!gone, { m, still, gone });
   }
   {
     // a date picker: B picks another day of the start
