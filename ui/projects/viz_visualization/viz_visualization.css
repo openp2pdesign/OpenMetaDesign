@@ -14,9 +14,11 @@
 
 /* Time axis */
 #yAxisG text {
-  font: 10px;
+  /* 9px (D3's default is 10px): the dates ("Mar 02 2026 12:00") must fit in
+     the 100px left margin; at 10px IBM Plex Sans cut their first letter */
+  font-size: 9px;
   fill: #545151;
-  font-family: "Fira Sans", sans-serif;
+  font-family: var(--omp-font-body);
 }
 
 #yAxisG line,
@@ -84,7 +86,7 @@
 }
 
 .tick text {
-  font-family: "Fira Sans", sans-serif;
+  font-family: var(--omp-font-body);
 }
 
 .ac g {

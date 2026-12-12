@@ -8,14 +8,11 @@
     --bs-modal-width: 600px;
 }
 
-/* Open Meta Design logo */
-
-.logoOMD::after {
-    content: "÷÷÷OpenMetaDesign";
-}
+/* OpenMetaDesign's name as text (its home heading, the about and help
+   texts): the platform's {{> BrandName}} inside, which writes the mark and
+   the name in the brand font (token font.display, Dosis) */
 
 .logoOMD {
-    font-family: 'Dosis', sans-serif;
     font-weight: 700;
     color: #000;
     background: #fff;

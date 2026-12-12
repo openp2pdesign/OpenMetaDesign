@@ -10,7 +10,7 @@ Since December 2026 this repo holds only OMD's **product**: the folder that **Op
 - `product.json` declares the platform API it needs (`"platform": "0.4"`); keep it equal to the platform's `platformVersion` (`app/imports/platform/api.js` there).
 - Templates start with `Omd` (`prefix` in `product.json`). Import templates explicitly (`.html`, `.css`, `.js`); declare implicit globals in `ui/globals.js`. Product code reaches the platform only through `/imports/platform/api.js`, and changes a project only through the platform's item operations (`addItem`, `updateItem`, `removeItem`, `moveItem`: activities, flows, contradictions, processes) or `editProject`.
 - OMD's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in its own `package.json` and `package-lock.json` (keep them in step: `meteor npm install --package-lock-only`); the platform installs them in the slot. `moment`, `pnotify` and `deep-diff` are peer dependencies: the platform's copies.
-- OMD's colours, fonts (Fira Sans, Dosis: self-hosted in `public/fonts/`, never Google Fonts) and 14px base are in `tokens.json` (W3C Design Tokens format, also read by the website); its name and logos there must stay equal to `brand.js`'s. Use `var(--omp-*)` in OMD's CSS rather than a copy of a value.
+- OMD's colours, fonts (IBM Plex Sans for all text, IBM Plex Mono for monospace text, Dosis only for the brand name with its mark; self-hosted in `public/fonts/`, never Google Fonts; set by the author on 2026-12-12) and 14px base are in `tokens.json` (W3C Design Tokens format, also read by the website); its name and logos there must stay equal to `brand.js`'s. Use `var(--omp-*)` in OMD's CSS rather than a copy of a value.
 - Imports use absolute Meteor paths (`/imports/product/...`): they resolve once the product is in the slot.
 
 ## Rules
@@ -39,6 +39,6 @@ OMD's scripts against the running app are in `tests/app/` (see its `README.md`):
 
 ## Known leftovers
 
-- OMD's mark is `÷÷÷` (`brand.js`'s `mark`, and the same in `tokens.json`): the platform writes it before the title (page title `÷÷÷Open Meta Design`) and the name. The ÷÷÷ in the SVG logos and in `.logoOMD::after` (`ui/brand.css`, its home, help and about pages) is drawn or written by OMD itself: change them together.
+- OMD's mark is `÷÷÷` (`brand.js`'s `mark`, and the same in `tokens.json`): the platform writes it before the title (page title `÷÷÷Open Meta Design`) and the name. The ÷÷÷ in the SVG logos is drawn by OMD itself: change them together. Its home, help and about pages write the name with `<span class="logoOMD">{{> BrandName}}</span>` (the platform's template: `<span class="brand-name"><span class="brand-mark">÷÷÷</span>OpenMetaDesign</span>`, in Dosis), no longer `.logoOMD::after`.
 - The `ActivityElements` collection is a copy of the elements embedded in the project's activities, kept in step by the activity methods. Documents written before `fix/data-bugs` may still have stale descriptions or `processId` (no rebuild script, by decision).
 - More in the platform's `docs/platform/TODO.md`.

@@ -10,4 +10,4 @@ an activity system (activity, subject, object, outcome, tools, rules, roles, com
 Licence: https://creativecommons.org/licenses/by/4.0/
 
 The same credits are on OpenMetaDesign's About page (`ui/pages/about.html`) and in `../OpenMetaDesign.json`.
-The text fonts (Dosis, Fira Sans) are in `../../fonts/`, under the SIL Open Font License 1.1.
+The text fonts (IBM Plex Sans, IBM Plex Mono, Dosis) are in `../../fonts/`, under the SIL Open Font License 1.1.

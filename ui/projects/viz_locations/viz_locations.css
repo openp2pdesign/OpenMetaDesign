@@ -12,7 +12,7 @@
 }
 
 .leaflet-activity-tooltip {
-  font-family: "Fira Sans", sans-serif;
+  font-family: var(--omp-font-body);
   top: 15px;
 }
 
