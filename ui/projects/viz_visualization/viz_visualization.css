@@ -16,7 +16,7 @@
 #yAxisG text {
   font: 10px;
   fill: #545151;
-  font-family: "Fira Sans", sans-serif;
+  font-family: var(--omp-font-body);
 }
 
 #yAxisG line,
@@ -84,7 +84,7 @@
 }
 
 .tick text {
-  font-family: "Fira Sans", sans-serif;
+  font-family: var(--omp-font-body);
 }
 
 .ac g {
