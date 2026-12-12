@@ -17,6 +17,7 @@
     { "run": "timeline-redraw.js", "timeout": 200 },
     { "run": "flow-weight.js", "timeout": 150 },
     { "run": "modal-presence.js", "timeout": 300 },
+    { "run": "presence-focus.js", "timeout": 240 },
     { "run": "modal-shots.js", "trace": "modal-shots.json", "timeout": 200 },
     { "run": "checklist.js", "timeout": 300 }
   ]
