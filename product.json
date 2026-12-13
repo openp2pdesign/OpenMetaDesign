@@ -2,7 +2,7 @@
   "name": "openmetadesign",
   "title": "OpenMetaDesign",
   "description": "Collaborative design of collaborative design processes: activities, flows and contradictions.",
-  "version": "0.1.0",
+  "version": "1.7.0",
   "platform": "0.4",
   "prefix": "Omd",
   "license": "AGPL-3.0"
