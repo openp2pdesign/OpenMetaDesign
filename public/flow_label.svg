@@ -20,7 +20,11 @@
    inkscape:export-filename="/Volumes/estremo/Google Drive/Copy/openp2pdesign.org/2017/SERVDES18/images/even_newer_viz/viz-sketch_09.png"
    inkscape:export-xdpi="200.05524"
    inkscape:export-ydpi="200.05524"
-   style="enable-background:new">
+   style="enable-background:new"
+   role="img"
+   aria-label="flow">
+  <!-- The text of this drawing is outlined (drawn as paths, without text elements) from IBM Plex Sans 3.006 (Regular 400), by scripts/outline-svg-text.py, so that it looks the same everywhere and needs no installed font. IBM Plex Sans: Copyright IBM Corp., SIL Open Font License 1.1 (public/fonts/OFL-IBMPlexSans.txt). See docs/SVG-DRAWINGS.md. -->
+  <title>flow</title>
   <defs
      id="defs4">
     <marker
@@ -1296,16 +1300,11 @@
        height="19.027796"
        x="4.1095281"
        y="1033.3344" />
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.95375061px;line-height:100%;font-family:'Fira Sans';-inkscape-font-specification:'Fira Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.95138931px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       x="37.079971"
-       y="1046.8112"
-       id="text6490"><tspan
-         sodipodi:role="line"
-         id="tspan1314"
-         x="37.079971"
-         y="1046.8112">flow</tspan></text>
+    <g
+       id="text6490"
+       aria-label="flow"
+       style="fill:#ffffff;fill-opacity:1;stroke:none"><path
+         d="M25.268 1040.588H24.096V1039.611H25.268V1038.16Q25.268 1037.406 25.659 1036.946Q26.05 1036.485 26.845 1036.485H27.933V1037.462H26.384V1039.611H27.933V1040.588H26.384V1046.811H25.268ZM30.585 1046.811Q29.998 1046.811 29.698 1046.483Q29.398 1046.155 29.398 1045.653V1036.485H30.515V1045.834H31.575V1046.811ZM35.915 1046.979Q35.189 1046.979 34.589 1046.714Q33.989 1046.448 33.564 1045.953Q33.138 1045.458 32.901 1044.767Q32.664 1044.076 32.664 1043.211Q32.664 1042.36 32.901 1041.662Q33.138 1040.965 33.564 1040.469Q33.989 1039.974 34.589 1039.709Q35.189 1039.444 35.915 1039.444Q36.64 1039.444 37.233 1039.709Q37.826 1039.974 38.259 1040.469Q38.692 1040.965 38.929 1041.662Q39.166 1042.36 39.166 1043.211Q39.166 1044.076 38.929 1044.767Q38.692 1045.458 38.259 1045.953Q37.826 1046.448 37.233 1046.714Q36.64 1046.979 35.915 1046.979ZM35.915 1045.988Q36.822 1045.988 37.394 1045.43Q37.966 1044.872 37.966 1043.727V1042.695Q37.966 1041.551 37.394 1040.992Q36.822 1040.434 35.915 1040.434Q35.008 1040.434 34.436 1040.992Q33.864 1041.551 33.864 1042.695V1043.727Q33.864 1044.872 34.436 1045.43Q35.008 1045.988 35.915 1045.988ZM40.185 1039.611H41.273L42.041 1042.723L42.808 1045.876H42.836L43.715 1042.723L44.622 1039.611H45.613L46.548 1042.723L47.441 1045.876H47.469L48.208 1042.723L48.989 1039.611H50.036L48.124 1046.811H46.743L45.738 1043.351L45.11 1041.16H45.082L44.468 1043.351L43.464 1046.811H42.11Z" /></g>
     <path
        id="path4467"
        d="m 62.573297,1013.988 c 0.943939,0.9438 0.943939,2.4743 0,3.4181 l -8.056627,8.055 c -1.51162,1.5117 -4.1261,0.4522 -4.1261,-1.7091 v -4.0267 h -5.920112 a 1.2088971,1.2088971 0 0 1 -0.883513,-0.3839 l -7.105545,-7.6131 5.371058,-5.7547 5.315456,5.6952 h 3.222656 v -4.0264 c 0,-2.159 2.612661,-3.2225 4.1261,-1.7091 z M 12.927248,995.55557 h 8.459454 l 5.315464,5.69513 5.37105,-5.75481 -7.105544,-7.61308 a 1.2083936,1.2083936 0 0 0 -0.883506,-0.3839 H 12.927248 c -0.667392,0 -1.208497,0.54105 -1.208497,1.20846 v 5.63963 c 0,0.66737 0.541105,1.20857 1.208497,1.20857 z m 37.463322,0 v 4.02677 c 0,2.16106 2.61448,3.22056 4.1261,1.70906 l 8.056627,-8.05511 c 0.943939,-0.94387 0.943939,-2.47427 0,-3.41814 l -8.056627,-8.05464 c -1.513439,-1.51345 -4.1261,-0.4499 -4.1261,1.70896 v 4.02644 h -5.920112 a 1.2088971,1.2088971 0 0 0 -0.883513,0.3839 l -22.200243,23.78599 h -8.459454 c -0.667392,0 -1.208497,0.5411 -1.208497,1.2085 v 5.6396 c 0,0.6674 0.541105,1.2084 1.208497,1.2084 h 11.156918 c 0.33495,0 0.654904,-0.139 0.883506,-0.3839 l 22.200242,-23.78583 z"
