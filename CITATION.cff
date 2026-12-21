@@ -6,8 +6,7 @@ authors:
   - family-names: "Menichinelli"
     given-names: "Massimo"
 doi: "10.5281/zenodo.2530359"
-# TODO(release): placeholder, to be replaced by the version the author decides before the release.
-version: "TODO"
+version: "1.7.0"
 license: AGPL-3.0
 repository-code: "https://github.com/openp2pdesign/OpenMetaDesign"
 references:
