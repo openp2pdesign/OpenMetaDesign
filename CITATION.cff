@@ -7,6 +7,7 @@ authors:
     given-names: "Massimo"
 doi: "10.5281/zenodo.2530359"
 version: "1.7.0"
+date-released: 2026-12-21
 license: AGPL-3.0
 repository-code: "https://github.com/openp2pdesign/OpenMetaDesign"
 references:
