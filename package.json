@@ -2,7 +2,7 @@
     "name": "openmetadesign-product",
     "private": true,
     "version": "1.7.0",
-    "description": "OpenMetaDesign's npm dependencies, installed in OpenMetaPlatform's product slot (platform 0.4)",
+    "description": "OpenMetaDesign's npm dependencies, installed in OpenMetaPlatform's product slot (platform 0.5)",
     "license": "AGPL-3.0",
     "dependencies": {
         "d3": "^7.9.0",

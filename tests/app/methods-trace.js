@@ -15,7 +15,10 @@ const errs = [];
   const b = await chromium.launch({ channel: 'chrome' });
   const p = await (await b.newContext()).newPage();
   p.on('pageerror', e => errs.push('pageerror: ' + (e.message || '').slice(0, 200)));
-  await p.goto(base + '/'); await p.waitForTimeout(2500);
+  // Not the "load" event: the icon font's CDN can stall it
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  // Until Meteor has started and is connected, however long the page takes to load
+  await p.waitForFunction(() => window.Meteor && Meteor.status && Meteor.status().connected && (window.Package || {})['accounts-password'], null, { timeout: 60000 });
   await loginWithPassword(p);
   const results = []; global.__results = results;
   const call = async (name, ...args) => {
