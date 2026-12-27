@@ -18,6 +18,19 @@ export const items = {
     contradictions: { path: 'contradictions', label: 'title', name: 'Contradiction' }
 };
 
+// For the platform's list of a project's actions (server.js: defineProduct's
+// actions): what one item is called there, and the fields that the server
+// fills in, not the person: a contradiction's level (prepareItem,
+// settleLevel), and what geocoding finds for an address (methods.js,
+// saveLocation; a new activity's location is not geocoded)
+export const actions = {
+    kinds: { processes: 'process', activities: 'activity', flows: 'flow', contradictions: 'contradiction' },
+    automatic: [
+        { kind: 'contradictions', fields: ['level'], by: 'platform', on: ['add', 'update'] },
+        { kind: 'activities', fields: ['location.latitude', 'location.longitude', 'location.address', 'location.geocodedData'], by: 'google-geocoding', on: ['update'] }
+    ]
+};
+
 // The seven elements of an activity, each also a document of ActivityElements
 export const ELEMENTS = ['subject', 'object', 'outcome', 'tools', 'rules', 'roles', 'community'];
 

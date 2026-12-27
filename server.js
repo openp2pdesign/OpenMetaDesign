@@ -5,7 +5,7 @@ import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
 import './methods.js';
 import './publications.js';
-import { prepareItem, prepareChanges, itemChanged } from './items.js';
+import { prepareItem, prepareChanges, itemChanged, actions } from './items.js';
 import { initialProject, editableProjectFields, removeProjectData, discussionTarget, discussionAdded } from './project.js';
 
 export default defineProduct({
@@ -19,5 +19,7 @@ export default defineProduct({
     // kept in step (items.js)
     prepareItem: prepareItem,
     prepareChanges: prepareChanges,
-    itemChanged: itemChanged
+    itemChanged: itemChanged,
+    // The list of a project's actions: the kinds' names, the automatic fields
+    actions: actions
 });
