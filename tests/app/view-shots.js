@@ -56,11 +56,18 @@ async function prepare(b, db, name) {
     const place = { street: 'Via Roma', number: 1, city: 'Cagliari', country: 'Italy', latitude: 39.2238, longitude: 9.1216 };
     await db.collection('projects').updateOne({ _id: pid }, { $set: { 'processes.0.activities.0.location': place } });
     await db.collection('activities').updateOne({ 'activityData.id': a1.id }, { $set: { 'activityData.location': place } });
-    await callIn(p, 'updateInvitedUsersToProject', pid, [H.adminUser]);
     await callIn(p, 'editProjectField', pid, 'title', title);   // last: a project half made is made again
     await p.context().close(); project = await read();
   }
   return project;
+}
+
+// The admin is invited (the Invite modal shows a name) only while the pictures are taken: routes.js counts the admin's list
+async function invite(b, name, project, users) {
+  const p = await H.newPage(b);
+  await p.goto(H.base + '/', H.DOM_READY); await H.loginWithPassword(p, name);
+  await callIn(p, 'updateInvitedUsersToProject', project._id, users);
+  await p.context().close();
 }
 
 (async () => {
@@ -71,6 +78,8 @@ async function prepare(b, db, name) {
   const files = {}, errors = {}, views = {};
   const projects = {};
   for (const w of only) projects[w] = await prepare(b, db, 'shots' + w);
+  const inviteAll = users => Promise.all(only.map(w => invite(b, 'shots' + w, projects[w], users)));
+  await inviteAll([H.adminUser]);
 
   const width = async w => {
     const project = projects[w], pid = project._id;
@@ -202,5 +211,6 @@ async function prepare(b, db, name) {
   const all = only.flatMap(w => files[w].sort());
   fs.writeFileSync(path.join(out, 'shots.json'), JSON.stringify({ files: all, views, errors }, null, 1) + '\n');
   console.log(all.length, 'screenshots in', out, '| page errors', JSON.stringify(errors));
+  await inviteAll([]);
   await client.close(); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

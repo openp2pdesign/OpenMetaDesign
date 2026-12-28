@@ -5,7 +5,7 @@ const S = screenshotsDir;
 const res = {}; const errs = [];
 const ok = (k, v, note = '') => { res[k] = (v ? 'OK' : 'BROKEN') + (note ? ' — ' + note : ''); console.log(k, res[k]); };
 // Opens a view from the shell's sidebar
-const view = async (p, id) => { await p.click(`.omp-shell-views [data-view=view-${id}]`); await p.waitForSelector('#view-' + id); await p.waitForTimeout(700); };
+const view = async (p, id) => { await p.click(`.omp-shell-views [data-view$=view-${id}]`); await p.waitForSelector(`section[id$=view-${id}]`); await p.waitForTimeout(700); };
 const coll = (p, name, sel) => p.evaluate(([n, s]) => Meteor.connection._mongo_livedata_collections[n].find(s).fetch(), [name, sel]);
 let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false, e.message.split('\n').slice(0,3).join(' ')); try { await P.screenshot({ path: screenshotsDir + '/fail-' + k.split(' ')[0] + '.png' }); } catch (_) {} } }
 (async () => {

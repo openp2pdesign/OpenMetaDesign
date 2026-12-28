@@ -93,7 +93,7 @@ const activity = (proc, title) => ({
     const s2 = await stats(A);
     check('B changes the description (not drawn): no redraw', r.status === 'ok' && s2.draws === s1.draws, { status: r.status, draws: s2.draws - s1.draws });
   }
-  const view = async id => { await A.click(`.omp-shell-views [data-view=view-${id}]`); await A.waitForSelector('#view-' + id); await wait(1500); };
+  const view = async id => { await A.click(`.omp-shell-views [data-view$=view-${id}]`); await A.waitForSelector(`section[id$=view-${id}]`); await wait(1500); };
   // The map: B gives the activity a place (written directly: geocoding needs a key)
   const markers = () => A.$$eval('#locationsMap .leaflet-marker-icon', e => e.length);
   {
