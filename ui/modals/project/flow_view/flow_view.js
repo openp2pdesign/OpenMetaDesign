@@ -5,12 +5,13 @@ import * as d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
+import { asset } from '../../../../paths.js';
+import { Activities } from '../../../../both.js';
+import { Flows } from '../../../../both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let thisFlow;
+let thisFlowID, thisFlow;
 
 /*****************************************************************************/
 /* FlowView: Event Handlers */
@@ -50,7 +51,6 @@ Template.OmdFlowView.onCreated(function () {
     Meteor.subscribe('activities');
     Meteor.subscribe('flows');
     // Load variables
-    thisProjectID = this.data.projectId;
     thisFlowID = this.data.flowId;
 });
 
@@ -87,16 +87,6 @@ Template.OmdFlowView.onRendered(function () {
         left: 0
     };
 
-    // The container for the viz
-    var d3Container = document.getElementById("showFlowDivSVG");
-
-    // Get dimensions of the container on window resize
-    window.addEventListener("resize", function(d) {
-        width = d3Container.clientWidth;
-        height = d3Container.clientHeight;
-        //console.log(width, height);
-    });
-
     // Remove previous SVG
     d3.select('#showFlowDivSVG').select('svg').remove();
 
@@ -109,9 +99,9 @@ Template.OmdFlowView.onRendered(function () {
 
     // Load SVG activity icons and create two groups
     // Activity 1
-    var activityIcon1 = loadSVG("product/as_full_nolabel_flow.svg", svg).attr("transform", "translate(0,-15)");
+    var activityIcon1 = loadSVG(asset('as_full_nolabel_flow.svg'), svg).attr("transform", "translate(0,-15)");
     // Activity 2
-    var activityIcon2 = loadSVG("product/as_full_nolabel_flow.svg", svg).attr("transform", "translate(460,-15)");
+    var activityIcon2 = loadSVG(asset('as_full_nolabel_flow.svg'), svg).attr("transform", "translate(460,-15)");
 
     // Visualize the flow in the SVG
     // Number and title of activities
@@ -168,14 +158,14 @@ Template.OmdFlowView.onRendered(function () {
       .attr("x2", 420)
       .attr("y2", 30)
       .attr("stroke-width", weightScale(thisFlow.flowData.weight))
-      .attr("stroke", "#73f17b")
+      .attr("stroke", "var(--omd-flow)")
       .attr("marker-end", "url(#triangle)");
     svg.append("ellipse")
       .attr("cx", 420)
       .attr("cy", 30)
       .attr("rx", weightScale(thisFlow.flowData.weight))
       .attr("ry", weightScale(thisFlow.flowData.weight))
-      .attr("fill", "#73f17b");
+      .attr("fill", "var(--omd-flow)");
     // Type of the flow
     svg.append('text')
         .attr("x", (420-130))

@@ -5,13 +5,14 @@ import * as d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { asset } from '../../../../paths.js';
+import { Activities } from '../../../../both.js';
+import { ActivityElements } from '../../../../both.js';
+import { Contradictions } from '../../../../both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let thisContradiction;
+let thisContradictionID, thisContradiction;
 
 /*****************************************************************************/
 /* ContradictionView: Event Handlers */
@@ -51,7 +52,6 @@ Template.OmdContradictionView.onCreated(function () {
     Meteor.subscribe('activities');
     Meteor.subscribe('contradictions');
     // Load variables
-    thisProjectID = this.data.projectId;
     thisContradictionID = this.data.contradictionId;
 });
 
@@ -94,16 +94,6 @@ Template.OmdContradictionView.onRendered(function () {
         left: 0
     };
 
-    // The container for the viz
-    var d3Container = document.getElementById("showContradictionDivSVG");
-
-    // Get dimensions of the container on window resize
-    window.addEventListener("resize", function(d) {
-        width = d3Container.clientWidth;
-        height = d3Container.clientHeight;
-        //console.log(width, height);
-    });
-
     // Remove previous SVG
     d3.select('#showContradictionDivSVG').select('svg').remove();
 
@@ -116,9 +106,9 @@ Template.OmdContradictionView.onRendered(function () {
 
     // Load SVG activity icons and create two groups
     // Activity 1
-    var activityIcon1 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(0,-15)");
+    var activityIcon1 = loadSVG(asset('as_full_nolabel_contradiction.svg'), svg).attr("transform", "translate(0,-15)");
     // Activity 2
-    var activityIcon2 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(460,-15)");
+    var activityIcon2 = loadSVG(asset('as_full_nolabel_contradiction.svg'), svg).attr("transform", "translate(460,-15)");
 
     // Visualize the contradiction in the SVG
     // Number and title of activities
@@ -205,7 +195,7 @@ Template.OmdContradictionView.onRendered(function () {
     var firstNodeCenter = getElementCoordinates(0,-15,activityElementNode1.activityElementData.title);
     var secondNodeCenter = getElementCoordinates(460,-15,activityElementNode2.activityElementData.title);
     // Draw conntradiction start and end
-    var contradictionColor = "#63dfff";
+    var contradictionColor = "var(--omd-contradiction)";
     var thisContradictionGroup = svg.append("g").attr("id", thisContradiction._id);
     svg.append("ellipse")
         .attr("cx", firstNodeCenter.x)

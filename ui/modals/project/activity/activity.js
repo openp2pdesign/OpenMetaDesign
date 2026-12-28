@@ -11,10 +11,11 @@ import { Random } from 'meteor/random';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
+import { shown } from '../shown_activity.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let thisProcessID, thisActivityID;
+let thisProjectID, thisProcessID, thisActivityID;
 
 /*****************************************************************************/
 /* Activity: Event Handlers */
@@ -23,7 +24,7 @@ Template.OmdActivity.events({
     'click #discuss-tab-li': function(event, template) {
         event.preventDefault();
         // Set the discussion session
-        Session.set('discussionToShow', thisProject._id + "-" + thisActivity.id);
+        Session.set('discussionToShow', shown.project._id + "-" + shown.activity.id);
     },
 });
 
@@ -34,9 +35,9 @@ Template.OmdActivity.helpers({
     data: function() {
         // Return helper values for the template
         return {
-            "project": thisProject,
-            "process": thisProcess,
-            "activity": thisActivity,
+            "project": shown.project,
+            "process": shown.process,
+            "activity": shown.activity,
             "mode": this.mode
         }
     },
@@ -58,7 +59,7 @@ Template.OmdActivity.helpers({
 /*****************************************************************************/
 Template.OmdActivity.onCreated(function() {
     // Access projects
-    self.subscription = Meteor.subscribe('projects');
+    Meteor.subscribe('projects');
     // Load variables
     thisProjectID = this.data.project;
     if (this.data.process === "none") {
@@ -76,24 +77,24 @@ Template.OmdActivity.onCreated(function() {
     Session.set('thisActivity', thisActivityID);
     Session.set('discussionToShow', thisProjectID + "-" + thisActivityID);
     // Load the current project
-    thisProject = Projects.findOne({
+    shown.project = Projects.findOne({
         '_id': thisProjectID
     });
     // Load the current process
-    thisProcess = _.find(thisProject.processes, function(item) {
+    shown.process = _.find(shown.project.processes, function(item) {
         return item.id == thisProcessID;
     });
     // Load the activity
     if (this.data.mode == "edit") {
         // Edit mode
         // Load the current activity
-        thisActivity = _.find(thisProcess.activities, function(item) {
+        shown.activity = _.find(shown.process.activities, function(item) {
             return item.id == thisActivityID;
         });
     } else {
         // Add mode
         // Load a default empty activity
-        thisActivity = {
+        shown.activity = {
             "title": "A new activity",
             "description": "Write here a description of the activity.",
             "subject": "Who is doing the activity?",

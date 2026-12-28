@@ -10,6 +10,7 @@ import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
 import { formSession } from '/imports/platform/api.js';
 import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
+import { shown } from '../shown_activity.js';
 
 
 /*****************************************************************************/
@@ -35,9 +36,9 @@ Template.OmdActivityLocation.helpers({
     data: function() {
         // Return helper values for the template
         return {
-            "project": thisProject,
-            "process": thisProcess,
-            "activity": thisActivity
+            "project": shown.project,
+            "process": shown.process,
+            "activity": shown.activity
         }
     }
 });
@@ -47,11 +48,11 @@ Template.OmdActivityLocation.helpers({
 /*****************************************************************************/
 Template.OmdActivityLocation.onCreated(function() {
     // Access projects
-    self.subscription = Meteor.subscribe('projects');
+    Meteor.subscribe('projects');
     // Load contents (already loaded in activity.js)
-    thisProject = this.data.project;
-    thisProcess = this.data.process;
-    thisActivity = this.data.activity;
+    shown.project = this.data.project;
+    shown.process = this.data.process;
+    shown.activity = this.data.activity;
 });
 
 Template.OmdActivityLocation.onRendered(function() {

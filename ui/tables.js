@@ -1,13 +1,14 @@
 // The product's tables (activities, flows, contradictions), added to the
-// platform's Tables and drawn by its dataTable template. Imported by
-// client.js after the buttons, whose templates the Actions columns use.
+// platform's Tables, with OMD's prefix (other products can add theirs), and
+// drawn by its dataTable template. Imported by client.js after the buttons,
+// whose templates the Actions columns use.
 import { Template } from 'meteor/templating';
 import moment from 'moment';
 import { Tables } from '/imports/platform/api.js';
 import { Activities, Flows, Contradictions } from '../both.js';
 
 // Table of activities
-Tables.Activities = {
+Tables.OmdActivities = {
     collection: Activities,
     pub: "activities",
     columns: [{
@@ -42,7 +43,7 @@ Tables.Activities = {
 
 
 // Table of flows
-Tables.Flows = {
+Tables.OmdFlows = {
     collection: Flows,
     pub: "flows",
     columns: [{
@@ -74,7 +75,7 @@ Tables.Flows = {
 
 
 // Table of contradictions
-Tables.Contradictions = {
+Tables.OmdContradictions = {
     collection: Contradictions,
     pub: "contradictions",
     columns: [{

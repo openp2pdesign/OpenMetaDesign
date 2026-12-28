@@ -2,22 +2,22 @@
   <div class="contradiction-edit" id="thisModal">
       <div class="row">
           <div class="col-lg-12">
-              <h3>{{_ "contradiction_edit"}}</h3>
+              <h3>{{_ "omd_contradiction_edit"}}</h3>
               <form class="" role="form">
                   <div class="form-group row mb-3">
-                      <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_title"}}:</label>
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "omd_contradiction_title"}}:</label>
                       <div class="col-xl-8">
                           <input class="form-control" type="text" value={{data.title}} id="new-contradiction-title" data-field="title">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
-                      <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_description"}}:</label>
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "omd_contradiction_description"}}:</label>
                       <div class="col-xl-8">
                           <input class="form-control" type="text" value={{data.description}} id="new-contradiction-description" data-field="description">
                       </div>
                   </div>
                   <div class="form-group row mb-3">
-                      <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_first_node"}}:</label>
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "omd_contradiction_first_node"}}:</label>
                       <div class="col-xl-8">
                           <select class="select2-dropdown" name="state" id="new-contradiction-first-node" data-field="firstNode">
                               {{#each activityElements}}
@@ -29,7 +29,7 @@
                       </div>
                   </div>
                   <div class="form-group row mb-3">
-                      <label class="col-xl-3 col-form-label text-md-end">{{_ "contradiction_second_node"}}:</label>
+                      <label class="col-xl-3 col-form-label text-md-end">{{_ "omd_contradiction_second_node"}}:</label>
                       <div class="col-xl-8">
                           <select class="select2-dropdown" name="state" id="new-contradiction-second-node" data-field="secondNode">
                               {{#each activityElements}}
@@ -52,11 +52,11 @@
           <div class="col-lg-12">
               <button class="btn btn-warning" id="cancel-edit-save-contradiction-button">
                   <i class="fa fa-close"></i>
-                  {{_ "contradiction_cancel_save_button"}}
+                  {{_ "omd_contradiction_cancel_save_button"}}
               </button>
               <button class="btn btn-info" id="edit-save-contradiction-button" data-form-save>
                   <i class="fa fa-floppy-o"></i>
-                  {{_ "contradiction_save_button"}}
+                  {{_ "omd_contradiction_save_button"}}
               </button>
           </div>
       </div>

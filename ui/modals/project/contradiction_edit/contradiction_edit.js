@@ -8,15 +8,15 @@ import { $ } from 'meteor/jquery';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../../both.js';
+import { ActivityElements } from '../../../../both.js';
+import { Contradictions } from '../../../../both.js';
 import { formSession } from '/imports/platform/api.js';
 import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let contradictionData;
+let thisProjectID, thisMode, contradictionData;
 
 /*****************************************************************************/
 /* ContradictionEdit: Event Handlers */
@@ -207,7 +207,6 @@ Template.OmdContradictionEdit.onCreated(function () {
     Meteor.subscribe('contradictions');
     // Load variables
     thisProjectID = this.data.projectId
-    thisContradictionID = this.data.contradictionId;
     thisMode = this.data.mode;
 });
 

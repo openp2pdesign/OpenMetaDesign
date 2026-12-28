@@ -10,17 +10,17 @@ activityIconPath = activityIconPath.activityIconPath;
 let diff = require('deep-diff');
 // Import collections
 import { Projects } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../both.js';
+import { ActivityElements } from '../../../both.js';
+import { Flows } from '../../../both.js';
+import { Contradictions } from '../../../both.js';
 import { Settings, currentProjectId, redrawFrom, zoomKeeper } from '/imports/platform/api.js';
 import { keepView, keptView } from '../view_state.js';
 import { ReactiveVar } from 'meteor/reactive-var';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, activitiesStarts, activitiesEnds, processData, firstStart, lastEnd, startDate, endDate, participationLevelValue, participationLevelValueColorString, flow, firstNode, secondNode, processActivities, contradiction;
+let thisProjectID, htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, activitiesStarts, activitiesEnds, processData, firstStart, lastEnd, startDate, endDate, participationLevelValue, participationLevelValueColorString, flow, firstNode, secondNode, processActivities, contradiction;
 /*****************************************************************************/
 /* VizVisualization: Event Handlers */
 /*****************************************************************************/
@@ -28,10 +28,10 @@ Template.OmdVizVisualization.events({
     'click .activity-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityMode = $(item).attr("data-activity-mode");
-        dataProcessId = $(item).attr("data-process-id");
-        dataActivityId = $(item).attr("data-activity-id");
+        const item = event.currentTarget.outerHTML;
+        const dataActivityMode = $(item).attr("data-activity-mode");
+        const dataProcessId = $(item).attr("data-process-id");
+        const dataActivityId = $(item).attr("data-activity-id");
         if (dataActivityMode == "edit") {
             // Edit button
             Modal.show('OmdActivity', function() {
@@ -69,8 +69,8 @@ Template.OmdVizVisualization.events({
     'click .delete-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityId = $(item).attr("data-activity-id");
+        const item = event.currentTarget.outerHTML;
+        const dataActivityId = $(item).attr("data-activity-id");
         // If there's an activity id, delete it
         if (dataActivityId) {
             Modal.show('OmdActivityDelete', function(event) {
@@ -175,7 +175,6 @@ Template.OmdVizVisualization.helpers({
 /*****************************************************************************/
 Template.OmdVizVisualization.onCreated(function() {
     // (Its data: the page's subscriptions, project_page.js)
-    thisProject = this.data;
     // Get project ID
     thisProjectID = this.data._id;
 });
@@ -374,8 +373,8 @@ Template.OmdVizVisualization.onRendered(function() {
         // Look in each process
         for (var process in thisUpdatedProject.processes) {
             // Look in each activity
-            for (activity in thisUpdatedProject.processes[process]["activities"]) {
-                activityData = thisUpdatedProject.processes[process]["activities"][activity];
+            for (const activity in thisUpdatedProject.processes[process]["activities"]) {
+                const activityData = thisUpdatedProject.processes[process]["activities"][activity];
                 processData = thisUpdatedProject.processes[process];
                 activitiesStarts.push(activityData.time.start)
                 activitiesEnds.push(activityData.time.end)
@@ -443,7 +442,7 @@ Template.OmdVizVisualization.onRendered(function() {
             // When there are no activities, add an hidden empty activity for the visualization of the section
             if (onlyThisType[0].activities.length == 0) {
                 // Load a default empty activity
-                thisActivity = {
+                const thisActivity = {
                     "number": 0,
                     "title": "A new activity",
                     "description": "Write here a description of the activity.",
@@ -603,7 +602,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("y2", function(d) {
                     return d.start;
                 })
-                .attr("stroke", "#a7b5d4")
+                .attr("stroke", "var(--omd-activity-start)")
                 .style("stroke-dasharray", ("3,5"))
                 .attr("stroke-width", 1)
                 .attr("fill", "none")
@@ -624,7 +623,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("y2", function(d) {
                     return d.end;
                 })
-                .attr("stroke", "#bb25ba")
+                .attr("stroke", "var(--omd-activity-end)")
                 .style("stroke-dasharray", ("3,5"))
                 .attr("stroke-width", 1)
                 .attr("fill", "none")
@@ -654,7 +653,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("height", activityIconContainerHeight)
                 .style("stroke-width", "1px")
                 .style("fill", "#fff")
-                .style("stroke", "#8f8f8f")
+                .style("stroke", "var(--omd-activity-box)")
                 .classed("activity-hover", true)
                 // Add hover effect
                 .on("mouseover", function() {
@@ -669,7 +668,7 @@ Template.OmdVizVisualization.onRendered(function() {
             thisProcessGroupActivityIconBoxes
                 .append("path")
                 .attr("d", activityIconPath)
-                .style("fill", "#868686")
+                .style("fill", "var(--omd-activity-icon)")
                 .attr("transform", function(d) {
                     return "translate(" + (d.y + 20 + 5) + "," + (d.start + 5) + ")";
                 });
@@ -992,7 +991,7 @@ Template.OmdVizVisualization.onRendered(function() {
                         }
                     }
                     //flowsGroup
-                    var flowColor = "#73f17b";
+                    var flowColor = "var(--omd-flow)";
                     var thisFlow = flowsGroup.append("g").attr("id", thisUpdatedProject.flows[flow].id);
                     // ...
                     thisFlow.append("circle")
@@ -1132,7 +1131,7 @@ Template.OmdVizVisualization.onRendered(function() {
                             }
                         }
                         //contradictionsGroup
-                        var contradictionColor = "#63dfff";
+                        var contradictionColor = "var(--omd-contradiction)";
                         var thisContradiction = contradictionsGroup.append("g").attr("id", thisUpdatedProject.contradictions[contradiction].id);
                         thisContradiction.append("circle")
                             .attr("cx", firstNodeCenter.x + 4)

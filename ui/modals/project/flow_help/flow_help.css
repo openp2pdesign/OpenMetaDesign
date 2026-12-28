@@ -1,9 +1,6 @@
 /*****************************************************************************/
 /* FlowHelp: Style */
 /*****************************************************************************/
-.flow-help {
-}
-
-.flow-help .icon-background {
-    color: #73f17b !important;
+.omd .flow-help .icon-background {
+    color: var(--omd-flow) !important;
 }

@@ -1,4 +1,4 @@
-import { Flows } from '/imports/product/both.js';
+import { Flows } from '../../../both.js';
 
 /*****************************************************************************/
 /* FlowButtons: Event Handlers */

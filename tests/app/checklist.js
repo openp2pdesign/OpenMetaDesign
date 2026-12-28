@@ -5,7 +5,7 @@ const S = screenshotsDir;
 const res = {}; const errs = [];
 const ok = (k, v, note = '') => { res[k] = (v ? 'OK' : 'BROKEN') + (note ? ' — ' + note : ''); console.log(k, res[k]); };
 // Opens a view from the shell's sidebar
-const view = async (p, id) => { await p.click(`.omp-shell-views [data-view=view-${id}]`); await p.waitForSelector('#view-' + id); await p.waitForTimeout(700); };
+const view = async (p, id) => { await p.click(`.omp-shell-views [data-view$=view-${id}]`); await p.waitForSelector(`section[id$=view-${id}]`); await p.waitForTimeout(700); };
 const coll = (p, name, sel) => p.evaluate(([n, s]) => Meteor.connection._mongo_livedata_collections[n].find(s).fetch(), [name, sel]);
 let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false, e.message.split('\n').slice(0,3).join(' ')); try { await P.screenshot({ path: screenshotsDir + '/fail-' + k.split(' ')[0] + '.png' }); } catch (_) {} } }
 (async () => {
@@ -51,7 +51,7 @@ let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false,
     await p.goto(base + '/projects/list'); await p.click('#create-project-button');
     await p.waitForURL(u => /projects\/\w+$/.test(u) && !/list$/.test(u), { timeout: 20000 }); pid = p.url().split('/').pop();
     await p.waitForSelector('#sectionsSVG', { timeout: 20000 }); await p.waitForTimeout(2000); await shot('project');
-    ok('5 project + timeline', !!(await p.$('#view-timeline #sectionsSVG')), pid + ' opens on the timeline (zoom/pan tested in 6b)');
+    ok('5 project + timeline', !!(await p.$('#omd-view-timeline #sectionsSVG')), pid + ' opens on the timeline (zoom/pan tested in 6b)');
   });
   await step('5b community', async () => {
     // The Overview's button opens the platform's field editor
@@ -102,7 +102,7 @@ let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false,
     const at = await p.evaluate(() => { const m = document.querySelector('.omp-shell-main').getBoundingClientRect(); for (const e of document.querySelectorAll('#sectionsSVG [data-bs-toggle="tooltip"]')) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.max(r.top + 2, Math.min((r.top + r.bottom) / 2, m.bottom - 5)); if (x > m.left && x < m.right && y > m.top && y < m.bottom && e.contains(document.elementFromPoint(x, y))) return { x, y }; } return null; });
     let tips = 0; if (at) { await p.mouse.move(at.x, at.y, { steps: 4 }); await p.waitForTimeout(700); tips = await p.$$eval('.tooltip', e => e.length); }
     // (without moving the mouse: a move would hide the tooltip)
-    await p.evaluate(() => document.querySelector('.omp-shell-views [data-view=view-flows]').click()); await p.waitForSelector('#view-flows'); await p.waitForTimeout(700);
+    await p.evaluate(() => document.querySelector('.omp-shell-views [data-view=omd-view-flows]').click()); await p.waitForSelector('#omd-view-flows'); await p.waitForTimeout(700);
     const left = await p.$$eval('.tooltip', e => e.length);
     await view(p, 'timeline');
     ok('6a tooltip', tips === 1 && !left, `shown ${tips}, in the next view ${left}`);
@@ -135,7 +135,7 @@ let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false,
     await p.click('#edit-save-flow-button'); await p.waitForTimeout(2500);
     const flows = await coll(p, 'flows', { projectId: pid });
     await p.keyboard.press('Escape'); await p.waitForTimeout(800);
-    const fRows = await p.$$eval('#view-flows tbody tr', r => r.map(x => x.innerText).join('|')); await shot('flows');
+    const fRows = await p.$$eval('#omd-view-flows tbody tr', r => r.map(x => x.innerText).join('|')); await shot('flows');
     await view(p, 'contradictions');
     await p.click('#create-contradiction-button'); await p.waitForSelector('#contradiction-modal.show'); await p.waitForTimeout(800);
     await p.fill('#new-contradiction-title', 'Contr 1'); await p.fill('#new-contradiction-description', 'cd');
@@ -143,13 +143,13 @@ let P; async function step(k, fn) { try { await fn(); } catch (e) { ok(k, false,
     await p.click('#edit-save-contradiction-button'); await p.waitForTimeout(2500);
     const cons = await coll(p, 'contradictions', { projectId: pid });
     await p.keyboard.press('Escape'); await p.waitForTimeout(800);
-    const cRows = await p.$$eval('#view-contradictions tbody tr', r => r.map(x => x.innerText).join('|'));
+    const cRows = await p.$$eval('#omd-view-contradictions tbody tr', r => r.map(x => x.innerText).join('|'));
     await view(p, 'timeline'); const svg = await p.evaluate(() => document.querySelector('#sectionsSVG').closest('svg').innerHTML.length);
     ok('7 flow + contradiction', flows.length === 1 && cons.length === 1 && fRows.includes('Flow 1') && cRows.includes('Contr 1'), `flows ${flows.length}, contradictions ${cons.length}, in tables ${fRows.includes('Flow 1')}/${cRows.includes('Contr 1')}, svg ${svg}`);
   });
   await step('8 locations', async () => {
     await view(p, 'locations'); await p.waitForTimeout(800);
-    ok('8 locations', await p.$$eval('#view-locations .leaflet-container', e => e.length) > 0);
+    ok('8 locations', await p.$$eval('#omd-view-locations .leaflet-container', e => e.length) > 0);
   });
   await step('8b locations opened directly', async () => {
     // Two activities with a place (written with the item operations: geocoding needs a key), then the address of the view

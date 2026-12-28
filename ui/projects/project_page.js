@@ -4,11 +4,13 @@ import { Modal, currentProjectId } from '/imports/platform/api.js';
 // platform's, ordered by `order`: a project opens on the first), its part of
 // the Overview, its events and its subscriptions. title (the tooltip), label
 // (the name), short (the name under the icon on a tablet) and help (what the
-// Details tab says in that view) are i18n keys.
+// Details tab says in that view) are i18n keys. slug: the view's name in the
+// address (?view=flows).
 export const projectPage = {
     tabs: [{
         // First for now: the author will do research on Meta-Design
-        id: 'view-timeline',
+        id: 'omd-view-timeline',
+        slug: 'timeline',
         title: 'omd_tab_timeline',
         label: 'omd_view_timeline',
         help: 'omd_help_timeline',
@@ -16,7 +18,8 @@ export const projectPage = {
         template: 'OmdVizVisualization',
         order: 5
     }, {
-        id: 'view-activities',
+        id: 'omd-view-activities',
+        slug: 'activities',
         title: 'omd_tab_activities',
         label: 'omd_view_activities',
         help: 'omd_help_activities',
@@ -25,7 +28,8 @@ export const projectPage = {
         template: 'OmdActivities',
         order: 10
     }, {
-        id: 'view-locations',
+        id: 'omd-view-locations',
+        slug: 'locations',
         title: 'omd_tab_locations',
         label: 'omd_view_locations',
         help: 'omd_help_locations',
@@ -33,7 +37,8 @@ export const projectPage = {
         template: 'OmdVizLocations',
         order: 20
     }, {
-        id: 'view-flows',
+        id: 'omd-view-flows',
+        slug: 'flows',
         title: 'omd_tab_flows',
         label: 'omd_view_flows',
         help: 'omd_help_flows',
@@ -41,7 +46,8 @@ export const projectPage = {
         template: 'OmdFlows',
         order: 40
     }, {
-        id: 'view-contradictions',
+        id: 'omd-view-contradictions',
+        slug: 'contradictions',
         title: 'omd_tab_contradictions',
         label: 'omd_view_contradictions',
         short: 'omd_view_contradictions_short',
@@ -56,10 +62,10 @@ export const projectPage = {
         'click .activity-button': function(event) {
             event.preventDefault();
             // Check the data embedded in the button
-            item = event.currentTarget.outerHTML;
-            dataActivityMode = $(item).attr("data-activity-mode");
-            dataProcessId = $(item).attr("data-process-id");
-            dataActivityId = $(item).attr("data-activity-id");
+            const item = event.currentTarget.outerHTML;
+            const dataActivityMode = $(item).attr("data-activity-mode");
+            const dataProcessId = $(item).attr("data-process-id");
+            const dataActivityId = $(item).attr("data-activity-id");
             if (dataActivityMode == "edit") {
                 // Edit button
                 Modal.show('OmdActivity', function() {
@@ -97,8 +103,8 @@ export const projectPage = {
         'click .delete-button': function(event) {
             event.preventDefault();
             // Check the data embedded in the button
-            item = event.currentTarget.outerHTML;
-            dataActivityId = $(item).attr("data-activity-id");
+            const item = event.currentTarget.outerHTML;
+            const dataActivityId = $(item).attr("data-activity-id");
             // If there's an activity id, delete it
             if (dataActivityId) {
                 Modal.show('OmdActivityDelete', function(event) {

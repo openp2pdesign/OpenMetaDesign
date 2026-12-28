@@ -1,4 +1,4 @@
-import { Contradictions } from '/imports/product/both.js';
+import { Contradictions } from '../../../both.js';
 
 /*****************************************************************************/
 /* ContradictionButtons: Event Handlers */

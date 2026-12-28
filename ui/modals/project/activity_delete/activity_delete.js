@@ -1,6 +1,7 @@
 // Load Pnotify
 import 'pnotify/dist/pnotify.css';
 import PNotify from 'pnotify';
+import { shown } from '../shown_activity.js';
 PNotify.prototype.options.styling = "bootstrap3";
 PNotify.prototype.options.styling = "fontawesome";
 /*****************************************************************************/
@@ -71,9 +72,9 @@ Template.OmdActivityDelete.helpers({
     data: function() {
         // Return helper values for the template
         return {
-            "project": thisProject,
+            "project": shown.project,
             "process": this.process,
-            "activity": thisActivity
+            "activity": shown.activity
         }
     }
 });

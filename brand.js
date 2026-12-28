@@ -2,6 +2,8 @@
 // related head tags, and the logos of the navbar. The platform puts the head
 // tags in every page (server/brand.js) and gives the rest to templates as
 // {{brand.*}} (client/brand.js). The files are in public/, served at /product/.
+// The website reads this file on its own, so it imports nothing. (The link of
+// the icon font is not here: server.js adds it.)
 export const brand = {
     name: 'OpenMetaDesign',
     // The mark, shown before the name and the title, attached to them: the
@@ -16,8 +18,6 @@ export const brand = {
     // Head tags besides the title and description (favicons, manifest,
     // tile and theme colours), as HTML
     headTags: [
-        // The icon font of the activity systems
-        '<link href="/product/font/icomoon/style.css" rel="stylesheet" />',
         '<link rel="apple-touch-icon" sizes="57x57" href="/product/logo/favicon/apple-icon-57x57.png">',
         '<link rel="apple-touch-icon" sizes="60x60" href="/product/logo/favicon/apple-icon-60x60.png">',
         '<link rel="apple-touch-icon" sizes="72x72" href="/product/logo/favicon/apple-icon-72x72.png">',

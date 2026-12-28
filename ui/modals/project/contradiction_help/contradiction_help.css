@@ -1,9 +1,6 @@
 /*****************************************************************************/
 /* ContradictionHelp: Style */
 /*****************************************************************************/
-.contradiction-help {
-}
-
-.contradiction-help .icon-background {
-    color: #63dfff !important;
+.omd .contradiction-help .icon-background {
+    color: var(--omd-contradiction) !important;
 }

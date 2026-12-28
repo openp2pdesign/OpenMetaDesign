@@ -1,10 +1,7 @@
 /*****************************************************************************/
 /* ContradictionView: Style */
 /*****************************************************************************/
-.contradiction-view {
-}
-
-#showContradictionDivSVG svg {
+.omd #showContradictionDivSVG svg {
     margin-top: 20px;
     margin-bottom: 20px;
 }

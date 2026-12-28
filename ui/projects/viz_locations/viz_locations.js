@@ -3,11 +3,12 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 // Import collections
 import { Projects } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../both.js';
+import { ActivityElements } from '../../../both.js';
+import { Flows } from '../../../both.js';
+import { Contradictions } from '../../../both.js';
 import { Settings, currentProjectId, redrawFrom } from '/imports/platform/api.js';
+import { asset } from '../../../paths.js';
 import { keepView, keptView } from '../view_state.js';
 /*****************************************************************************/
 /* VizLocations: Event Handlers */
@@ -16,10 +17,10 @@ Template.OmdVizLocations.events({
     'click .activity-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityMode = $(item).attr("data-activity-mode");
-        dataProcessId = $(item).attr("data-process-id");
-        dataActivityId = $(item).attr("data-activity-id");
+        const item = event.currentTarget.outerHTML;
+        const dataActivityMode = $(item).attr("data-activity-mode");
+        const dataProcessId = $(item).attr("data-process-id");
+        const dataActivityId = $(item).attr("data-activity-id");
         if (dataActivityMode == "edit") {
             // Edit button
             Modal.show('OmdActivity', function() {
@@ -73,7 +74,7 @@ Template.OmdVizLocations.helpers({
         var activitiesToMap = Activities.find({
             'projectId': currentProjectId()
         }).fetch();
-        for (activity in activitiesToMap) {
+        for (const activity in activitiesToMap) {
             // If the activity hasn't a location
             if (typeof activitiesToMap[activity].activityData.location == "undefined") {
                 activitiesWithoutLocation.push(activitiesToMap[activity].activityData);
@@ -86,10 +87,7 @@ Template.OmdVizLocations.helpers({
 /*****************************************************************************/
 /* VizLocations: Lifecycle Hooks */
 /*****************************************************************************/
-Template.OmdVizLocations.onCreated(function() {
-    // (Its data: the page's subscriptions, project_page.js)
-    thisProject = this.data;
-});
+// (Its data: the page's subscriptions, project_page.js)
 
 Template.OmdVizLocations.onRendered(function() {
     var instance = this;
@@ -107,7 +105,7 @@ Template.OmdVizLocations.onRendered(function() {
         attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
     }).addTo(locationsMap);
     var activityIcon = L.icon({
-        iconUrl: '/product/map/activityIconShadow.svg',
+        iconUrl: asset('map/activityIconShadow.svg'),
         iconSize: [38, 95],
         popupAnchor: [0, -7]
     });
