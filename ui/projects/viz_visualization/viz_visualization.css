@@ -6,7 +6,7 @@
   height: 1200px;
   /* The drawing is sized for OMD's text (14px): the platform's shell has 13px */
   font-size: var(--omp-font-size-base);
-  border: 1px dashed rgb(241, 241, 241);
+  border: 1px dashed var(--omd-timeline-border);
   padding: 0;
   margin-bottom: 50px;
 }
@@ -16,25 +16,25 @@
   /* 9px (D3's default is 10px): the dates ("Mar 02 2026 12:00") must fit in
      the drawing's left margin (110px, viz_visualization.js) */
   font-size: 9px;
-  fill: #545151;
+  fill: var(--omd-timeline-text);
   font-family: var(--omp-font-body);
 }
 
 .omd #yAxisG line,
 .omd #yAxisG path {
   fill: none;
-  stroke: #545151;
+  stroke: var(--omd-timeline-text);
   shape-rendering: crispEdges;
   width: 20px;
 }
 
 /* Activity */
 .omd .svg-activity {
-  fill: rgb(222, 227, 238);
+  fill: var(--omd-activity);
 }
 
 .omd .svg-activity text {
-  fill: #545151;
+  fill: var(--omd-timeline-text);
 }
 
 .omd .svg-activity-participation text {
@@ -42,7 +42,7 @@
 }
 
 .omd .participation-level {
-  fill: #f7b864 !important;
+  fill: var(--omd-participation) !important;
   writing-mode: tb;
   cursor: default;
 }
@@ -64,20 +64,20 @@
 }
 
 .omd .svg-label {
-  fill: #545151;
+  fill: var(--omd-timeline-text);
   font-weight: 500;
   font-size: 120%;
 }
 
 .omd .svg-lines-text {
-  fill: #545151;
+  fill: var(--omd-timeline-text);
   font-weight: 400;
   font-size: 80%;
   writing-mode: tb;
 }
 
 .omd .svg-lines-line {
-  stroke: #999999;
+  stroke: var(--omd-timeline-line);
 }
 
 .omd .svg-lines-rect {

@@ -1,0 +1,23 @@
+/* OMD's colours, all here: its other stylesheets and its drawings' code
+   (fill: var(--omd-flow)) only name them. The orange is not here: it is the
+   accent of tokens.json, var(--omp-color-accent), as in the platform. */
+.omd {
+    /* The drawings' colours are data: each one means something */
+    --omd-flow: #73f17b;
+    --omd-contradiction: #63dfff;
+    /* An activity's bar, its name (the participation level) and the dashed
+       lines from the time axis to its start and its end */
+    --omd-activity: rgb(222, 227, 238);
+    --omd-participation: #f7b864;
+    --omd-activity-start: #a7b5d4;
+    --omd-activity-end: #bb25ba;
+    /* The box with an activity's drawing */
+    --omd-activity-box: #8f8f8f;
+    --omd-activity-icon: #868686;
+    /* The timeline's text and axis, the lines between its parts, its border */
+    --omd-timeline-text: #545151;
+    --omd-timeline-line: #999999;
+    --omd-timeline-border: rgb(241, 241, 241);
+    /* The background of the "Add..." buttons */
+    --omd-button: #e4dad2;
+}

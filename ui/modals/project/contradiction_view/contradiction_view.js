@@ -206,7 +206,7 @@ Template.OmdContradictionView.onRendered(function () {
     var firstNodeCenter = getElementCoordinates(0,-15,activityElementNode1.activityElementData.title);
     var secondNodeCenter = getElementCoordinates(460,-15,activityElementNode2.activityElementData.title);
     // Draw conntradiction start and end
-    var contradictionColor = "#63dfff";
+    var contradictionColor = "var(--omd-contradiction)";
     var thisContradictionGroup = svg.append("g").attr("id", thisContradiction._id);
     svg.append("ellipse")
         .attr("cx", firstNodeCenter.x)

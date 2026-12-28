@@ -52,9 +52,9 @@ const flow = (title, weight, a, b) => ({ title, description: 'fd', resource: 'r'
   // The line's stroke-width in the view tab of a flow of P
   const lineOf = async flowId => {
     await p.evaluate(d => Modal.show('OmdFlow', function() { return d; }), { projectId: P.pid, flowId, mode: 'edit' });
-    await p.waitForSelector('.modal.show #flow-view-tab line[stroke="#73f17b"]', { state: 'attached', timeout: 15000 });
+    await p.waitForSelector('.modal.show #flow-view-tab line[stroke="var(--omd-flow)"]', { state: 'attached', timeout: 15000 });
     await p.waitForTimeout(500);
-    const width = Number(await p.$eval('.modal.show #flow-view-tab line[stroke="#73f17b"]', e => e.getAttribute('stroke-width')));
+    const width = Number(await p.$eval('.modal.show #flow-view-tab line[stroke="var(--omd-flow)"]', e => e.getAttribute('stroke-width')));
     await p.evaluate(() => Modal.hide());
     await p.waitForSelector('.modal-backdrop', { state: 'detached' }).catch(() => {}); await p.waitForTimeout(600);
     return width;

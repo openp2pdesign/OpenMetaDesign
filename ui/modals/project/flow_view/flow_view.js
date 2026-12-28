@@ -169,14 +169,14 @@ Template.OmdFlowView.onRendered(function () {
       .attr("x2", 420)
       .attr("y2", 30)
       .attr("stroke-width", weightScale(thisFlow.flowData.weight))
-      .attr("stroke", "#73f17b")
+      .attr("stroke", "var(--omd-flow)")
       .attr("marker-end", "url(#triangle)");
     svg.append("ellipse")
       .attr("cx", 420)
       .attr("cy", 30)
       .attr("rx", weightScale(thisFlow.flowData.weight))
       .attr("ry", weightScale(thisFlow.flowData.weight))
-      .attr("fill", "#73f17b");
+      .attr("fill", "var(--omd-flow)");
     // Type of the flow
     svg.append('text')
         .attr("x", (420-130))

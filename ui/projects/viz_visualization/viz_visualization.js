@@ -603,7 +603,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("y2", function(d) {
                     return d.start;
                 })
-                .attr("stroke", "#a7b5d4")
+                .attr("stroke", "var(--omd-activity-start)")
                 .style("stroke-dasharray", ("3,5"))
                 .attr("stroke-width", 1)
                 .attr("fill", "none")
@@ -624,7 +624,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("y2", function(d) {
                     return d.end;
                 })
-                .attr("stroke", "#bb25ba")
+                .attr("stroke", "var(--omd-activity-end)")
                 .style("stroke-dasharray", ("3,5"))
                 .attr("stroke-width", 1)
                 .attr("fill", "none")
@@ -654,7 +654,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 .attr("height", activityIconContainerHeight)
                 .style("stroke-width", "1px")
                 .style("fill", "#fff")
-                .style("stroke", "#8f8f8f")
+                .style("stroke", "var(--omd-activity-box)")
                 .classed("activity-hover", true)
                 // Add hover effect
                 .on("mouseover", function() {
@@ -669,7 +669,7 @@ Template.OmdVizVisualization.onRendered(function() {
             thisProcessGroupActivityIconBoxes
                 .append("path")
                 .attr("d", activityIconPath)
-                .style("fill", "#868686")
+                .style("fill", "var(--omd-activity-icon)")
                 .attr("transform", function(d) {
                     return "translate(" + (d.y + 20 + 5) + "," + (d.start + 5) + ")";
                 });
@@ -992,7 +992,7 @@ Template.OmdVizVisualization.onRendered(function() {
                         }
                     }
                     //flowsGroup
-                    var flowColor = "#73f17b";
+                    var flowColor = "var(--omd-flow)";
                     var thisFlow = flowsGroup.append("g").attr("id", thisUpdatedProject.flows[flow].id);
                     // ...
                     thisFlow.append("circle")
@@ -1132,7 +1132,7 @@ Template.OmdVizVisualization.onRendered(function() {
                             }
                         }
                         //contradictionsGroup
-                        var contradictionColor = "#63dfff";
+                        var contradictionColor = "var(--omd-contradiction)";
                         var thisContradiction = contradictionsGroup.append("g").attr("id", thisUpdatedProject.contradictions[contradiction].id);
                         thisContradiction.append("circle")
                             .attr("cx", firstNodeCenter.x + 4)

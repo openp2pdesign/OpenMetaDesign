@@ -26,11 +26,16 @@
     color: #fff;
 }
 
+/* The circle behind an icon */
+.omd .icon-background {
+    color: var(--omp-color-accent) !important;
+}
+
 .omd .orange-button {
-    color: #f57f2a;
+    color: var(--omp-color-accent);
 }
 
 .omd .btn-default {
-    border: 1px solid #f57f2a;
-    background-color: #e4dad2;
+    border: 1px solid var(--omp-color-accent);
+    background-color: var(--omd-button);
 }

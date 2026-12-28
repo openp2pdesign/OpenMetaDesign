@@ -2,5 +2,5 @@
 /* ContradictionHelp: Style */
 /*****************************************************************************/
 .omd .contradiction-help .icon-background {
-    color: #63dfff !important;
+    color: var(--omd-contradiction) !important;
 }

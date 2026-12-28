@@ -4,6 +4,7 @@ import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
 // The addresses of its images, for its templates
 import './ui/assets.js';
+import './ui/colours.css';
 import './ui/brand.css';
 import './ui/pages/about.html';
 import './ui/pages/home.html';

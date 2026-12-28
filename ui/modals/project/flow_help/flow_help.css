@@ -2,5 +2,5 @@
 /* FlowHelp: Style */
 /*****************************************************************************/
 .omd .flow-help .icon-background {
-    color: #73f17b !important;
+    color: var(--omd-flow) !important;
 }
