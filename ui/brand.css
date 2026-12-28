@@ -3,7 +3,7 @@
 
 /* Modals 600px wide, as with Bootstrap 3 (Bootstrap 5: 500px): the flow and
    contradiction views are drawn for it */
-.modal
+.omd .modal
 {
     --bs-modal-width: 600px;
 }
@@ -12,25 +12,25 @@
    texts): the platform's {{> BrandName}} inside, which writes the mark and
    the name in the brand font (token font.display, Dosis) */
 
-.logoOMD {
+.omd .logoOMD {
     font-weight: 700;
     color: #000;
     background: #fff;
 }
 
-span.logoOMD {
+.omd span.logoOMD {
     font-size: 120%;
 }
 
-.fa-stack i {
+.omd .fa-stack i {
     color: #fff;
 }
 
-.orange-button {
+.omd .orange-button {
     color: #f57f2a;
 }
 
-.btn-default {
+.omd .btn-default {
     border: 1px solid #f57f2a;
     background-color: #e4dad2;
 }

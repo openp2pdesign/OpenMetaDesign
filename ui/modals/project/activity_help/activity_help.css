@@ -1,14 +1,11 @@
 /*****************************************************************************/
 /* ActivityHelp: Style */
 /*****************************************************************************/
-.activity-help {
-}
-
-.activity-help .svg {
+.omd .activity-help .svg {
     width: 100%;
     height: auto;
 }
 
-.activity-help .row {
+.omd .activity-help .row {
     margin-top: 30px;
 }

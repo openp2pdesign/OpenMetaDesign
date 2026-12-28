@@ -1,13 +1,10 @@
 /*****************************************************************************/
 /* Contradiction: Style */
 /*****************************************************************************/
-.contradiction {
-}
-
-.contradiction .nav-tabs i {
+.omd.contradiction .nav-tabs i {
     color: #fff;
 }
 
-.icon-background {
+.omd .icon-background {
     color: #f57f2a !important;
 }

@@ -1,11 +1,8 @@
 /*****************************************************************************/
 /* VizVisualization: Style */
 /*****************************************************************************/
-.viz-visualization {
-}
-
 /* The timeline (moved from the platform's projects/viz/viz.css) */
-#d3-container {
+.omd #d3-container {
   height: 1200px;
   /* The drawing is sized for OMD's text (14px): the platform's shell has 13px */
   font-size: var(--omp-font-size-base);
@@ -15,7 +12,7 @@
 }
 
 /* Time axis */
-#yAxisG text {
+.omd #yAxisG text {
   /* 9px (D3's default is 10px): the dates ("Mar 02 2026 12:00") must fit in
      the drawing's left margin (110px, viz_visualization.js) */
   font-size: 9px;
@@ -23,8 +20,8 @@
   font-family: var(--omp-font-body);
 }
 
-#yAxisG line,
-#yAxisG path {
+.omd #yAxisG line,
+.omd #yAxisG path {
   fill: none;
   stroke: #545151;
   shape-rendering: crispEdges;
@@ -32,25 +29,25 @@
 }
 
 /* Activity */
-.svg-activity {
+.omd .svg-activity {
   fill: rgb(222, 227, 238);
 }
 
-.svg-activity text {
+.omd .svg-activity text {
   fill: #545151;
 }
 
-.svg-activity-participation text {
+.omd .svg-activity-participation text {
   fill: #000;
 }
 
-.participation-level {
+.omd .participation-level {
   fill: #f7b864 !important;
   writing-mode: tb;
   cursor: default;
 }
 
-.activity-tooltip {
+.omd .activity-tooltip {
   cursor: pointer;
   -webkit-transition: all 0.5s ease-in-out;
   -moz-transition: all 0.5s ease-in-out;
@@ -58,7 +55,7 @@
   -o-transition: all 0.5s ease-in-out;
 }
 
-.activity-hover, .participation-tooltip {
+.omd .activity-hover, .omd .participation-tooltip {
   cursor: pointer;
   -webkit-transition: all 0.5s ease-in-out;
   -moz-transition: all 0.5s ease-in-out;
@@ -66,41 +63,41 @@
   -o-transition: all 0.5s ease-in-out;
 }
 
-.svg-label {
+.omd .svg-label {
   fill: #545151;
   font-weight: 500;
   font-size: 120%;
 }
 
-.svg-lines-text {
+.omd .svg-lines-text {
   fill: #545151;
   font-weight: 400;
   font-size: 80%;
   writing-mode: tb;
 }
 
-.svg-lines-line {
+.omd .svg-lines-line {
   stroke: #999999;
 }
 
-.svg-lines-rect {
+.omd .svg-lines-rect {
   fill: #fff;
 }
 
-.tick text {
+.omd .tick text {
   font-family: var(--omp-font-body);
 }
 
-.ac g {
+.omd .ac g {
   outline: solid black;
   outline-offset: 1px;
 }
 
-#zoom-and-pan {
+.omd #zoom-and-pan {
   float: right;
 }
 
-.blinking {
+.omd .blinking {
   animation: blinker 3s linear infinite;
 }
 
@@ -110,6 +107,6 @@
   }
 }
 /* Hide dummy empty activities */
-.activityNumber0 {
+.omd .activityNumber0 {
   visibility: hidden;
 }

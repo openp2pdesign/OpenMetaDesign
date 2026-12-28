@@ -1,28 +1,24 @@
 /*****************************************************************************/
 /* VizLocations: Style */
 /*****************************************************************************/
-.viz-locations {
-}
-
 /* The map (moved from the platform's projects/viz/viz.css) */
-#locationsMap {
+.omd #locationsMap {
   height: 100%;
   min-height: 480px;
   z-index: 0;
 }
 
-.leaflet-activity-tooltip {
+.omd .leaflet-activity-tooltip {
   font-family: var(--omp-font-body);
   top: 15px;
 }
 
-#activities-without-location-list {
+.omd #activities-without-location-list {
   padding: 0px;
 }
 
-#activities-without-location-list li {
+.omd #activities-without-location-list li {
   float: left;
   list-style-type: none;
   margin-right: 10px;
 }
-
