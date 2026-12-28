@@ -8,7 +8,7 @@ import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
 import { Settings, currentProjectId, redrawFrom } from '/imports/platform/api.js';
-import { Random } from 'meteor/random';
+import { keepView, keptView } from '../view_state.js';
 /*****************************************************************************/
 /* VizLocations: Event Handlers */
 /*****************************************************************************/
@@ -87,8 +87,7 @@ Template.OmdVizLocations.helpers({
 /* VizLocations: Lifecycle Hooks */
 /*****************************************************************************/
 Template.OmdVizLocations.onCreated(function() {
-    // Access this specific project
-    self.subscription = Meteor.subscribe('projects');
+    // (Its data: the page's subscriptions, project_page.js)
     thisProject = this.data;
 });
 
@@ -120,16 +119,6 @@ Template.OmdVizLocations.onRendered(function() {
             locationsMap.fitBounds(markersGroup.getBounds());
         }
     };
-    // Fix the Locations map size when the tab is shown, and zoom to the
-    // markers (the handler goes with the page: onDestroyed)
-    instance.tabNamespace = 'shown.bs.tab.omdLocations' + Random.id();
-    $(document).on(instance.tabNamespace, 'a[data-bs-toggle="tab"]', function(event) {
-        var target = $(event.target).attr("href") // activated tab
-        if (target === '#view-locations') {
-            locationsMap.invalidateSize();
-            fitMarkers();
-        }
-    });
     // REACTIVE VIZ: the markers, redrawn by the platform's redrawFrom
     // (platform 0.4) in this template's autorun (it stops when the page
     // closes: a plain Tracker.autorun went on adding markers to the maps of
@@ -137,7 +126,8 @@ Template.OmdVizLocations.onRendered(function() {
     // or titles change. Each draw replaces the markers (before, each change
     // added all of them again: markers piled up); the view (zoom and centre)
     // is fitted to the markers the first time, and kept as the user left it
-    // when someone else's edit arrives.
+    // when someone else's edit arrives, or when the user comes back to this
+    // view (view_state.js).
     var projectId = currentProjectId();
     redrawFrom(instance, {
         data: function() {
@@ -190,7 +180,15 @@ Template.OmdVizLocations.onRendered(function() {
                 markersGroup = L.featureGroup(markersArray).addTo(locationsMap);
             }
             if (context.first) {
-                instance.fitTimer = setTimeout(fitMarkers, 1000);
+                var kept = keptView('locations');
+                if (kept) {
+                    locationsMap.setView(kept.center, kept.zoom, { animate: false });
+                } else {
+                    instance.fitTimer = setTimeout(function() {
+                        instance.fitTimer = null;
+                        fitMarkers();
+                    }, 1000);
+                }
             }
         },
         keep: function() {
@@ -203,8 +201,13 @@ Template.OmdVizLocations.onRendered(function() {
 });
 
 Template.OmdVizLocations.onDestroyed(function() {
-    // The tab handler and the map go with the page
-    if (this.tabNamespace) $(document).off(this.tabNamespace);
-    if (this.fitTimer) clearTimeout(this.fitTimer);
+    if (this.fitTimer) {
+        // Not fitted to the markers yet: nothing to remember
+        clearTimeout(this.fitTimer);
+    } else if (this.locationsMap) {
+        keepView('locations', { center: this.locationsMap.getCenter(), zoom: this.locationsMap.getZoom() });
+    }
+    // The map goes with the view, and its tooltips
+    this.$('.activities-without-location').tooltip('dispose');
     if (this.locationsMap) this.locationsMap.remove();
 });

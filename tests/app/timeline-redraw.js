@@ -5,6 +5,7 @@
 // - B changes the project's description (not drawn by the timeline): no redraw;
 // - after three visits of the project page (client-side routing), a remote edit redraws once, not once per visit, and
 //   leaving the page leaves no redraw running (before 0.4 a Tracker.autorun went on redrawing every visited page);
+// - in the platform's shell only the open view is in the page: one redraw running, the timeline's or the map's;
 // - the map (ui/projects/viz_locations, also on redrawFrom): B gives the activity a place: A's map redraws once, with
 //   one marker; after the visits still one marker (before: each change added every marker again, and every visited
 //   page's map went on adding them); the timeline's resize listener is removed with the page (a window resize
@@ -81,7 +82,7 @@ const activity = (proc, title) => ({
     const after = await transformOf(A);
     const changed = (await A.$eval('#sectionsSVG', e => e.innerHTML)) !== html0;
     await A.screenshot({ path: path.join(screenshotsDir, 'timeline-zoom-after.png') });
-    check('B changes an activity\'s time: A\'s timeline is redrawn once, with the change, zoom and pan kept', r.status === 'ok' && changed && s1.draws - s0.draws === 1 && after === zoomed && zoomed !== 'translate(100,15) scale(1)',
+    check('B changes an activity\'s time: A\'s timeline is redrawn once, with the change, zoom and pan kept', r.status === 'ok' && changed && s1.draws - s0.draws === 1 && after === zoomed && zoomed !== 'translate(110,15) scale(1)',
       { status: r.status, changed, draws: s1.draws - s0.draws, zoomed, after });
   }
   {
@@ -92,9 +93,11 @@ const activity = (proc, title) => ({
     const s2 = await stats(A);
     check('B changes the description (not drawn): no redraw', r.status === 'ok' && s2.draws === s1.draws, { status: r.status, draws: s2.draws - s1.draws });
   }
+  const view = async id => { await A.click(`.omp-shell-views [data-view=view-${id}]`); await A.waitForSelector('#view-' + id); await wait(1500); };
   // The map: B gives the activity a place (written directly: geocoding needs a key)
   const markers = () => A.$$eval('#locationsMap .leaflet-marker-icon', e => e.length);
   {
+    await view('locations');
     const s1 = await stats(A);
     const m0 = await markers();
     const r = await callIn(B, 'updateItem', pid, 'activities', itemId, { location: { from: null, to: { latitude: 45.46, longitude: 9.19, address: 'Milan' } } });
@@ -102,15 +105,15 @@ const activity = (proc, title) => ({
     for (let i = 0; i < 25 && m1 !== 1; i++) { await wait(200); m1 = await markers(); }
     await wait(500);
     const s2 = await stats(A);
-    // (the timeline's data are the whole processes, places included: it redraws too, once)
-    check('B gives the activity a place: A\'s map shows one marker; each view redrawn at most once',
-      r.status === 'ok' && m0 === 0 && m1 === 1 && s2.draws - s1.draws >= 1 && s2.draws - s1.draws <= s2.active, { status: r.status, markers: [m0, m1], draws: s2.draws - s1.draws, views: s2.active });
+    check('B gives the activity a place: A\'s map shows one marker, redrawn once, and the timeline is not in the page',
+      r.status === 'ok' && m0 === 0 && m1 === 1 && s2.draws - s1.draws === 1 && s2.active === 1, { status: r.status, markers: [m0, m1], draws: s2.draws - s1.draws, views: s2.active });
     const r2 = await callIn(B, 'updateItem', pid, 'activities', itemId, { title: { from: 'First title', to: 'Retitled' } });
     await wait(1500);
-    check('B changes the title (map and timeline both draw it): still one marker', r2.status === 'ok' && (await markers()) === 1, { markers: await markers() });
+    check('B changes the title (the map draws it): still one marker', r2.status === 'ok' && (await markers()) === 1, { markers: await markers() });
   }
   {
     // A resize redraws the timeline once (its layout follows the container)
+    await view('timeline');
     const s1 = await stats(A);
     await A.setViewportSize({ width: 1300, height: 1000 }); await wait(1200);
     const s2 = await stats(A);
@@ -130,14 +133,16 @@ const activity = (proc, title) => ({
     await callIn(B, 'updateItem', pid, 'activities', itemId, { time: { from: timeTo, to: timeFrom } });
     await wait(2000);
     const s2 = await stats(A);
-    const m = await markers();
+    await view('locations');
+    const m = await markers(), s2b = await stats(A);
+    await view('timeline');
     await A.evaluate(() => Router.go('/projects'));
     await A.waitForTimeout(1000);
     const s3 = await stats(A);
     await A.setViewportSize({ width: 1300, height: 1000 }); await wait(1200);
     const s4 = await stats(A);
-    check('after three visits: two views on the page (timeline, map), one remote edit redraws once, one marker; leaving the page leaves no redraw running, and a resize then redraws nothing',
-      s1.active === 2 && s2.draws - s1.draws === 1 && m === 1 && s3.active === 0 && s4.draws === s3.draws,
+    check('after three visits: one view on the page (the timeline, or the map with one marker), one remote edit redraws once; leaving the page leaves no redraw running, and a resize then redraws nothing',
+      s1.active === 1 && s2.draws - s1.draws === 1 && m === 1 && s2b.active === 1 && s3.active === 0 && s4.draws === s3.draws,
       { activeOnPage: s1.active, draws: s2.draws - s1.draws, markers: m, activeAfterLeaving: s3.active, drawsOnResizeAfterLeaving: s4.draws - s3.draws });
   }
 

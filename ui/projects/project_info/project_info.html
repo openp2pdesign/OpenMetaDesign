@@ -1,8 +1,12 @@
+<!-- In the Overview, below the project's own fields, and with their look (the shell's: classes omp:...) -->
 <template name="OmdProjectCommunity">
-    <div class="col-4 col-sm4 col-lg-4 col-xl-4">
-        <h2>Community <span class="html-edit-button" id="html-edit-button-community"></span></h2>
-        <p>
-            {{community}}
-        </p>
+    <div class="col-12">
+        <section class="omp-ui">
+            <div class="omp:flex omp:items-center omp:gap-2 omp:mb-1">
+                <h2 class="omp:text-base omp:font-semibold">Community</h2>
+                <button type="button" class="omp-edit-button" data-edit-field="community" aria-label="{{_ 'omd_edit_community'}}" title="{{_ 'omd_edit_community'}}"><i class="fa fa-pencil" aria-hidden="true"></i></button>
+            </div>
+            <p>{{community}}</p>
+        </section>
     </div>
 </template>

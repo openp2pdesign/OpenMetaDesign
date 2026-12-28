@@ -42,9 +42,7 @@ Template.OmdContradictions.helpers({
 /* Contradictions: Lifecycle Hooks */
 /*****************************************************************************/
 Template.OmdContradictions.onCreated(function() {
-    Meteor.subscribe('projects');
-    Meteor.subscribe('activities');
-    Meteor.subscribe('contradictions');
+    // (Its data: the page's subscriptions, project_page.js)
     // Get project ID
     thisProjectID = this.data._id;
 });
