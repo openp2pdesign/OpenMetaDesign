@@ -4,6 +4,8 @@
 
 OpenMetaDesign is a platform for the collaborative design and discussion of collaborative design processes: each project describes its process as activities, the flows between them and their contradictions, shown as a timeline and on a map, discussed and versioned.
 
+A project opens on its timeline. The sidebar (a bar at the bottom on a phone) has the other views: Overview, Activities, Locations, Discussions, Flows, Contradictions, JSON Data and Versions.
+
 It runs on **[OpenMetaPlatform](https://github.com/openp2pdesign/OpenMetaPlatform)**, which gives it accounts and roles, projects and their permissions, discussions, the version history and statistics, the chat, the layout and the Admin page. This repo is the OpenMetaDesign **product**: the folder the platform loads from its product slot, `app/imports/product/` (`product.json`, `both.js`, `server.js`, `client.js`, `brand.js`, `ui/`, `i18n/`, `public/`). It doesn't run on its own. Until December 2026 this repo held the whole app; the platform was split out with the full history, so the history before that is here and in OpenMetaPlatform.
 
 ## Run it
