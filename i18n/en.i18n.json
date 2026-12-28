@@ -98,5 +98,18 @@
     "omd_tab_activities": "View all the activities in this project",
     "omd_tab_locations": "View locations of the activities",
     "omd_tab_flows": "View all the Flows in this project",
-    "omd_tab_contradictions": "View all the Contradictions in this project"
+    "omd_tab_contradictions": "View all the Contradictions in this project",
+    "omd_tab_timeline": "View the timeline of the activities",
+    "omd_view_timeline": "Timeline",
+    "omd_view_activities": "Activities",
+    "omd_view_locations": "Locations",
+    "omd_view_flows": "Flows",
+    "omd_view_contradictions": "Contradictions",
+    "omd_view_contradictions_short": "Contrad.",
+    "omd_help_timeline": "This is the timeline of the project's activities, with their flows and contradictions. To edit or discuss an activity, click its button with the pencil. Zoom with the mouse wheel and drag to move.",
+    "omd_help_activities": "These are the project's activities. The button in each row opens the activity: read it, edit it, discuss it or delete it.",
+    "omd_help_locations": "This map shows where the activities take place. Click an activity's icon to edit it or to change its location.",
+    "omd_help_flows": "These are the flows of resources between the activities. The button in each row opens the flow: read it, edit it, discuss it or delete it.",
+    "omd_help_contradictions": "These are the contradictions between the elements of the activities. The button in each row opens the contradiction: read it, edit it, discuss it or delete it.",
+    "omd_edit_community": "Edit the community"
 }

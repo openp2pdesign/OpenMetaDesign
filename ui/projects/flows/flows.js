@@ -42,9 +42,7 @@ Template.OmdFlows.helpers({
 /* Flows: Lifecycle Hooks */
 /*****************************************************************************/
 Template.OmdFlows.onCreated(function() {
-    Meteor.subscribe('projects');
-    Meteor.subscribe('activities');
-    Meteor.subscribe('flows');
+    // (Its data: the page's subscriptions, project_page.js)
     // Get project ID
     thisProjectID = this.data._id;
 });

@@ -78,5 +78,18 @@
   "omd_tab_activities": "Ver todas las actividades de este proyecto",
   "omd_tab_locations": "Ver la ubicación de las actividades",
   "omd_tab_flows": "Ver todos los flujos de este proyecto",
-  "omd_tab_contradictions": "Ver todas las contradicciones de este proyecto"
+  "omd_tab_contradictions": "Ver todas las contradicciones de este proyecto",
+  "omd_tab_timeline": "Ver la cronología de las actividades",
+  "omd_view_timeline": "Cronología",
+  "omd_view_activities": "Actividades",
+  "omd_view_locations": "Lugares",
+  "omd_view_flows": "Flujos",
+  "omd_view_contradictions": "Contradicciones",
+  "omd_view_contradictions_short": "Contrad.",
+  "omd_help_timeline": "Esta es la cronología de las actividades del proyecto, con sus flujos y contradicciones. Para editar o comentar una actividad, haz clic en su botón con el lápiz. Usa la rueda del ratón para ampliar y arrastra para moverte.",
+  "omd_help_activities": "Estas son las actividades del proyecto. El botón de cada fila abre la actividad, para leerla, editarla, comentarla o eliminarla.",
+  "omd_help_locations": "Este mapa muestra dónde tienen lugar las actividades. Haz clic en el icono de una actividad para editarla o cambiar su ubicación.",
+  "omd_help_flows": "Estos son los flujos de recursos entre las actividades. El botón de cada fila abre el flujo, para leerlo, editarlo, comentarlo o eliminarlo.",
+  "omd_help_contradictions": "Estas son las contradicciones entre los elementos de las actividades. El botón de cada fila abre la contradicción, para leerla, editarla, comentarla o eliminarla.",
+  "omd_edit_community": "Editar la comunidad"
 }

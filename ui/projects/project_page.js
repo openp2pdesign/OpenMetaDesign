@@ -1,35 +1,55 @@
 import { Modal, currentProjectId } from '/imports/platform/api.js';
-// What the product draws on the platform's project page
-// (client/templates/projects/viz): its tabs (shown with the platform's,
-// ordered by `order`; title: an i18n key), its main visualization, its column next to the
-// description, its events and its subscriptions.
+// What the product draws on the platform's project page, in the platform's
+// shell ("layout": "shell" in product.json): its views (tabs, shown with the
+// platform's, ordered by `order`: a project opens on the first), its part of
+// the Overview, its events and its subscriptions. title (the tooltip), label
+// (the name), short (the name under the icon on a tablet) and help (what the
+// Details tab says in that view) are i18n keys.
 export const projectPage = {
     tabs: [{
+        // First for now: the author will do research on Meta-Design
+        id: 'view-timeline',
+        title: 'omd_tab_timeline',
+        label: 'omd_view_timeline',
+        help: 'omd_help_timeline',
+        icon: 'fa fa-tasks',
+        template: 'OmdVizVisualization',
+        order: 5
+    }, {
         id: 'view-activities',
         title: 'omd_tab_activities',
-        icon: 'icomoon-activity-negative',
+        label: 'omd_view_activities',
+        help: 'omd_help_activities',
+        // fa: the size and place of the other views' icons
+        icon: 'fa icomoon-activity-negative',
         template: 'OmdActivities',
         order: 10
     }, {
         id: 'view-locations',
         title: 'omd_tab_locations',
+        label: 'omd_view_locations',
+        help: 'omd_help_locations',
         icon: 'fa fa-globe',
         template: 'OmdVizLocations',
         order: 20
     }, {
         id: 'view-flows',
         title: 'omd_tab_flows',
+        label: 'omd_view_flows',
+        help: 'omd_help_flows',
         icon: 'fa fa-random',
         template: 'OmdFlows',
         order: 40
     }, {
         id: 'view-contradictions',
         title: 'omd_tab_contradictions',
+        label: 'omd_view_contradictions',
+        short: 'omd_view_contradictions_short',
+        help: 'omd_help_contradictions',
         icon: 'fa fa-exclamation-triangle',
         template: 'OmdContradictions',
         order: 50
     }],
-    visualization: 'OmdVizVisualization',
     info: 'OmdProjectCommunity',
     // The buttons of the activities in the visualization
     events: {
@@ -90,6 +110,7 @@ export const projectPage = {
             }
         }
     },
-    // The activity elements, for the contradictions in the visualization
-    subscriptions: ['activityelements']
+    // What its views draw, whichever opens first (each view is in the page only
+    // while it is shown). activityelements: for the contradictions in the timeline
+    subscriptions: ['activities', 'flows', 'contradictions', 'activityelements']
 };
