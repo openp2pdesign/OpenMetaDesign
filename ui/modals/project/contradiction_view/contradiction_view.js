@@ -12,7 +12,7 @@ import { Contradictions } from '../../../../both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let thisContradiction;
+let thisContradictionID, thisContradiction;
 
 /*****************************************************************************/
 /* ContradictionView: Event Handlers */
@@ -52,7 +52,6 @@ Template.OmdContradictionView.onCreated(function () {
     Meteor.subscribe('activities');
     Meteor.subscribe('contradictions');
     // Load variables
-    thisProjectID = this.data.projectId;
     thisContradictionID = this.data.contradictionId;
 });
 
@@ -94,16 +93,6 @@ Template.OmdContradictionView.onRendered(function () {
         bottom: 0,
         left: 0
     };
-
-    // The container for the viz
-    var d3Container = document.getElementById("showContradictionDivSVG");
-
-    // Get dimensions of the container on window resize
-    window.addEventListener("resize", function(d) {
-        width = d3Container.clientWidth;
-        height = d3Container.clientHeight;
-        //console.log(width, height);
-    });
 
     // Remove previous SVG
     d3.select('#showContradictionDivSVG').select('svg').remove();

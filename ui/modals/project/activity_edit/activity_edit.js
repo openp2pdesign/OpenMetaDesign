@@ -13,6 +13,7 @@ import { projectItem, lastEditor, savedOrSaid, combineResults } from '../item_fo
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
+import { shown } from '../shown_activity.js';
 
 /*****************************************************************************/
 /* ActivityEdit: Event Handlers */
@@ -35,7 +36,7 @@ Template.OmdActivityEdit.events({
         }
         // Load data from the form
         var thisProcessTitle = $('#new-process-title').val();
-        var thisProcessId = _.find(thisProject.processes, function(item) {
+        var thisProcessId = _.find(shown.project.processes, function(item) {
             return item.title == thisProcessTitle;
         });
         thisProcessId = thisProcessId.id;
@@ -61,7 +62,7 @@ Template.OmdActivityEdit.events({
         var newTimeStart = pickedDate(Template.instance().startPicker);
         var newTimeEnd = pickedDate(Template.instance().endPicker);
         // Format data from the form as an object
-        activityData = {
+        const activityData = {
             "processId": thisProcessId,
             "processTitle": thisProcessTitle,
             "title": newTitle,
@@ -170,15 +171,15 @@ Template.OmdActivityEdit.helpers({
     data: function() {
         // Return helper values for the template
         return {
-            "project": thisProject,
-            "process": thisProcess,
+            "project": shown.project,
+            "process": shown.process,
             "activity": function() {
                 if (this.mode == "edit") {
-                    return thisActivity;
+                    return shown.activity;
                 } else {
-                    thisActivity = {
-                        "processId": thisProcess.id,
-                        "processTitle": thisProcess.title,
+                    shown.activity = {
+                        "processId": shown.process.id,
+                        "processTitle": shown.process.title,
                         "title": "A new activity",
                         "description": "Write here a description of the activity.",
                         "number": "",
@@ -224,7 +225,7 @@ Template.OmdActivityEdit.helpers({
                         "participation": "Full control"
                     }
                 }
-                return thisActivity;
+                return shown.activity;
             },
             "mode": this.mode
         }
@@ -236,17 +237,17 @@ Template.OmdActivityEdit.helpers({
 /*****************************************************************************/
 Template.OmdActivityEdit.onCreated(function() {
     // Access projects
-    self.subscription = Meteor.subscribe('projects');
+    Meteor.subscribe('projects');
     // Load contents (already loaded in activity.js)
-    thisProject = this.data.project;
-    thisProcess = this.data.process;
-    thisActivity = this.data.activity;
+    shown.project = this.data.project;
+    shown.process = this.data.process;
+    shown.activity = this.data.activity;
 });
 
 Template.OmdActivityEdit.onRendered(function() {
     // Date and time pickers for start and end
-    this.startPicker = inlineDateTimePicker(this.find('#new-time-start'), thisActivity.time.start);
-    this.endPicker = inlineDateTimePicker(this.find('#new-time-end'), thisActivity.time.end);
+    this.startPicker = inlineDateTimePicker(this.find('#new-time-start'), shown.activity.time.start);
+    this.endPicker = inlineDateTimePicker(this.find('#new-time-end'), shown.activity.time.end);
     // Enable all select2 selects
     $(".select2").select2();
     // Select2 for participation level

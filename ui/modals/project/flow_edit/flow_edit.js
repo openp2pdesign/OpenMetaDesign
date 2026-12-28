@@ -15,7 +15,7 @@ import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let flowData;
+let thisProjectID, thisMode, flowData;
 
 /*****************************************************************************/
 /* FlowEdit: Event Handlers */
@@ -164,7 +164,6 @@ Template.OmdFlowEdit.onCreated(function () {
     Meteor.subscribe('flows');
     // Load variables
     thisProjectID = this.data.projectId
-    thisFlowID = this.data.flowId;
     thisMode = this.data.mode;
 });
 

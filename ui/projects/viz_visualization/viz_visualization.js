@@ -20,7 +20,7 @@ import { ReactiveVar } from 'meteor/reactive-var';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, activitiesStarts, activitiesEnds, processData, firstStart, lastEnd, startDate, endDate, participationLevelValue, participationLevelValueColorString, flow, firstNode, secondNode, processActivities, contradiction;
+let thisProjectID, htmlButtonGroup, thisParentID, thisSvgElement, thisGroup, projectField, activitiesStarts, activitiesEnds, processData, firstStart, lastEnd, startDate, endDate, participationLevelValue, participationLevelValueColorString, flow, firstNode, secondNode, processActivities, contradiction;
 /*****************************************************************************/
 /* VizVisualization: Event Handlers */
 /*****************************************************************************/
@@ -28,10 +28,10 @@ Template.OmdVizVisualization.events({
     'click .activity-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityMode = $(item).attr("data-activity-mode");
-        dataProcessId = $(item).attr("data-process-id");
-        dataActivityId = $(item).attr("data-activity-id");
+        const item = event.currentTarget.outerHTML;
+        const dataActivityMode = $(item).attr("data-activity-mode");
+        const dataProcessId = $(item).attr("data-process-id");
+        const dataActivityId = $(item).attr("data-activity-id");
         if (dataActivityMode == "edit") {
             // Edit button
             Modal.show('OmdActivity', function() {
@@ -69,8 +69,8 @@ Template.OmdVizVisualization.events({
     'click .delete-button': function(event) {
         event.preventDefault();
         // Check the data embedded in the button
-        item = event.currentTarget.outerHTML;
-        dataActivityId = $(item).attr("data-activity-id");
+        const item = event.currentTarget.outerHTML;
+        const dataActivityId = $(item).attr("data-activity-id");
         // If there's an activity id, delete it
         if (dataActivityId) {
             Modal.show('OmdActivityDelete', function(event) {
@@ -175,7 +175,6 @@ Template.OmdVizVisualization.helpers({
 /*****************************************************************************/
 Template.OmdVizVisualization.onCreated(function() {
     // (Its data: the page's subscriptions, project_page.js)
-    thisProject = this.data;
     // Get project ID
     thisProjectID = this.data._id;
 });
@@ -374,8 +373,8 @@ Template.OmdVizVisualization.onRendered(function() {
         // Look in each process
         for (var process in thisUpdatedProject.processes) {
             // Look in each activity
-            for (activity in thisUpdatedProject.processes[process]["activities"]) {
-                activityData = thisUpdatedProject.processes[process]["activities"][activity];
+            for (const activity in thisUpdatedProject.processes[process]["activities"]) {
+                const activityData = thisUpdatedProject.processes[process]["activities"][activity];
                 processData = thisUpdatedProject.processes[process];
                 activitiesStarts.push(activityData.time.start)
                 activitiesEnds.push(activityData.time.end)
@@ -443,7 +442,7 @@ Template.OmdVizVisualization.onRendered(function() {
             // When there are no activities, add an hidden empty activity for the visualization of the section
             if (onlyThisType[0].activities.length == 0) {
                 // Load a default empty activity
-                thisActivity = {
+                const thisActivity = {
                     "number": 0,
                     "title": "A new activity",
                     "description": "Write here a description of the activity.",

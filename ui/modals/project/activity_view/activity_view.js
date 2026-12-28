@@ -1,3 +1,4 @@
+import { shown } from '../shown_activity.js';
 /*****************************************************************************/
 /* ActivityView: Event Handlers */
 /*****************************************************************************/
@@ -13,13 +14,13 @@ Template.OmdActivityView.helpers({
         var dataValue = {};
         if (this.mode === "edit") {
             dataValue = {
-                "project": thisProject,
+                "project": shown.project,
                 "process": this.process,
-                "activity": thisActivity,
+                "activity": shown.activity,
                 "mode": this.mode
             }
         } else {
-            thisActivity = {
+            shown.activity = {
                 "title": "A new activity",
                 "description": "Write here a description of the activity.",
                 "subject": "Who is doing the activity?",
@@ -36,9 +37,9 @@ Template.OmdActivityView.helpers({
                 "participation": "Full control"
             }
             dataValue = {
-                "project": thisProject,
+                "project": shown.project,
                 "process": this.process,
-                "activity": thisActivity,
+                "activity": shown.activity,
                 "mode": this.mode
             }
         }

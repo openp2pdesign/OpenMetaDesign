@@ -56,10 +56,10 @@ export const projectPage = {
         'click .activity-button': function(event) {
             event.preventDefault();
             // Check the data embedded in the button
-            item = event.currentTarget.outerHTML;
-            dataActivityMode = $(item).attr("data-activity-mode");
-            dataProcessId = $(item).attr("data-process-id");
-            dataActivityId = $(item).attr("data-activity-id");
+            const item = event.currentTarget.outerHTML;
+            const dataActivityMode = $(item).attr("data-activity-mode");
+            const dataProcessId = $(item).attr("data-process-id");
+            const dataActivityId = $(item).attr("data-activity-id");
             if (dataActivityMode == "edit") {
                 // Edit button
                 Modal.show('OmdActivity', function() {
@@ -97,8 +97,8 @@ export const projectPage = {
         'click .delete-button': function(event) {
             event.preventDefault();
             // Check the data embedded in the button
-            item = event.currentTarget.outerHTML;
-            dataActivityId = $(item).attr("data-activity-id");
+            const item = event.currentTarget.outerHTML;
+            const dataActivityId = $(item).attr("data-activity-id");
             // If there's an activity id, delete it
             if (dataActivityId) {
                 Modal.show('OmdActivityDelete', function(event) {

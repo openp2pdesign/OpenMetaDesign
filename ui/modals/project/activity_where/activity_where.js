@@ -1,3 +1,4 @@
+import { shown } from '../shown_activity.js';
 /*****************************************************************************/
 /* ActivityWhere: Event Handlers */
 /*****************************************************************************/
@@ -11,9 +12,9 @@ Template.OmdActivityWhere.helpers({
     data: function() {
         // Return helper values for the template
         return {
-            "project": thisProject,
+            "project": shown.project,
             "process": this.process,
-            "activity": thisActivity
+            "activity": shown.activity
         }
     }
 });

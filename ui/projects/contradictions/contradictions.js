@@ -11,6 +11,9 @@ import { Settings } from '/imports/platform/api.js';
 import { Activities } from '../../../both.js';
 import { Contradictions } from '../../../both.js';
 
+// Shared by this file's functions
+let thisProjectID;
+
 /*****************************************************************************/
 /* Contradictions: Event Handlers */
 /*****************************************************************************/

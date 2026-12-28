@@ -9,8 +9,6 @@ import './ui/brand.css';
 import './ui/pages/about.html';
 import './ui/pages/home.html';
 import './ui/pages/help.html';
-// The product's implicit globals, before its templates' code
-import './ui/globals.js';
 
 // Buttons
 import './ui/buttons/activities_buttons/activities_buttons.html';

@@ -12,6 +12,8 @@ import { Settings } from '/imports/platform/api.js';
 import { Activities } from '../../../../both.js';
 import { Flows } from '../../../../both.js';
 
+// Shared by this file's functions
+let thisProjectID, thisFlowID;
 /*****************************************************************************/
 /* Flow: Event Handlers */
 /*****************************************************************************/

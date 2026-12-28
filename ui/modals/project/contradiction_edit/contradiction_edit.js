@@ -16,7 +16,7 @@ import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
-let contradictionData;
+let thisProjectID, thisMode, contradictionData;
 
 /*****************************************************************************/
 /* ContradictionEdit: Event Handlers */
@@ -207,7 +207,6 @@ Template.OmdContradictionEdit.onCreated(function () {
     Meteor.subscribe('contradictions');
     // Load variables
     thisProjectID = this.data.projectId
-    thisContradictionID = this.data.contradictionId;
     thisMode = this.data.mode;
 });
 

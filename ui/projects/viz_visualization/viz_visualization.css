@@ -98,10 +98,10 @@
 }
 
 .omd .blinking {
-  animation: blinker 3s linear infinite;
+  animation: omd-blinker 3s linear infinite;
 }
 
-@keyframes blinker {
+@keyframes omd-blinker {
   50% {
     opacity: 0;
   }
