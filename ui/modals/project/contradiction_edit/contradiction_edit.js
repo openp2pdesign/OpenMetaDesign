@@ -8,9 +8,9 @@ import { $ } from 'meteor/jquery';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../../both.js';
+import { ActivityElements } from '../../../../both.js';
+import { Contradictions } from '../../../../both.js';
 import { formSession } from '/imports/platform/api.js';
 import { projectItem, lastEditor, savedOrSaid } from '../item_forms.js';
 

@@ -10,10 +10,10 @@ activityIconPath = activityIconPath.activityIconPath;
 let diff = require('deep-diff');
 // Import collections
 import { Projects } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../both.js';
+import { ActivityElements } from '../../../both.js';
+import { Flows } from '../../../both.js';
+import { Contradictions } from '../../../both.js';
 import { Settings, currentProjectId, redrawFrom, zoomKeeper } from '/imports/platform/api.js';
 import { keepView, keptView } from '../view_state.js';
 import { ReactiveVar } from 'meteor/reactive-var';

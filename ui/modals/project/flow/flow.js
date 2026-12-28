@@ -9,8 +9,8 @@ import { $ } from 'meteor/jquery';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
+import { Activities } from '../../../../both.js';
+import { Flows } from '../../../../both.js';
 
 /*****************************************************************************/
 /* Flow: Event Handlers */

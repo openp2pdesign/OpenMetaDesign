@@ -3,11 +3,12 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 // Import collections
 import { Projects } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Flows } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { Activities } from '../../../both.js';
+import { ActivityElements } from '../../../both.js';
+import { Flows } from '../../../both.js';
+import { Contradictions } from '../../../both.js';
 import { Settings, currentProjectId, redrawFrom } from '/imports/platform/api.js';
+import { asset } from '../../../paths.js';
 import { keepView, keptView } from '../view_state.js';
 /*****************************************************************************/
 /* VizLocations: Event Handlers */
@@ -107,7 +108,7 @@ Template.OmdVizLocations.onRendered(function() {
         attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
     }).addTo(locationsMap);
     var activityIcon = L.icon({
-        iconUrl: '/product/map/activityIconShadow.svg',
+        iconUrl: asset('map/activityIconShadow.svg'),
         iconSize: [38, 95],
         popupAnchor: [0, -7]
     });

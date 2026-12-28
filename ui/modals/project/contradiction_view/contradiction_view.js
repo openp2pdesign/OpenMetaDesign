@@ -5,9 +5,10 @@ import * as d3 from 'd3';
 // Load Projects and Settings
 import { Projects } from '/imports/platform/api.js';
 import { Settings } from '/imports/platform/api.js';
-import { Activities } from '/imports/product/both.js';
-import { ActivityElements } from '/imports/product/both.js';
-import { Contradictions } from '/imports/product/both.js';
+import { asset } from '../../../../paths.js';
+import { Activities } from '../../../../both.js';
+import { ActivityElements } from '../../../../both.js';
+import { Contradictions } from '../../../../both.js';
 
 // Shared by this file's functions (they were implicit globals, which
 // Meteor 3's strict-mode modules don't allow).
@@ -116,9 +117,9 @@ Template.OmdContradictionView.onRendered(function () {
 
     // Load SVG activity icons and create two groups
     // Activity 1
-    var activityIcon1 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(0,-15)");
+    var activityIcon1 = loadSVG(asset('as_full_nolabel_contradiction.svg'), svg).attr("transform", "translate(0,-15)");
     // Activity 2
-    var activityIcon2 = loadSVG("product/as_full_nolabel_contradiction.svg", svg).attr("transform", "translate(460,-15)");
+    var activityIcon2 = loadSVG(asset('as_full_nolabel_contradiction.svg'), svg).attr("transform", "translate(460,-15)");
 
     // Visualize the contradiction in the SVG
     // Number and title of activities

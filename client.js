@@ -2,6 +2,8 @@
 // and routes. Imported by the platform's client/product.js.
 import { defineProduct } from '/imports/platform/api.js';
 import './both.js';
+// The addresses of its images, for its templates
+import './ui/assets.js';
 import './ui/brand.css';
 import './ui/pages/about.html';
 import './ui/pages/about.css';

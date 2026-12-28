@@ -62,7 +62,7 @@ const flow = (title, weight, a, b) => ({ title, description: 'fd', resource: 'r'
   const heavy = await lineOf(P.flows[3]);
   const light = await lineOf(P.flows[1]);
   // The browser had Q's flow too (else the check would prove nothing)
-  const clientHasQ = await p.evaluate(id => !!require('/imports/product/both.js').Flows.findOne({ _id: id }), Q.flows[100]);
+  const clientHasQ = await p.evaluate(id => !!Meteor.connection._mongo_livedata_collections.flows.findOne({ _id: id }), Q.flows[100]);
   check('the browser has the other project\'s flow (weight 100)', clientHasQ, { clientHasQ });
   check('flow view: the heaviest flow of its project has the thickest line (20), the lightest the thinnest (5), whatever other projects\' flows weigh',
     heavy === 20 && light === 5, { weight3: heavy, weight1: light, before: { weight3: '≈5.3 (scale 1 to 100)', weight1: 5 } });
