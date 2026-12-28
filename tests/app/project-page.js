@@ -34,11 +34,11 @@ const activity = (proc, title) => ({
   const timeline = await p.evaluate(() => { const c = {}; document.querySelectorAll('.omp-shell-main svg *').forEach(e => { c[e.tagName] = (c[e.tagName] || 0) + 1; }); return c; });
   const view = async id => { await p.click(`.omp-shell-views [data-view=${id}]`); await p.waitForSelector('#' + id); };
   const tables = {};
-  for (const id of ['view-activities', 'view-flows', 'view-contradictions', 'view-discussions']) {
+  for (const id of ['omd-view-activities', 'omd-view-flows', 'omd-view-contradictions', 'view-discussions']) {
     await view(id); await p.waitForTimeout(1200);
     tables[id] = await p.$$eval(`#${id} table tbody tr`, trs => trs.map(tr => ({ cells: tr.cells.length, buttons: [...tr.querySelectorAll('button')].map(b => b.className) })));
   }
-  await view('view-locations'); await p.waitForTimeout(1500);
+  await view('omd-view-locations'); await p.waitForTimeout(1500);
   const summary = {
     views, first, tables, timeline,
     map: await p.evaluate(() => document.querySelectorAll('.leaflet-container').length),
