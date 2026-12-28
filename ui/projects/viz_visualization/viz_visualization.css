@@ -7,6 +7,8 @@
 /* The timeline (moved from the platform's projects/viz/viz.css) */
 #d3-container {
   height: 1200px;
+  /* The drawing is sized for OMD's text (14px): the platform's shell has 13px */
+  font-size: var(--omp-font-size-base);
   border: 1px dashed rgb(241, 241, 241);
   padding: 0;
   margin-bottom: 50px;

@@ -15,6 +15,7 @@ import { ActivityElements } from '/imports/product/both.js';
 import { Flows } from '/imports/product/both.js';
 import { Contradictions } from '/imports/product/both.js';
 import { Settings, currentProjectId, redrawFrom, zoomKeeper } from '/imports/platform/api.js';
+import { keepView, keptView } from '../view_state.js';
 import { ReactiveVar } from 'meteor/reactive-var';
 
 // Shared by this file's functions (they were implicit globals, which
@@ -173,17 +174,10 @@ Template.OmdVizVisualization.helpers({
 /* VizVisualization: Lifecycle Hooks */
 /*****************************************************************************/
 Template.OmdVizVisualization.onCreated(function() {
-    // Access this specific project
-    self.subscription = Meteor.subscribe('projects');
-    Meteor.subscribe('flows');
-    Meteor.subscribe('activities');
-    Meteor.subscribe('activityelements');
-    Meteor.subscribe('contradictions');
+    // (Its data: the page's subscriptions, project_page.js)
     thisProject = this.data;
     // Get project ID
     thisProjectID = this.data._id;
-    // Access activity elements for contradictions viz
-    Meteor.subscribe('activityelements');
 });
 
 Template.OmdVizVisualization.onRendered(function() {
@@ -326,6 +320,23 @@ Template.OmdVizVisualization.onRendered(function() {
     // when what it draws changes, keeping the user's zoom and pan
     var currentZoom = null;
     var projectId = this.data._id;
+    var keeper = zoomKeeper(d3, {
+        listen: function() {
+            return svg;
+        },
+        target: function() {
+            return svg.select('#sectionsSVG');
+        },
+        zoom: function() {
+            return currentZoom;
+        }
+    });
+    instance.view.onViewDestroyed(function() {
+        // For when this view is shown again
+        if (currentZoom) keepView('timeline', keeper.keep());
+        // A tooltip is drawn at the end of the page: it would stay there
+        $(svg.node()).find('[data-bs-toggle="tooltip"]').tooltip('dispose');
+    });
     redrawFrom(instance, Object.assign({
         data: function() {
             var project = Projects.findOne({
@@ -349,7 +360,7 @@ Template.OmdVizVisualization.onRendered(function() {
                 }).fetch()
             };
         },
-        draw: function(drawn) {
+        draw: function(drawn, context) {
         var thisUpdatedProject = drawn.project;
         // Reset Layout
         d3.selectAll("#sectionsSVG").remove();
@@ -1291,18 +1302,10 @@ Template.OmdVizVisualization.onRendered(function() {
             });
 
         });
+        // Shown again: the zoom and pan it had
+        if (context.first) keeper.restore(keptView('timeline'));
         }
-    }, zoomKeeper(d3, {
-        listen: function() {
-            return svg;
-        },
-        target: function() {
-            return d3.select('#sectionsSVG');
-        },
-        zoom: function() {
-            return currentZoom;
-        }
-    })));
+    }, keeper));
 
 });
 
