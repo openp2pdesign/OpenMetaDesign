@@ -82,7 +82,7 @@ const activity = (proc, title) => ({
     const after = await transformOf(A);
     const changed = (await A.$eval('#sectionsSVG', e => e.innerHTML)) !== html0;
     await A.screenshot({ path: path.join(screenshotsDir, 'timeline-zoom-after.png') });
-    check('B changes an activity\'s time: A\'s timeline is redrawn once, with the change, zoom and pan kept', r.status === 'ok' && changed && s1.draws - s0.draws === 1 && after === zoomed && zoomed !== 'translate(100,15) scale(1)',
+    check('B changes an activity\'s time: A\'s timeline is redrawn once, with the change, zoom and pan kept', r.status === 'ok' && changed && s1.draws - s0.draws === 1 && after === zoomed && zoomed !== 'translate(110,15) scale(1)',
       { status: r.status, changed, draws: s1.draws - s0.draws, zoomed, after });
   }
   {

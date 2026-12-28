@@ -193,11 +193,13 @@ Template.OmdVizVisualization.onRendered(function() {
 
     // Margins
     // https://bl.ocks.org/mbostock/3019563
+    // (left: the dates; the widest, "May 01 2026 12:00", takes 103px with
+    // its tick)
     var margin = {
         top: 15,
         right: 0,
         bottom: 15,
-        left: 100
+        left: 110
     };
     var gutter = 10 + 10 + 10;
     var simpleGutter = 10;
