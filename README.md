@@ -40,7 +40,7 @@ The image clones OpenMetaDesign at `PRODUCT_REF` when it is built. A server that
 
 ## The product
 
-`product.json` says which platform API it needs (`"platform": "0.5"`); the platform refuses to load it otherwise. The contract between the two is [docs/platform/PRODUCT-CONTRACT.md](https://github.com/openp2pdesign/OpenMetaPlatform/blob/master/docs/platform/PRODUCT-CONTRACT.md) in the platform repo. OpenMetaDesign's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in its own `package.json` and `package-lock.json`, installed by the platform in its product slot. Its colours, fonts (self-hosted in `public/fonts/`, OFL) and logos are in `tokens.json`, in the W3C Design Tokens format.
+`product.json` says which platform API it needs (`"platform": "0.5"`); the platform refuses to load it otherwise. The contract between the two is [docs/platform/PRODUCT-CONTRACT.md](https://github.com/openp2pdesign/OpenMetaPlatform/blob/master/docs/platform/PRODUCT-CONTRACT.md) in the platform repo. OpenMetaDesign's npm dependencies (`d3` v7, `leaflet`, `node-geocoder`) are in its own `package.json` and `package-lock.json`, installed by the platform in its product slot. Its code doesn't say in which folder it is: its imports are relative, and the address of its public files is one line in `paths.js`. Its CSS rules are under the class `omd` and its text keys start with `omd_`, checked by the platform's `bin/check-product`. Its colours, fonts (self-hosted in `public/fonts/`, OFL) and logos are in `tokens.json`, in the W3C Design Tokens format.
 
 ## Research
 
